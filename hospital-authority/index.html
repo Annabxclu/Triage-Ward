@@ -600,15 +600,29 @@ body.onmap .chart[hidden]{display:none}
         <label for="hospName">Hospital name</label>
         <input id="hospName" maxlength="40" value="Mercy Ridge General" autocomplete="off">
       </div>
+      <style>
+        .ha-opts{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0}
+        .ha-opts legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 4px}
+        .ha-opt{display:flex!important;flex-direction:row;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:14px;line-height:1.4;font-weight:400;color:var(--ink);margin:0}
+        .ha-opt input{width:20px!important;height:20px;min-height:0!important;padding:0!important;margin:2px 0 0!important;flex:none;accent-color:var(--accent)}
+        .ha-opt>span{flex:1;min-width:0}
+        .ha-opt b{display:block}
+        .ha-opt span span{color:var(--muted)}
+      </style>
+      <fieldset class="ha-opts"><legend>How to start</legend>
+        <label class="ha-opt"><input type="radio" name="haStart" value="empty" checked><span><b>Empty lot</b><span>Build everything yourself, starting with the ER. You get $100,000 to build with, and time stays paused until you press 1×.</span></span></label>
+        <label class="ha-opt"><input type="radio" name="haStart" value="ready"><span><b>Ready-made hospital</b><span>Open with a working ER, waiting room, Pharmacy, Laboratory, X-ray and Ultrasound rooms, and $25,000.</span></span></label>
+      </fieldset>
+      <label class="ha-opt"><input type="checkbox" id="haSandbox"><span><b>Sandbox mode</b><span>Building is free and you can unlock everything. You can turn it off later in Settings.</span></span></label>
       <ul>
         <li>Your hospital is a map you build, like Prison Authority: draw rooms, place equipment, and watch patients and staff walk around. Tap a patient to open their chart.</li>
-        <li>You open with a free Emergency Room (one doctor, one nurse), plus a Pharmacy, Laboratory and Radiology with one staff member each. Every other department must be bought.</li>
+        <li>You start with one ER doctor and nurse, plus a pharmacist, lab tech and radiographer. Every other department must be bought, and each needs its rooms built on the map.</li>
         <li>Walk-ins arrive at random: about 100 per game day to start, more as you accept new insurance plans. Each goes straight to the department for their condition.</li>
         <li>Red patients have 1 real hour, yellow 2 hours, green 3 hours. Run tests, uncover findings, make the diagnosis, treat, then dispense meds.</li>
         <li>Stuck, or the right ward is locked? Transfer them to another hospital.</li>
         <li>Time runs as game time: 1 game minute is 15 real seconds, so a 10-minute CT head takes 2½ real minutes. The Speed button runs 2× or 4× faster. Closing the page pauses your hospital.</li>
       </ul>
-      <button class="btn primary big" type="submit" id="startBtn">Open the doors</button>
+      <button class="btn primary big" type="submit" id="startBtn">Start hospital</button>
       <div class="setup-acct"><b>Already playing on another device?</b><div id="setupAcct"></div></div>
     </form>
   </div>
@@ -1681,7 +1695,10 @@ function fresh(name){
   erInit();insInit();S.next=nextGap();
   /* Pharmacy, Laboratory and Radiology are open from the start with one staff member each */
   S.depts.pharm.on=true;S.depts.pharm.lead=1;S.depts.lab.on=true;S.depts.rad.on=true;hireNamed('labtech','lab');hireNamed('radtech','rad');
-  initWorld(false);S.view='map';
+  {const how=(document.querySelector('input[name=haStart]:checked')||{}).value||'ready';
+   if(how==='empty'){MAP.fromSpecs([]);S.money=100000;S.lastSpeed=1;S.speed=0;recalcCaps();setTimeout(()=>toast('Empty lot. Build your ER first (Ready-made is quickest), then press 1× to open the doors.','good'),700)}else initWorld(false);
+   const sb=document.getElementById('haSandbox');if(sb&&sb.checked)S.test=true;}
+  S.view='map';
   try{const old=JSON.parse(localStorage.getItem('hospital-authority-v1')||'null');if(old&&old.world&&old.world.cols){S.world=old.world;S.planNotes=old.planNotes||[];MAP.load();recalcCaps();localStorage.removeItem('hospital-authority-v1');setTimeout(()=>toast('Your map from the first version of Hospital Authority came with you.','good'),800)}}catch(e){}
   arrive();
   log(`${name} opened its doors. The ER, Pharmacy, Laboratory and Radiology are staffed and ready.`,'good');
