@@ -551,6 +551,24 @@ body.onmap .chart[hidden]{display:none}
 .mspd button{min-width:40px;height:34px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:600 13px var(--f-mono);cursor:pointer}
 .mspd button.on{background:var(--accent);color:var(--accent-ink)}
 .mspd button[data-v="0"].on{background:var(--amber);color:#fff}
+.mstaff{position:absolute;right:12px;top:calc(62px + env(safe-area-inset-top,0px));bottom:170px;width:min(380px,calc(100% - 24px));overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:3;padding:10px 12px}
+.mstaff[hidden]{display:none}
+.msh{display:flex;align-items:center;justify-content:space-between}.msh h3{margin:0;font-size:18px}.msh .mx{position:static}
+.msh .mono,.msd summary .mono,.msrh .mono{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.msd{border-top:1px solid var(--line);padding:6px 0}
+.msd summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:4px 0;font-size:14px}
+.msd summary::-webkit-details-marker{display:none}
+.msd summary .mono{margin-left:auto}
+.msr{margin:6px 0 8px}
+.msrh{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:4px}.msrh .btn{margin-left:auto}
+.msp{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 6px;border-radius:6px;background:var(--panel2);margin-top:3px}
+.msp .pdot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}.msp.busy .pdot{background:var(--accent)}.msp.sick .pdot{background:var(--amber)}
+.msp .pn{font-weight:700}.msp .ps{color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msp.none{color:var(--muted);background:none}
+.btn.xs{font-size:12px;padding:3px 8px;min-height:0}
+.mxs{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;width:26px;height:26px;cursor:pointer;flex:none}
+.mstaffbtn{font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+@media (max-width:600px){.mstaff{left:10px;right:10px;width:auto;bottom:70px}}
 </style>
 
 </head>
@@ -602,8 +620,9 @@ body.onmap .chart[hidden]{display:none}
     <nav class="side" id="side"></nav>
     <section class="stage" id="stage" aria-label="Hospital map">
       <canvas id="mcv" aria-label="Top-down map of your hospital"></canvas>
-      <div class="mtop"><button class="mpill mback" data-act="mapclose">☰ Departments</button><button class="mpill mneed" id="mNeed" data-mneed="1" hidden></button><div class="mpill"><b id="mMoney"></b><span id="mClock"></span></div><div class="mpill mspd" role="group" aria-label="Game speed"><button data-act="mspd" data-v="0" aria-label="Pause">❚❚</button><button data-act="mspd" data-v="1">1×</button><button data-act="mspd" data-v="2">2×</button><button data-act="mspd" data-v="4">4×</button></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
+      <div class="mtop"><button class="mpill mback" data-act="mapclose">☰ Departments</button><button class="mpill mneed" id="mNeed" data-mneed="1" hidden></button><div class="mpill"><b id="mMoney"></b><span id="mClock"></span></div><button class="mpill mstaffbtn" data-mstaff="1" aria-controls="mstaffPanel">Staff</button><div class="mpill mspd" role="group" aria-label="Game speed"><button data-act="mspd" data-v="0" aria-label="Pause">❚❚</button><button data-act="mspd" data-v="1">1×</button><button data-act="mspd" data-v="2">2×</button><button data-act="mspd" data-v="4">4×</button></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
       <canvas id="mmini" width="200" height="150" aria-label="Map overview. Tap to jump there"></canvas>
+      <aside class="mstaff" id="mstaffPanel" aria-label="Staff" hidden></aside>
       <div class="minfo" id="minfo"><button class="mx" id="minfoClose" aria-label="Close">×</button><div id="minfoBody"></div><div id="minfoAct"></div></div>
       <div class="mdock" id="mdock"><div class="mdepts" id="mdepts"></div><div class="msub" id="msub"></div><div class="mhintrow"><div class="mhint" id="mhint"></div><button class="mtog" id="mtog" aria-expanded="true"><span class="o">Hide tools ▾</span><span class="c">Build tools ▴</span></button></div><div class="mbar" id="mbar"></div></div>
     </section>
@@ -2339,7 +2358,7 @@ function staffHTML(){
 }
 function renderMain(){
   const m=document.getElementById('main');let h='';const v=S.view;
-  {const onMap=v==='map';document.body.classList.toggle('onmap',onMap);MAP.show(onMap);if(onMap){MAP.refresh();return}S.lastView=v}
+  {const onMap=v==='map';document.body.classList.toggle('onmap',onMap);MAP.show(onMap);if(onMap){MAP.refresh();renderMapStaff();return}S.lastView=v}
   if(v==='pts'){mainMode='pts';m.innerHTML=patientsHTML()+logHTML();return}
   if(v==='staff'){mainMode='staff';m.innerHTML=staffHTML();return}
   if(v==='ins'){mainMode='ins';m.innerHTML=insHTML();return}
@@ -3249,7 +3268,7 @@ function load(){if(S.world&&S.world.cols){unpack(S.world)}else return false;chun
 function show(on){shown=on;if(on){init();resize();need=true;renderBar()}}
 function startTpl(type,dept){init();const k=TEMPLATES.findIndex(t=>t.z===type);if(k<0)return;tool=phone()?'look':'tpl';sub.tpl=k;if(dept)sub.dept=dept;
   const d=$m('#mdock');if(d)d.classList.remove('min');renderBar();if(!phone())toast(`Tap an empty spot on the map to build a ${TEMPLATES[k].n.toLowerCase()}.`)}
-return {_spr:()=>[...sprites.values()].map(a=>({id:a.id,k:a.kind,tx:Math.floor(a.x/T),ty:Math.floor(a.y/T),path:a.path.length,goal:a.goal,home:a.home,st:a.status})),_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(y+.5)*T*cam.s}),dbg:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r),why:roomWhy(r),need:r.need,n:r.tiles.length,x:r.tiles[0]%COLS,y:Math.floor(r.tiles[0]/COLS)})),init,load,show,fromSpecs,appendSpecs,computeCaps,startTpl,
+return {focus:id=>{const a=sprites.get(id);if(!a){toast('They are not on the map yet.');return}lookAt(a.x,a.y);selected={sprite:a};showInfo();need=true},_spr:()=>[...sprites.values()].map(a=>({id:a.id,k:a.kind,tx:Math.floor(a.x/T),ty:Math.floor(a.y/T),path:a.path.length,goal:a.goal,home:a.home,st:a.status})),_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(y+.5)*T*cam.s}),dbg:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r),why:roomWhy(r),need:r.need,n:r.tiles.length,x:r.tiles[0]%COLS,y:Math.floor(r.tiles[0]/COLS)})),init,load,show,fromSpecs,appendSpecs,computeCaps,startTpl,
   stats:()=>{let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}return {ok,all}},
   refresh:()=>{need=true;const k=DEPTS.filter(d=>S.depts[d.id].on).length+'|'+(S.test?1:0);if(k!==lastKey){lastKey=k;if(selected)showInfo();if(shown&&ready)renderBar()}},
   get hasWorld(){return !!A}};
@@ -3305,6 +3324,24 @@ function svcBuildNote(v){if(!S.caps)return '';const c=S.caps[v];
   return c[map[0]]?`<div class="bnote ok"><b>Rooms</b><span>${c[map[0]]} working ${map[2]}${c[map[0]]===1?'':'s'} on the map</span></div>`
     :`<div class="bnote"><b>Rooms</b><span class="warnnote">No working ${map[2]}. ${map[3]} can't happen until you build one.</span>${buildBtn(v,map[1])}</div>`}
 function mapEscape(){S.view=S.lastView&&S.lastView!=='map'?S.lastView:'er';dirty=true;render()}
+/* ---------- Staff panel on the map: who's hired in each department, what they're doing, find them ---------- */
+const mapStaffOpen=new Set(['er']);
+function mapStaffHTML(){const on=BUILD_ORDER().filter(v=>S.depts[v]&&S.depts[v].on);let all=0;
+  const body=on.map(v=>{const d=DEPT[v],D=S.depts[v];let total=0,free=0;
+    const rows=staffGroups(v).map(([role,label,cost,r])=>{let ppl,n;
+      if(role){const list=(D.staff||[]).filter(x=>x.role===role);n=list.length;
+        ppl=list.map(x=>{const w=staffBusyWith(x.id),sick=isSick(x);if(!w&&!sick)free++;
+          return `<div class="msp ${w?'busy':sick?'sick':''}"><span class="pdot"></span><span class="pn">${esc(staffName(x))}</span><span class="ps">${w?'with '+esc(pname(w)):sick?'Out sick':'Free'}</span><button class="btn xs" data-mfind="${x.id}">Find</button>${w?'':`<button class="mxs" data-act="erfire" data-s="${x.id}" aria-label="Let ${esc(staffName(x))} go" title="Let go">×</button>`}</div>`}).join('')||'<div class="msp none">None hired</div>'}
+      else{n=D.lead||0;free+=Math.max(0,n-busyCount(v));const sid=v+'#0';
+        ppl=`<div class="msp"><span class="pdot"></span><span class="pn">${n} on staff</span><span class="ps">${busyCount(v)} busy</span>${n&&(v==='pharm'||v==='path')?`<button class="btn xs" data-mfind="${sid}">Find</button>`:''}<button class="mxs" data-act="fire" data-d="${v}" data-r="lead" ${n?'':'disabled'} aria-label="Let one go">−</button></div>`}
+      total+=n;return `<div class="msr"><div class="msrh"><b>${esc(label)}</b><span class="mono">${n}</span><button class="btn xs" data-act="hire" data-d="${v}" data-r="${r}" ${S.money<cost?'disabled':''}>Hire · ${fmt$(cost)}</button></div>${ppl}</div>`}).join('');
+    all+=total;return `<details class="msd" data-msd="${v}" ${mapStaffOpen.has(v)?'open':''}><summary><span class="badge" style="--h:${d.hue}">${d.code}</span><b>${esc(d.name)}</b><span class="mono">${total} · ${free} free</span></summary>${rows}</details>`}).join('');
+  return `<div class="msh"><h3>Staff <span class="mono">${all}</span></h3><button class="mx" data-mstaff="0" aria-label="Close staff">×</button></div><p class="mmut">Tap Find to jump to someone on the map.</p>${body}`}
+function renderMapStaff(){const el=document.getElementById('mstaffPanel');if(!el||el.hidden||!S)return;const h=mapStaffHTML();if(h!==el._h){const st=el.scrollTop;el.innerHTML=h;el._h=h;el.scrollTop=st}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mstaff],[data-mfind]');if(!b||!S)return;const el=document.getElementById('mstaffPanel');
+  if(b.dataset.mstaff!=null){el.hidden=b.dataset.mstaff==='0'?true:!el.hidden;el._h='';renderMapStaff();return}
+  if(b.dataset.mfind){if(matchMedia('(max-width:600px)').matches)el.hidden=true;MAP.focus(b.dataset.mfind)}});
+document.addEventListener('toggle',e=>{const v=e.target&&e.target.dataset&&e.target.dataset.msd;if(!v)return;if(e.target.open)mapStaffOpen.add(v);else mapStaffOpen.delete(v)},true);
 
 function render(){
   if(!S){document.getElementById('app').hidden=true;document.getElementById('setup').hidden=false;cloudUI();return}
