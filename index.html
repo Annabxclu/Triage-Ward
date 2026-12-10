@@ -3016,14 +3016,16 @@ function patientTarget(p,C){const L=p.loc,D=S.depts[L];
 const hsh=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
 const SKINS=['#f1c9a5','#d9a47c','#b97f57','#8d5a3b','#f5d6bd','#6b4430'],HAIRS=['#2a1d14','#5a3a1e','#a46a2c','#d8b26a','#1a1a1a','#7b7b7b'];
 function sprite(id,kind,at){let a=sprites.get(id);if(a)return a;const c=ctr(at),h=hsh(id);a={id,kind,x:c.x+(h%9-4),y:c.y+((h>>3)%9-4),path:[],dir:Math.PI/2,phase:0,skin:SKINS[h%6],hair:HAIRS[(h>>4)%6],bald:(h>>7)%6===0,goal:null,seen:0};sprites.set(id,a);return a}
-function sendTo(a,goal,off){if(goal==null)return;const key=goal+(off?'|'+off[0]+','+off[1]:'');if(a.goal===key)return;a.goal=key;const st=tileOfXY(a.x,a.y),p=astar(st,goal),c=ctr(goal);
+function sendTo(a,goal,off){if(goal==null)return;const key=goal+(off?'|'+off[0]+','+off[1]:'');if(a.goal===key)return;a.goal=key;const c0=ctr(goal);
+  if(a.spawnHere){a.spawnHere=false;const h=hsh(a.id),j=off||a.lieTarget?[0,0]:[h%11-5,(h>>4)%11-5];a.x=c0.x+(off?off[0]:j[0]);a.y=c0.y+(off?off[1]:j[1]);a.path=[];return}
+  const st=tileOfXY(a.x,a.y),p=astar(st,goal),c=c0;
   if(p){a.path=p.map(ctr);if(!a.path.length)a.path=[{x:c.x,y:c.y}];const h=hsh(a.id),l=a.path[a.path.length-1];if(off){l.x=c.x+off[0];l.y=c.y+off[1]}else if(!a.lieTarget){l.x+=(h%11-5);l.y+=((h>>4)%11-5)}}
   else{a.x=c.x+(off?off[0]:0);a.y=c.y+(off?off[1]:0);a.path=[]}}
 function besideTile(t){const x=t%COLS,y=(t-x)/COLS;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const n=I(x+dx,y+dy);if(inb(x+dx,y+dy)&&walkable(n)&&!(A.objT[n]&&LIE.has(OBJ[A.objT[n]].k))&&!A.doorT[n])return n}return t}
 function syncPeople(){if(!HASGAME()||!A)return;const C=catalog(),now=performance.now(),seen=new Set(),ex=exitTile();
   const waiting=[];const ptile={};
   for(const k in S.P){const p=S.P[k];const tg=patientTarget(p,C);
-    let a=sprites.get(p.id);if(!a){const fresh=S.t-(p.arr||0)<3&&p.loc!=='morgue';a=sprite(p.id,'patient',fresh||tg==='wait'||!tg?ex:tg.i)}
+    let a=sprites.get(p.id);if(!a){const fresh=S.t-(p.arr||0)<3&&p.loc!=='morgue';a=sprite(p.id,'patient',ex);a.spawnHere=!fresh}
     a.p=p;a.seenAt=now;seen.add(p.id);a.leaving=false;
     if(tg==='wait'||!tg){waiting.push(a)}else{a.lieTarget=!!tg.lie;sendTo(a,tg.i);ptile[p.id]=tg.i}}
   waiting.sort((a,b)=>(a.p.arr||0)-(b.p.arr||0));
@@ -3031,11 +3033,11 @@ function syncPeople(){if(!HASGAME()||!A)return;const C=catalog(),now=performance
   /* staff: beside the patient they're with, otherwise somewhere in their department */
   const staffList=typeof allStaff==='function'?allStaff():[];
   const withP={};for(const k in S.P){const p=S.P[k];['nurse','doc','tech','surgeon','anes','stabBy'].forEach(f=>{if(p[f])withP[p[f]]=p})}
-  for(const x of staffList){const a=sprite(x.id,x.role,ex);a.staff=x;a.seenAt=now;seen.add(x.id);const w=withP[x.id];
+  for(const x of staffList){const isNew=!sprites.has(x.id),a=sprite(x.id,x.role,ex);if(isNew)a.spawnHere=true;a.staff=x;a.seenAt=now;seen.add(x.id);const w=withP[x.id];
     if(w&&ptile[w.id]!=null){sendTo(a,besideTile(ptile[w.id]));a.status='with '+pname(w)}
     else{a.status=typeof isSick==='function'&&isSick(x)?'Out sick':'Free';if(!a.home||now>a.homeUntil){const rs=(C._rooms[x.d]||[]).filter(r=>roomOK(r));const pool=rs.length?rs.flatMap(r=>r.tiles).filter(t=>walkable(t)&&!(A.objT[t]&&LIE.has(OBJ[A.objT[t]].k))):C._floor.map(o=>o.i);
       a.home=pool.length?pool[hsh(x.id+Math.floor(now/30000))%pool.length]:ex;a.homeUntil=now+20000+hsh(x.id)%20000}sendTo(a,a.home)}}
-  for(const d of ['pharm','path']){const D=S.depts[d];if(!D||!D.on)continue;const role=d==='pharm'?'pharmacist':'pathologist';for(let k=0;k<(D.lead||0);k++){const id=d+'#'+k,a=sprite(id,role,ex);a.seenAt=now;seen.add(id);a.status=role==='pharmacist'?'At the pharmacy':'In pathology';
+  for(const d of ['pharm','path']){const D=S.depts[d];if(!D||!D.on)continue;const role=d==='pharm'?'pharmacist':'pathologist';for(let k=0;k<(D.lead||0);k++){const id=d+'#'+k,isNew=!sprites.has(id),a=sprite(id,role,ex);if(isNew)a.spawnHere=true;a.seenAt=now;seen.add(id);a.status=role==='pharmacist'?'At the pharmacy':'In pathology';
     const s=slot(C,d,d,0);if(s){const t=role==='pharmacist'?(()=>{const cs=objTiles(s.r,'counter');const opp=s.r.tiles.filter(t=>walkable(t)&&t!==s.i);return opp[k%Math.max(1,opp.length)]})():besideTile(s.i);sendTo(a,t)}}}
   for(const [id,a] of sprites){if(seen.has(id))continue;if(a.kind!=='patient'||a.p&&a.p.loc==='morgue'){sprites.delete(id);continue}
     if(!a.leaving){a.leaving=true;a.lieTarget=false;sendTo(a,ex)}else if(!a.path.length)sprites.delete(id)}}
@@ -3240,7 +3242,7 @@ function load(){if(S.world&&S.world.cols){unpack(S.world)}else return false;chun
 function show(on){shown=on;if(on){init();resize();need=true;renderBar()}}
 function startTpl(type,dept){init();const k=TEMPLATES.findIndex(t=>t.z===type);if(k<0)return;tool=phone()?'look':'tpl';sub.tpl=k;if(dept)sub.dept=dept;
   const d=$m('#mdock');if(d)d.classList.remove('min');renderBar();if(!phone())toast(`Tap an empty spot on the map to build a ${TEMPLATES[k].n.toLowerCase()}.`)}
-return {_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(y+.5)*T*cam.s}),dbg:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r),why:roomWhy(r),need:r.need,n:r.tiles.length,x:r.tiles[0]%COLS,y:Math.floor(r.tiles[0]/COLS)})),init,load,show,fromSpecs,appendSpecs,computeCaps,startTpl,
+return {_spr:()=>[...sprites.values()].map(a=>({id:a.id,k:a.kind,tx:Math.floor(a.x/T),ty:Math.floor(a.y/T),path:a.path.length,goal:a.goal,home:a.home,st:a.status})),_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(y+.5)*T*cam.s}),dbg:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r),why:roomWhy(r),need:r.need,n:r.tiles.length,x:r.tiles[0]%COLS,y:Math.floor(r.tiles[0]/COLS)})),init,load,show,fromSpecs,appendSpecs,computeCaps,startTpl,
   stats:()=>{let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}return {ok,all}},
   refresh:()=>{need=true;const k=DEPTS.filter(d=>S.depts[d.id].on).length+'|'+(S.test?1:0);if(k!==lastKey){lastKey=k;if(selected)showInfo();if(shown&&ready)renderBar()}},
   get hasWorld(){return !!A}};
