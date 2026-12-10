@@ -81,3 +81,5 @@ A second game lives in [`hospital-authority/`](hospital-authority/), at the `/ho
 
 ## Patients and staff on the map
 Both games show people on the hospital map. Patients walk in from the road and go wherever the game has them: the corridor or waiting chairs, a triage room, a doctor's office, the Lab, a scan room, a bed, the operating room, the pharmacy counter, and back out to the road. Staff stand beside the patient they're with and otherwise move around their department's rooms. Violet ! = needs you, red ! = collapsed, a bar = a test or treatment in progress. Tap a patient to open their chart; **N need you →** jumps to the next one. People stop when the game is paused.
+
+**Waiting rooms**: a room type (and a Ready-made one) with rows of waiting chairs, shared by every department. Waiting patients walk to the nearest one and sit, three to a row; if it's full they stand inside. New hospitals get one next to the ER. Patients arrive on the stretch of road closest to your hospital.

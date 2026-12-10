@@ -2589,7 +2589,7 @@ const OBJ=[null,
  {k:'anesth',n:'Anesthesia machine',c:3000},{k:'monitor',n:'Patient monitor',c:1200},{k:'defib',n:'Defibrillator',c:1500},
  {k:'vent',n:'Ventilator',c:2500},{k:'sink',n:'Sink',c:400},{k:'scrubsink',n:'Scrub sink',c:600},
  {k:'desk',n:'Desk',c:500},{k:'chair',n:'Office chair',c:150,walk:true},{k:'pchair',n:'Patient chair',c:120,walk:true},
- {k:'wchair',n:'Waiting chairs',c:200,walk:true},{k:'cabinet',n:'Supply cabinet',c:300},{k:'nightstand',n:'Bedside cabinet',c:200},
+ {k:'wchair',n:'Row of waiting chairs',c:200,walk:true},{k:'cabinet',n:'Supply cabinet',c:300},{k:'nightstand',n:'Bedside cabinet',c:200},
  {k:'instcart',n:'Instrument cart',c:400},{k:'xray',n:'X-ray machine',c:6000},{k:'usm',n:'Ultrasound machine',c:4000},
  {k:'ct',n:'CT scanner',c:15000},{k:'mri',n:'MRI scanner',c:25000},{k:'ctrl',n:'Control desk',c:800},
  {k:'labbench',n:'Lab bench',c:600},{k:'analyzer',n:'Blood analyzer',c:3000},{k:'microscope',n:'Microscope',c:800},
@@ -2613,6 +2613,7 @@ const RT=[null,
  {id:'ct',s:'CT',n:'CT room',col:'#7fa9b8',need:[['ct',1],['ctrl',1]],for:'rad',cap:'ct'},
  {id:'mri',s:'MRI',n:'MRI room',col:'#8f9fd8',need:[['mri',1],['ctrl',1]],for:'rad',cap:'mri'},
  {id:'pharmacy',s:'Pharmacy',n:'Pharmacy',col:'#a58fd8',need:[['counter',1],['medshelf',2]],for:'pharm',cap:'pharm'},
+ {id:'waiting',s:'Waiting',n:'Waiting room',col:'#e8c35a',need:[['wchair',1]],for:'all',cap:'wait',per:'wchair'},
  {id:'morgue',s:'Autopsy',n:'Autopsy room',col:'#9aa5ad',need:[['autopsy',1],['cooler',1],['sink',1]],for:'path',cap:'path'},
 ];
 const RZ={};RT.forEach((r,i)=>{if(r)RZ[r.id]=i});
@@ -2655,12 +2656,12 @@ function finishRoom(r){const need=[];
     if(!r.enclosed)need.push('walls all round');else if(!r.doors.size)need.push('a door');
     for(const [k,n] of D.need)if((r.obj[k]||0)<n)need.push(n>1?`${n} ${OBJ[OK[k]].n.toLowerCase()}s`:an(OBJ[OK[k]].n.toLowerCase()))}
   r.need=need;let sx=0,sy=0;r.tiles.forEach(t=>{sx+=t%COLS;sy+=Math.floor(t/COLS)});r.cx=(sx/r.tiles.length+.5)*T;r.cy=(sy/r.tiles.length+.5)*T}
-function roomOK(r){if(!r.zone||r.need.length||!r.dept)return false;const D=S.depts[r.dept];return !!(D&&D.on&&rtDepts(r.zone).includes(r.dept))}
-function roomCap(r){const D=RT[r.zone];return D.per?(r.obj[D.per]||0):1}
-function roomWhy(r){if(!r.zone)return '';if(r.need.length)return 'needs '+r.need[0];if(!r.dept)return 'pick a department';const D=S.depts[r.dept];if(!D||!D.on)return DEPT[r.dept].name+' is locked';if(!rtDepts(r.zone).includes(r.dept))return `${DEPT[r.dept].name} can't use a ${RT[r.zone].n.toLowerCase()}`;return ''}
+function roomOK(r){if(r.zone&&RT[r.zone].for==='all')return !r.need.length;if(!r.zone||r.need.length||!r.dept)return false;const D=S.depts[r.dept];return !!(D&&D.on&&rtDepts(r.zone).includes(r.dept))}
+function roomCap(r){const D=RT[r.zone];return D.cap==='wait'?(r.obj.wchair||0)*3:D.per?(r.obj[D.per]||0):1}
+function roomWhy(r){if(!r.zone)return '';if(r.need.length)return 'needs '+r.need[0];if(RT[r.zone].for==='all')return '';if(!r.dept)return 'pick a department';const D=S.depts[r.dept];if(!D||!D.on)return DEPT[r.dept].name+' is locked';if(!rtDepts(r.zone).includes(r.dept))return `${DEPT[r.dept].name} can't use a ${RT[r.zone].n.toLowerCase()}`;return ''}
 const CAPK=['tri','dx','beds','trauma','or','icu','lab','xray','us','ct','mri','pharm','path'];
 function computeCaps(){const z={};DEPTS.forEach(d=>{z[d.id]={};CAPK.forEach(k=>z[d.id][k]=0)});
-  rooms.forEach(r=>{if(roomOK(r))z[r.dept][RT[r.zone].cap]+=roomCap(r)});return z}
+  rooms.forEach(r=>{if(roomOK(r)&&r.dept&&z[r.dept]&&RT[r.zone].for!=='all')z[r.dept][RT[r.zone].cap]+=roomCap(r)});return z}
 const roomAtTile=i=>{const k=regionOf&&regionOf[i];return k>=0?rooms[k]:null};
 
 /* ---------- building (instant) ---------- */
@@ -2728,6 +2729,7 @@ const TEMPLATES=[
  {n:'CT room',z:'ct',floor:9,m:['#######','#..C..#','#.....#','#t....#','###D###']},
  {n:'MRI room',z:'mri',floor:9,m:['#######','#..M..#','#.....#','#t....#','###D###']},
  {n:'Pharmacy',z:'pharmacy',floor:4,m:['######','#hhh.#','#....#','#RR..#','####B#']},
+ {n:'Waiting room',z:'waiting',floor:7,m:['#########','#wwww.P.#','#.......#','#wwww...#','#.......#','####B####']},
  {n:'Autopsy room',z:'morgue',floor:9,m:['######','#kY.Q#','#....#','#....#','##S###']},
 ];
 function tplRows(m,r){for(let k=0;k<r;k++){const H=m.length,W=m[0].length,out=[];for(let x=0;x<W;x++){let row='';for(let y=H-1;y>=0;y--)row+=m[y][x];out.push(row)}m=out}return m}
@@ -2751,7 +2753,7 @@ function stamp(t,P,dk){const r={x:P.ox,y:P.oy,w:P.w,h:P.h};
   for(const c of P.cells)if(TPL_DOOR[c.ch]){if(!A.wallT[c.i]&&!A.doorT[c.i]){spend(WALLS[1].c);A.wallT[c.i]=1}if(!A.doorT[c.i])addDoor(c.i,TPL_DOOR[c.ch],true)}
   for(const c of P.cells)if(TPL_OBJ[c.ch]){clearTree(c.i);addObj(c.i,OK[TPL_OBJ[c.ch]],autoRot(c.i),true)}
   paintZone({x:P.ox+1,y:P.oy+1,w:P.w-2,h:P.h-2},RZ[t.z],dk)}
-function tplDept(t,want){const z=RZ[t.z],f=fixedDept(z);if(f)return f;const ok=rtDepts(z).filter(v=>S.depts[v].on);return ok.includes(want)?want:ok[0]||null}
+function tplDept(t,want){const z=RZ[t.z],f=fixedDept(z);if(f)return f;if(RT[z].for==='all')return 'er';const ok=rtDepts(z).filter(v=>S.depts[v].on);return ok.includes(want)?want:ok[0]||null}
 
 /* ---------- laying out a whole hospital: new games and older saves ---------- */
 function specTpl(sp){const k=TEMPLATES.findIndex(t=>t.z===sp.t);const t=TEMPLATES[k];
@@ -2902,7 +2904,7 @@ function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.font="700 12px 'Atkinson Hyperlegible',system-ui,sans-serif";ctx.textBaseline='middle';ctx.textAlign='center';
   if(cam.s>.38)for(const r of rooms){if(!r.zone)continue;const sx=cam.x+r.cx*cam.s,sy=cam.y+r.cy*cam.s;if(sx<-140||sy<-30||sx>v.w+140||sy>v.h+30)continue;
-    const ok=roomOK(r),why=roomWhy(r),dc=r.dept&&!fixedDept(r.zone)?DEPT[r.dept].code+' ':r.dept==='er'?'ER ':'',nm=dc+RT[r.zone].s+(ok&&RT[r.zone].per?` · ${roomCap(r)}`:'');let t=nm+(ok?' ✓':' · '+why);
+    const ok=roomOK(r),why=roomWhy(r),dc=RT[r.zone].for==='all'?'':r.dept&&!fixedDept(r.zone)?DEPT[r.dept].code+' ':r.dept==='er'?'ER ':'',nm=dc+RT[r.zone].s+(ok&&RT[r.zone].per?` · ${roomCap(r)}${RT[r.zone].cap==='wait'?' seats':''}`:'');let t=nm+(ok?' ✓':' · '+why);
     if(cam.s<.7)t=nm+(ok?' ✓':' !');
     const tw=ctx.measureText(t).width;ctx.fillStyle=ok?'rgba(18,60,30,.86)':'rgba(110,40,10,.9)';rr(ctx,sx-tw/2-7,sy-10,tw+14,20,6);ctx.fill();ctx.fillStyle=ok?'#c6f5cf':'#ffd9b8';ctx.fillText(t,sx,sy)}
   drawPlanNotes(ctx,v);
@@ -2987,12 +2989,15 @@ function spotFor(r,k){if(k==='tri'||k==='dx'||k==='us')return objTiles(r,'examta
   if(k==='lab')return besideObj(r,'labbench');if(k==='pharm')return besideObj(r,'counter');if(k==='xray'||k==='ct'||k==='mri')return besideObj(r,k);return r.tiles.find(walkable)}
 function catalog(){const key=rooms.length+'|'+rooms.map(r=>r.tiles[0]+':'+r.zone+':'+r.dept+':'+(roomOK(r)?1:0)).join(',');if(cat&&key===catKey)return cat;catKey=key;
   const C={_seats:[],_floor:[],_rooms:{}};const get=d=>C[d]||(C[d]={tri:[],dx:[],beds:[],trauma:[],or:[],icu:[],lab:[],xray:[],us:[],ct:[],mri:[],pharm:[],path:[]});
-  for(const r of [...rooms].sort((a,b)=>a.tiles[0]-b.tiles[0])){if(r.dept)(C._rooms[r.dept]=C._rooms[r.dept]||[]).push(r);if(!roomOK(r))continue;const D=RT[r.zone],k=D.cap,L=get(r.dept)[k];
+  for(const r of [...rooms].sort((a,b)=>a.tiles[0]-b.tiles[0])){if(r.dept&&RT[r.zone]&&RT[r.zone].for!=='all')(C._rooms[r.dept]=C._rooms[r.dept]||[]).push(r);if(!roomOK(r)||RT[r.zone].for==='all')continue;const D=RT[r.zone],k=D.cap,L=get(r.dept)[k];
     if(D.per)objTiles(r,D.per).forEach(i=>L.push({r,i}));else if(k==='beds')objTiles(r,'bed').slice(0,1).forEach(i=>L.push({r,i}));else{const i=spotFor(r,k);if(i!=null)L.push({r,i})}}
-  for(let i=0;i<N;i++){if(A.objT[i]&&OBJ[A.objT[i]].k==='wchair')C._seats.push(i);else if(A.floorT[i]&&FLOORS[A.floorT[i]].indoor&&!A.zone[i]&&walkable(i)&&!A.doorT[i])C._floor.push(i)}
+  const three=t=>{const r=(A.objR[t]||0)%2;return [-9,0,9].map(d=>({i:t,o:r?[0,d]:[d,0]}))},inWait=new Set();C._wseats=[];C._wstand=[];
+  for(const r of rooms)if(r.zone&&RT[r.zone].for==='all'&&roomOK(r)){r.tiles.forEach(t=>inWait.add(t));objTiles(r,'wchair').forEach(t=>C._wseats.push(...three(t)));r.tiles.forEach(t=>{if(walkable(t)&&!A.objT[t])C._wstand.push({i:t})})}
+  let ey=-1,ex=4;for(let i=0;i<N;i++){if(A.objT[i]&&OBJ[A.objT[i]].k==='wchair'&&!inWait.has(i))C._seats.push(...three(i));else if(A.floorT[i]&&FLOORS[A.floorT[i]].indoor&&!A.zone[i]&&walkable(i)&&!A.doorT[i]){C._floor.push({i});const y=Math.floor(i/COLS);if(y>ey){ey=y;ex=i%COLS}}}
+  C._entryX=ex;
   cat=C;return C}
 const slot=(C,d,k,idx)=>{const L=C[d]&&C[d][k];if(!L||!L.length||idx<0)return null;return L[idx%L.length]};
-function exitTile(){const x=4;return I(Math.min(COLS-1,x),Math.min(ROWS-1,BR+1))}
+function exitTile(){const x=cat&&cat._entryX!=null?cat._entryX:4;return I(Math.min(COLS-1,x),Math.min(ROWS-1,BR+1))}
 function patientTarget(p,C){const L=p.loc,D=S.depts[L];
   if(L==='morgue'){const s=slot(C,'path','path',0);return s?{i:s.i,lie:true}:'wait'}
   if(!D)return 'wait';
@@ -3011,8 +3016,9 @@ function patientTarget(p,C){const L=p.loc,D=S.depts[L];
 const hsh=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
 const SKINS=['#f1c9a5','#d9a47c','#b97f57','#8d5a3b','#f5d6bd','#6b4430'],HAIRS=['#2a1d14','#5a3a1e','#a46a2c','#d8b26a','#1a1a1a','#7b7b7b'];
 function sprite(id,kind,at){let a=sprites.get(id);if(a)return a;const c=ctr(at),h=hsh(id);a={id,kind,x:c.x+(h%9-4),y:c.y+((h>>3)%9-4),path:[],dir:Math.PI/2,phase:0,skin:SKINS[h%6],hair:HAIRS[(h>>4)%6],bald:(h>>7)%6===0,goal:null,seen:0};sprites.set(id,a);return a}
-function sendTo(a,goal){if(goal==null||a.goal===goal)return;a.goal=goal;const st=tileOfXY(a.x,a.y),p=astar(st,goal);
-  if(p){a.path=p.map(ctr);const h=hsh(a.id),l=a.path[a.path.length-1];if(l&&!a.lieTarget){l.x+=(h%11-5);l.y+=((h>>4)%11-5)}}else{const c=ctr(goal);a.x=c.x;a.y=c.y;a.path=[]}}
+function sendTo(a,goal,off){if(goal==null)return;const key=goal+(off?'|'+off[0]+','+off[1]:'');if(a.goal===key)return;a.goal=key;const st=tileOfXY(a.x,a.y),p=astar(st,goal),c=ctr(goal);
+  if(p){a.path=p.map(ctr);if(!a.path.length)a.path=[{x:c.x,y:c.y}];const h=hsh(a.id),l=a.path[a.path.length-1];if(off){l.x=c.x+off[0];l.y=c.y+off[1]}else if(!a.lieTarget){l.x+=(h%11-5);l.y+=((h>>4)%11-5)}}
+  else{a.x=c.x+(off?off[0]:0);a.y=c.y+(off?off[1]:0);a.path=[]}}
 function besideTile(t){const x=t%COLS,y=(t-x)/COLS;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const n=I(x+dx,y+dy);if(inb(x+dx,y+dy)&&walkable(n)&&!(A.objT[n]&&LIE.has(OBJ[A.objT[n]].k))&&!A.doorT[n])return n}return t}
 function syncPeople(){if(!HASGAME()||!A)return;const C=catalog(),now=performance.now(),seen=new Set(),ex=exitTile();
   const waiting=[];const ptile={};
@@ -3021,13 +3027,13 @@ function syncPeople(){if(!HASGAME()||!A)return;const C=catalog(),now=performance
     a.p=p;a.seenAt=now;seen.add(p.id);a.leaving=false;
     if(tg==='wait'||!tg){waiting.push(a)}else{a.lieTarget=!!tg.lie;sendTo(a,tg.i);ptile[p.id]=tg.i}}
   waiting.sort((a,b)=>(a.p.arr||0)-(b.p.arr||0));
-  waiting.forEach((a,k)=>{a.lieTarget=false;const t=k<C._seats.length?C._seats[k]:C._floor.length?C._floor[(k*7)%C._floor.length]:ex;sendTo(a,t);ptile[a.id]=t});
+  const spots=[...C._wseats,...C._seats,...C._wstand];waiting.forEach((a,k)=>{a.lieTarget=false;const sp=k<spots.length?spots[k]:C._floor.length?C._floor[(k*7)%C._floor.length]:{i:ex};const t=sp.i;sendTo(a,t,sp.o);ptile[a.id]=t});
   /* staff: beside the patient they're with, otherwise somewhere in their department */
   const staffList=typeof allStaff==='function'?allStaff():[];
   const withP={};for(const k in S.P){const p=S.P[k];['nurse','doc','tech','surgeon','anes','stabBy'].forEach(f=>{if(p[f])withP[p[f]]=p})}
   for(const x of staffList){const a=sprite(x.id,x.role,ex);a.staff=x;a.seenAt=now;seen.add(x.id);const w=withP[x.id];
     if(w&&ptile[w.id]!=null){sendTo(a,besideTile(ptile[w.id]));a.status='with '+pname(w)}
-    else{a.status=typeof isSick==='function'&&isSick(x)?'Out sick':'Free';if(!a.home||now>a.homeUntil){const rs=(C._rooms[x.d]||[]).filter(r=>roomOK(r));const pool=rs.length?rs.flatMap(r=>r.tiles).filter(t=>walkable(t)&&!(A.objT[t]&&LIE.has(OBJ[A.objT[t]].k))):C._floor;
+    else{a.status=typeof isSick==='function'&&isSick(x)?'Out sick':'Free';if(!a.home||now>a.homeUntil){const rs=(C._rooms[x.d]||[]).filter(r=>roomOK(r));const pool=rs.length?rs.flatMap(r=>r.tiles).filter(t=>walkable(t)&&!(A.objT[t]&&LIE.has(OBJ[A.objT[t]].k))):C._floor.map(o=>o.i);
       a.home=pool.length?pool[hsh(x.id+Math.floor(now/30000))%pool.length]:ex;a.homeUntil=now+20000+hsh(x.id)%20000}sendTo(a,a.home)}}
   for(const d of ['pharm','path']){const D=S.depts[d];if(!D||!D.on)continue;const role=d==='pharm'?'pharmacist':'pathologist';for(let k=0;k<(D.lead||0);k++){const id=d+'#'+k,a=sprite(id,role,ex);a.seenAt=now;seen.add(id);a.status=role==='pharmacist'?'At the pharmacy':'In pathology';
     const s=slot(C,d,d,0);if(s){const t=role==='pharmacist'?(()=>{const cs=objTiles(s.r,'counter');const opp=s.r.tiles.filter(t=>walkable(t)&&t!==s.i);return opp[k%Math.max(1,opp.length)]})():besideTile(s.i);sendTo(a,t)}}}
@@ -3095,7 +3101,7 @@ function makeIcons(){ICONS={
 function drawDoorThumb(g,k){g.save();g.translate(16,16);if(k===4){g.fillStyle='#6b737a';g.fillRect(-16,-3,4,6);g.fillRect(12,-3,4,6);g.strokeStyle='#8c959d';g.strokeRect(-12,-3,24,6)}else{g.fillStyle='#6f7c84';g.fillRect(-16,-7,4,14);g.fillRect(12,-7,4,14);if(k===2){g.fillStyle='#7fc4d8';g.fillRect(-12,-4,11.5,8);g.fillRect(.5,-4,11.5,8)}else{g.fillStyle=k===3?'#4f6f96':'#a87b50';g.fillRect(-12,-4,24,8);if(k===3){g.fillStyle='#f2c230';g.fillRect(-12,-1,24,2)}}}g.restore()}
 function toolIcon(t){if(t==='plan')return ICONS.planTool;if(t==='tpl')return ICONS.tpl[sub.tpl];if(t==='wall')return sub.wall===2?ICONS.fence:ICONS.wall;if(t==='floor')return ICONS.floor[sub.floor];if(t==='door')return ICONS.door[sub.door];if(t==='obj')return ICONS.obj[sub.obj];if(t==='zone')return sub.zone?ICONS.zone[sub.zone]:ICONS.erase;return ICONS[t]}
 const phone=()=>matchMedia('(max-width:600px)').matches;
-function needText(z){const D=RT[z];return 'Needs walls, a door, '+D.need.map(([k,c])=>(c>1?c+' '+OBJ[OK[k]].n.toLowerCase()+'s':an(OBJ[OK[k]].n.toLowerCase()))).join(', ')+'.'+(D.per?` Each ${OBJ[OK[D.per]].n.toLowerCase()} adds one to its capacity.`:'')}
+function needText(z){const D=RT[z];if(D.for==='all')return 'Needs walls, a door and rows of waiting chairs. Each row seats three. Waiting patients from every department sit here.';return 'Needs walls, a door, '+D.need.map(([k,c])=>(c>1?c+' '+OBJ[OK[k]].n.toLowerCase()+'s':an(OBJ[OK[k]].n.toLowerCase()))).join(', ')+'.'+(D.per?` Each ${OBJ[OK[D.per]].n.toLowerCase()} adds one to its capacity.`:'')}
 function hintText(){const two=' Right-drag or two fingers move the map.';
   if(phone())return 'Drag to look around, pinch to zoom, tap a room to see what it needs. Building works on a computer or iPad.';
   switch(tool){
@@ -3109,8 +3115,8 @@ function hintText(){const two=' Right-drag or two fingers move the map.';
     case 'obj':return `${OBJ[sub.obj].n}: tap to place, ${money$(OBJ[sub.obj].c)}. ${OBJ[sub.obj].out?'Goes indoors or out.':'Needs an indoor floor.'} It turns its back to the nearest wall. Tap a placed object to turn it again.`+two;
     case 'zone':return sub.zone?`${RT[sub.zone].n}${(()=>{const d=zoneDept();return d?' for '+DEPT[d].name:''})()}: drag over the floor inside a room to mark it. ${needText(sub.zone)}`:'Remove room: drag over a room to take its room type off. Walls, floors and equipment stay.';
     case 'bulldoze':return 'Demolish: drag over an area to remove one layer at a time: equipment first, then walls and doors, then the floor. You get half the money back.'+two}return ''}
-function zoneDept(){const z=sub.zone;if(!z)return null;const f=fixedDept(z);if(f)return f;const ok=rtDepts(z).filter(v=>S.depts[v].on);return ok.includes(sub.dept)?sub.dept:ok[0]||null}
-function deptChips(z){if(!z||fixedDept(z))return '';const ok=rtDepts(z).filter(v=>S.depts[v].on),cur=tool==='tpl'?tplDept(TEMPLATES[sub.tpl],sub.dept):zoneDept();
+function zoneDept(){const z=sub.zone;if(!z)return null;const f=fixedDept(z);if(f)return f;if(RT[z].for==='all')return 'er';const ok=rtDepts(z).filter(v=>S.depts[v].on);return ok.includes(sub.dept)?sub.dept:ok[0]||null}
+function deptChips(z){if(!z||fixedDept(z)||RT[z].for==='all')return '';const ok=rtDepts(z).filter(v=>S.depts[v].on),cur=tool==='tpl'?tplDept(TEMPLATES[sub.tpl],sub.dept):zoneDept();
   if(!ok.length)return `<span class="mhint">Unlock a department that uses this room first.</span>`;
   return `<span class="mlbl">For</span>`+ok.map(v=>`<button data-mdept="${v}" class="mchip${v===cur?' on':''}">${esc(DEPT[v].code)}</button>`).join('')}
 function renderBar(){const bar=$m('#mbar');if(!bar)return;
@@ -3203,14 +3209,14 @@ function showInfo(){const el=$m('#minfo');if(!el)return;if(!selected){el.classLi
   else if(a.objAt!=null){const i=a.objAt;if(!A.objT[i]){selected=null;return showInfo()}const O=OBJ[A.objT[i]],r=roomAtTile(i);
     h=`<h3>${esc(O.n)}</h3><div class="mmut">Facing ${FACE[A.objR[i]||0]}${r&&r.zone?' · in the '+esc(RT[r.zone].n.toLowerCase()):''}</div>`;
     act=phone()?'':`<div class="mrow"><button class="btn sm" data-oturn="1">Turn</button><button class="btn sm" data-omove="1">Move</button><button class="btn sm danger" data-odel="1">Remove${S.test?'':' · '+fmt$(OBJ[A.objT[i]].c/2)+' back'}</button></div>`}
-  else{const Z=a.zone?RT[a.zone]:null,ok=Z&&roomOK(a);
+  else{const Z=a.zone?RT[a.zone]:null,ok=Z&&roomOK(a),shared=Z&&Z.for==='all';
     h=`<h3>${Z?esc(Z.n):'Unmarked space'}</h3><div class="mmut">${a.tiles.length} tiles · ${a.enclosed?'walls all round':'not enclosed'}${a.doors.size?` · ${a.doors.size} door${a.doors.size>1?'s':''}`:''}${a.dept?' · '+esc(DEPT[a.dept].name):''}</div>`;
-    if(Z)h+=`<div class="mstat ${ok?'ok':'bad'}">${ok?`Working. Gives ${esc(DEPT[a.dept].name)} ${esc(capText(a))}.`:'Not working yet: '+esc(roomWhy(a))+(a.need.length>1?', '+esc(a.need.slice(1).join(', ')):'')+'.'}</div>`;
+    if(Z)h+=`<div class="mstat ${ok?'ok':'bad'}">${ok?shared?`Working. ${esc(capText(a))}, shared by every department.`:`Working. Gives ${esc(DEPT[a.dept].name)} ${esc(capText(a))}.`:'Not working yet: '+esc(roomWhy(a))+(a.need.length>1?', '+esc(a.need.slice(1).join(', ')):'')+'.'}</div>`;
     else h+=`<div class="mmut" style="margin-top:6px">Use Rooms to mark what this space is for, or Ready-made to drop in a finished room.</div>`;
     const objs=Object.entries(a.obj);if(objs.length)h+=`<div class="mmut" style="margin-top:6px">${objs.map(([k,n])=>`${n} ${esc(OBJ[OK[k]].n.toLowerCase())}${n>1?'s':''}`).join(' · ')}</div>`;
-    if(Z&&!fixedDept(a.zone)&&!phone()){const ds=rtDepts(a.zone).filter(v=>S.depts[v].on);if(ds.length>1||(ds.length&&!ds.includes(a.dept)))act=`<div class="mrow"><span class="mlbl">Department</span>${ds.map(v=>`<button class="mchip${v===a.dept?' on':''}" data-rdept="${v}">${esc(DEPT[v].code)}</button>`).join('')}</div>`}}
+    if(Z&&!fixedDept(a.zone)&&Z.for!=='all'&&!phone()){const ds=rtDepts(a.zone).filter(v=>S.depts[v].on);if(ds.length>1||(ds.length&&!ds.includes(a.dept)))act=`<div class="mrow"><span class="mlbl">Department</span>${ds.map(v=>`<button class="mchip${v===a.dept?' on':''}" data-rdept="${v}">${esc(DEPT[v].code)}</button>`).join('')}</div>`}}
   $m('#minfoBody').innerHTML=h;$m('#minfoAct').innerHTML=act;el.classList.add('show')}
-function capText(r){const k=RT[r.zone].cap,n=roomCap(r);return {tri:'1 triage room',dx:'1 diagnostic room',beds:isObs(r.dept)?'1 observation room':`${n} bed${n===1?'':'s'}`,trauma:`${n} trauma bay${n===1?'':'s'}`,or:'1 operating room',icu:`${n} ICU bed${n===1?'':'s'}`,lab:'lab tests',xray:'X-rays',us:'ultrasounds',ct:'CT scans',mri:'MRI scans',pharm:'dispensing',path:'autopsies'}[k]}
+function capText(r){const k=RT[r.zone].cap,n=roomCap(r);return {tri:'1 triage room',dx:'1 diagnostic room',beds:isObs(r.dept)?'1 observation room':`${n} bed${n===1?'':'s'}`,trauma:`${n} trauma bay${n===1?'':'s'}`,or:'1 operating room',icu:`${n} ICU bed${n===1?'':'s'}`,wait:`${n} seats for waiting patients`,lab:'lab tests',xray:'X-rays',us:'ultrasounds',ct:'CT scans',mri:'MRI scans',pharm:'dispensing',path:'autopsies'}[k]}
 function placeMoved(to){const from=pickObj;pickObj=null;renderBar();if(from==null||!A.objT[from])return;if(to==null||to===from){toast('Move cancelled.');return}
   const o=A.objT[from],O=OBJ[o],r0=A.objR[from];
   if(A.wallT[to]||A.doorT[to]||A.objT[to]){toast('That tile is taken. Tap an empty tile.','warn');pickObj=from;return}
@@ -3243,7 +3249,7 @@ return {_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(
 /* ---------- hospital map ↔ game: working rooms set each department's capacity ---------- */
 const MOD=x=>/^us|^doppler|^vascus/.test(x)?'us':/^ct/.test(x)?'ct':/^mri/.test(x)?'mri':'xray';
 const MODN={xray:'X-ray room',us:'Ultrasound room',ct:'CT room',mri:'MRI room'};
-const RTN={triage:'triage room',office:"doctor's office",obs:'observation room',ward:'ward',trauma:'trauma room',or:'operating room',icu:'ICU',lab:'laboratory',xray:'X-ray room',us:'ultrasound room',ct:'CT room',mri:'MRI room',pharmacy:'pharmacy',morgue:'autopsy room'};
+const RTN={triage:'triage room',office:"doctor's office",obs:'observation room',ward:'ward',trauma:'trauma room',or:'operating room',icu:'ICU',lab:'laboratory',xray:'X-ray room',us:'ultrasound room',ct:'CT room',mri:'MRI room',pharmacy:'pharmacy',morgue:'autopsy room',waiting:'waiting room'};
 function recalcCaps(){if(!S||!MAP.hasWorld)return;S.caps=MAP.computeCaps();
   DEPTS.forEach(d=>{const v=d.id,D=S.depts[v],c=S.caps[v];if(!D)return;
     if(isFlow(v)){D.triRooms=c.tri;D.dxRooms=c.dx;D.beds=c.beds;D.orRooms=c.or;if(v==='er')D.traumaBeds=c.trauma}
@@ -3268,6 +3274,7 @@ function usageMsg(z){
   }return null}
 /* what to lay out for a department: its current counts (older saves, new games) or a sensible starter set (sandbox) */
 function deptSpec(v,full,useCounts){const D=S.depts[v],sp=[],add=(t,n)=>sp.push({t,d:v,n}),chunks=(t,b,k)=>{while(b>0){const n=Math.min(k,b);add(t,n);b-=n}},num=(x,def)=>useCounts?(x||0):def;
+  if(v==='er'&&!useCounts||v==='er'&&full===false)add('waiting');
   if(isFlow(v)){for(let i=0;i<num(D.triRooms,2);i++)add('triage');for(let i=0;i<num(D.dxRooms,2);i++)add('office');
     if(isObs(v)){for(let i=0;i<num(D.beds,START_BEDS);i++)add('obs')}else if(v!=='clinic')chunks('ward',num(D.beds,START_BEDS),4);
     if(v==='er')chunks('trauma',num(D.traumaBeds,TRAUMA_START),3);
