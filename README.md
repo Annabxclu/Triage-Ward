@@ -20,7 +20,7 @@ Insurance plans and patient names are fictional. Medical content is simplified f
 It's a single file. Open `index.html` in any modern browser. Progress saves in the browser's local storage. The game runs on game time: 1 game minute is 15 real seconds at 1× (a 10-minute CT head takes 2½ real minutes), with a Speed button for 2× and 4×. It pauses while the page is closed.
 
 ## Hospital map
-The game opens on a top-down map of your hospital, and you build it the way you build in Prison Authority. Department, Patients, Staff and other screens open as panels over the map; **← Hospital map** takes you back. On phones you can look around and tap rooms; building works on a computer or iPad.
+Open **Hospital map** under Administration to see a top-down map of your hospital and build it the way you build in Prison Authority. The map has its own full screen, separate from the regular hospital screens; **← Back to hospital** (or Esc) returns you to where you were, and the game keeps running while you build. On phones you can look around and tap rooms; building works on a computer or iPad.
 
 **Build tools** (bottom bar): Look, Ready-made, Building (floor with walls around it), Walls, Floors, Doors, Objects, Rooms and Demolish, plus Undo. Building is instant and costs money; Sandbox mode makes it free.
 

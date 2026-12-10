@@ -490,18 +490,20 @@ details.help ol{padding-left:18px;margin:8px 0 0;display:grid;gap:4px}
   .pt{min-width:0}
 }
 /* Hospital map: the main screen. Department, patient and staff views open as panels over it */
-.body>.side{grid-column:1;grid-row:1}
-.body>.main{grid-column:2;grid-row:1}
-.body>.chart{grid-column:3;grid-row:1}
-.stage{grid-column:2;grid-row:1;position:relative;min-height:0;overflow:hidden;background:#2b3f22;touch-action:none;user-select:none;-webkit-user-select:none}
-body.onmap .body>.main{display:none}
-body:not(.onmap) .body>.main{position:relative;z-index:3;margin:14px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);background:var(--bg);padding-top:58px}
-.mapback{grid-column:2;grid-row:1;align-self:start;justify-self:start;z-index:4;margin:26px 0 0 30px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
-.mapback:hover{border-color:var(--accent);color:var(--accent)}
-body.onmap .mapback{display:none}
+/* Hospital map: its own full screen, separate from the regular hospital screens */
+.stage{position:fixed;inset:0;z-index:45;display:none;overflow:hidden;background:#2b3f22;touch-action:none;user-select:none;-webkit-user-select:none}
+body.onmap .stage{display:block}
+body.onmap{overflow:hidden}
+#toasts{z-index:60}
+.mtop{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:none;z-index:3}
+.mtop>*{pointer-events:auto}
+.mpill{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--panel) 95%,transparent);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:40px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px}
+.mpill b{font-family:var(--f-mono);font-weight:600}
+.mback{font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.mback:hover{border-color:var(--accent);color:var(--accent)}
 #mcv{position:absolute;inset:0;width:100%;height:100%;display:block}
-#mmini{position:absolute;right:12px;top:12px;width:200px;height:150px;border-radius:10px;border:2px solid rgba(255,255,255,.55);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-.minfo{position:absolute;left:12px;top:12px;width:min(320px,calc(100% - 24px));max-height:min(60%,520px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;display:none;box-shadow:var(--shadow);z-index:2}
+#mmini{position:absolute;right:12px;top:calc(62px + env(safe-area-inset-top,0px));width:200px;height:150px;border-radius:10px;border:2px solid rgba(255,255,255,.55);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.minfo{position:absolute;left:12px;top:calc(62px + env(safe-area-inset-top,0px));width:min(320px,calc(100% - 24px));max-height:min(60%,520px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;display:none;box-shadow:var(--shadow);z-index:2}
 .minfo.show{display:block}.minfo h3{margin:0 30px 2px 0;font-size:17px}
 .mx{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;width:40px;height:40px}
 .mmut{color:var(--muted);font-size:13px}
@@ -511,7 +513,7 @@ body.onmap .mapback{display:none}
 .mlbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:2px}
 .mchip{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;font-size:13px;font-weight:700}
 .mchip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.mdock{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:2}
+.mdock{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:2}
 .mdock>*{pointer-events:auto}
 .mbar,.msub,.mdepts{display:flex;gap:6px;overflow-x:auto;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.25);scrollbar-width:thin}
 .msub,.mdepts{display:none}.msub.show,.mdepts.show{display:flex}
@@ -533,16 +535,9 @@ body.onmap .mapback{display:none}
 .bnote.ok{border-color:transparent;background:var(--green-bg)}
 .bnote .sep{color:var(--muted)}.bnote-s{flex-basis:100%;font-size:13px;color:var(--muted)}
 .chip.off{opacity:.45;text-decoration:line-through}
-@media (max-width:900px){#mmini{display:none}}
-@media (max-width:760px){
-  .stage{height:72vh;min-height:380px}
-  body:not(.onmap) .stage{display:none}
-  body:not(.onmap) .body>.main{margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding-top:18px}
-  .mapback{display:block;margin:12px 16px 0}
-}
+@media (max-width:1100px){#mmini{display:none}}
 @media (max-width:600px){
-  .stage{order:1;height:calc(100dvh - 200px);min-height:360px}
-  .mapback{order:1}
+  .mtop .mpill.hide-s{display:none}
   .mbar,.msub,.mdepts,.mtog{display:none!important}
   .minfo{top:auto;bottom:60px}
 }
@@ -595,11 +590,11 @@ body.onmap .mapback{display:none}
     <nav class="side" id="side"></nav>
     <section class="stage" id="stage" aria-label="Hospital map">
       <canvas id="mcv" aria-label="Top-down map of your hospital"></canvas>
+      <div class="mtop"><button class="mpill mback" data-act="mapclose">← Back to hospital</button><div class="mpill"><b id="mMoney"></b><span id="mClock"></span></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
       <canvas id="mmini" width="200" height="150" aria-label="Map overview. Tap to jump there"></canvas>
       <div class="minfo" id="minfo"><button class="mx" id="minfoClose" aria-label="Close">×</button><div id="minfoBody"></div><div id="minfoAct"></div></div>
       <div class="mdock" id="mdock"><div class="mdepts" id="mdepts"></div><div class="msub" id="msub"></div><div class="mhintrow"><div class="mhint" id="mhint"></div><button class="mtog" id="mtog" aria-expanded="true"><span class="o">Hide tools ▾</span><span class="c">Build tools ▴</span></button></div><div class="mbar" id="mbar"></div></div>
     </section>
-    <button class="mapback" id="mapBack" data-act="view" data-v="map" hidden>← Hospital map</button>
     <main class="main" id="main"></main>
     <aside class="chart" id="chart" hidden></aside>
   </div>
@@ -1639,7 +1634,7 @@ function fresh(name){
   erInit();insInit();S.next=nextGap();
   /* Pharmacy, Laboratory and Radiology are open from the start with one staff member each */
   S.depts.pharm.on=true;S.depts.pharm.lead=1;S.depts.lab.on=true;S.depts.rad.on=true;hireNamed('labtech','lab');hireNamed('radtech','rad');
-  initWorld(false);S.view='map';
+  initWorld(false);
   arrive();
   log(`${name} opened its doors. The ER, Pharmacy, Laboratory and Radiology are staffed and ready.`,'good');
 }
@@ -2331,7 +2326,7 @@ function staffHTML(){
 }
 function renderMain(){
   const m=document.getElementById('main');let h='';const v=S.view;
-  {const onMap=v==='map';document.body.classList.toggle('onmap',onMap);const mb=document.getElementById('mapBack');if(mb)mb.hidden=onMap;MAP.show(onMap);if(onMap){mainMode='map';m.innerHTML='';MAP.refresh();return}}
+  {const onMap=v==='map';document.body.classList.toggle('onmap',onMap);MAP.show(onMap);if(onMap){MAP.refresh();return}S.lastView=v}
   if(v==='pts'){mainMode='pts';m.innerHTML=patientsHTML()+logHTML();return}
   if(v==='staff'){mainMode='staff';m.innerHTML=staffHTML();return}
   if(v==='ins'){mainMode='ins';m.innerHTML=insHTML();return}
@@ -2867,11 +2862,14 @@ function drawChunk(c,cx,cy){const g=c.g,x0=cx*CH,y0=cy*CH;g.setTransform(1,0,0,1
   for(let y=y0;y<y0+CH&&y<BR;y++)for(let x=x0;x<x0+CH&&x<COLS;x++){const i=I(x,y);if(A.wallT[i])drawWall(g,i,x*T,y*T)}}
 function vsize(){const r=cv.getBoundingClientRect();return {w:r.width,h:r.height}}
 function resize(){if(!cv||!A)return;dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();if(!r.width)return;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);fitS=Math.max(.25,Math.min(r.width/WW,r.height/WH));
-  if(cam.fresh){cam.fresh=false;cam.s=Math.max(fitS,Math.min(1,r.width/((r.width<600?22:50)*T)));cam.x=-2*T*cam.s;cam.y=-1*T*cam.s}clampCam();need=true}
+  if(cam.fresh){cam.fresh=false;cam.s=Math.max(fitS,Math.min(1,r.width/((r.width<600?22:50)*T)));cam.x=-2*T*cam.s;cam.y=60-1*T*cam.s}clampCam();need=true}
 function clampCam(){const v=vsize();cam.s=Math.max(fitS*.9,Math.min(2.4,cam.s));const mx=v.w*.45,my=v.h*.45;cam.x=Math.min(mx,Math.max(v.w-WW*cam.s-mx,cam.x));cam.y=Math.min(my,Math.max(v.h-WH*cam.s-my,cam.y));need=true}
 function lookAt(wx,wy){const v=vsize();cam.x=v.w/2-wx*cam.s;cam.y=v.h/2-wy*cam.s;clampCam()}
 function zoomAt(f,sx,sy){const ns=Math.max(fitS*.9,Math.min(2.4,cam.s*f)),wx=(sx-cam.x)/cam.s,wy=(sy-cam.y)/cam.s;cam.s=ns;cam.x=sx-wx*ns;cam.y=sy-wy*ns;clampCam()}
-function frame(){requestAnimationFrame(frame);if(!shown||!A||!cv)return;if(need){need=false;draw();if(miniOn())drawMini()}}
+let topKey='';
+function topInfo(){let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}const k=S.money+'|'+Math.floor(S.t)+'|'+ok+'/'+all+'|'+S.test;if(k===topKey)return;topKey=k;
+  const m=$m('#mMoney');if(m)m.textContent=S.test?'Sandbox':fmt$(S.money);const c=$m('#mClock');if(c)c.textContent=`Day ${gameDay(S.t)} · ${gameClock(S.t)}`;const r=$m('#mRooms');if(r)r.textContent=`${ok}/${all} rooms working`}
+function frame(){requestAnimationFrame(frame);if(!shown||!A||!cv)return;topInfo();if(need){need=false;draw();if(miniOn())drawMini()}}
 function miniOn(){return mini&&mini.offsetParent!==null}
 function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)||cv.height!==Math.round(v.h*dpr))resize();
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#2b3f22';ctx.fillRect(0,0,v.w,v.h);
@@ -2984,7 +2982,7 @@ function bindInput(){
   window.addEventListener('keydown',e=>{if(!shown||!S||(e.target.closest&&e.target.closest('input,select,textarea,dialog[open]')))return;const k=e.key.toLowerCase(),st=60;
     if(k==='arrowleft')cam.x+=st;else if(k==='arrowright')cam.x-=st;else if(k==='arrowup')cam.y+=st;else if(k==='arrowdown')cam.y-=st;
     else if(k==='r'){if(tool==='tpl')tplRot=(tplRot+1)%4;else rot=rot>=3?-1:rot+1;renderBar()}else if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();undo()}
-    else if(k==='escape'){if(pickObj!=null){pickObj=null;toast('Move cancelled.')}tool='look';ghost=null;renderBar()}else return;clampCam()});
+    else if(k==='escape'){if(pickObj!=null){pickObj=null;toast('Move cancelled.')}else if(tool==='look'){S.view=S.lastView&&S.lastView!=='map'?S.lastView:'er';dirty=true;render();return}tool='look';ghost=null;renderBar()}else return;clampCam()});
   new ResizeObserver(()=>{if(A)resize()}).observe(cv);
   mini.addEventListener('click',e=>{const r=mini.getBoundingClientRect();lookAt((e.clientX-r.left)/r.width*WW,(e.clientY-r.top)/r.height*WH)})}
 function hover(p){const t=tileAt(p);if(tool==='door'||tool==='obj'||tool==='tpl')updateGhost(t,t);else ghost=null;need=true}
@@ -3138,7 +3136,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||!S||b.disabled)return;const a=b.dataset.act;const p=S.pid&&S.P[S.pid];
   switch(a){
     case 'view':if(S.view!==b.dataset.v&&matchMedia('(max-width:600px)').matches){const m=document.getElementById('main');requestAnimationFrame(()=>{const y=m.getBoundingClientRect().top+scrollY-document.querySelector('.dirwrap').offsetHeight;if(scrollY>y)scrollTo(0,Math.max(0,y))})}S.view=b.dataset.v;break;
-    case 'buildgo':S.view='map';S.pid=null;MAP.startTpl(b.dataset.rt,b.dataset.d);break;
+    case 'buildgo':S.view='map';MAP.startTpl(b.dataset.rt,b.dataset.d);break;
+    case 'mapclose':S.view=S.lastView&&S.lastView!=='map'?S.lastView:'er';break;
     case 'pt':S.pid=b.dataset.pid;break;
     case 'close':S.pid=null;break;
     case 'addbed':{const d=b.dataset.d,D=S.depts[d];if(S.money<BED_COST||D.beds>=BEDMAX)return;S.money-=BED_COST;D.beds++;toast(`${isObs(d)?'Observation room':'Hospital bed'} added to ${DEPT[d].name}.`);break}
@@ -3226,7 +3225,7 @@ function start(data){
     const I=S.depts.icu;if(!I.icuV){I.icuV=1;I.beds=Math.max(I.beds||0,ICU_START);I.dxr=I.dxr||[];const mv=[...(I.q||[]),...(I.w||[]),...(I.tri||[])];I.q=[];I.w=[];I.tri=[];
       mv.forEach(id=>{const p=S.P[id];if(!p)return;I.dxr.push(id);p.stage='icu';p.nurse=null;p.doc=p.doc||null;p.inW=false});(I.dxr||[]).forEach(id=>{if(S.P[id])S.P[id].stage='icu'})}}
   if(S)DEPTS.forEach(d=>{if(!S.depts[d.id])S.depts[d.id]={on:false,lead:0,nurse:0,q:[],w:[]};const D=S.depts[d.id];if(!D.adm)D.adm=[];if(D.beds==null)D.beds=d.kind==='clinic'?START_BEDS:0});
-  if(S){if(!S.world||!S.world.cols){initWorld(true);S.view='map'}else{MAP.load();delete S.build}if(S.view==='build')S.view='map';recalcCaps()}
+  if(S){if(!S.world||!S.world.cols)initWorld(true);else{MAP.load();delete S.build}if(S.view==='build'||S.view==='map')S.view=S.lastView||'er';recalcCaps()}
   if(S){if(S.view==='rec')S.view='er';(S.rec||[]).slice().forEach(id=>{const p=S.P[id];S.rec=S.rec.filter(x=>x!==id);if(!p)return;const d=routeDept(cond(p),p);if(d){p.loc='x';addTo(p,d)}else delete S.P[id]})}
   render();soundUI();cloudUI();setInterval(loop,200);
 }
