@@ -547,6 +547,10 @@ body.onmap{overflow:hidden}
 body.onmap .chart{position:fixed!important;top:0;right:0;bottom:0;width:min(440px,100%);z-index:55;box-shadow:var(--shadow);display:block}
 body.onmap .chart[hidden]{display:none}
 .mneed{font:inherit;font-weight:700;cursor:pointer;background:var(--idle,#6a46c4)!important;color:#fff!important;border-color:transparent!important}
+.mspd{gap:2px;padding:3px 4px}
+.mspd button{min-width:40px;height:34px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:600 13px var(--f-mono);cursor:pointer}
+.mspd button.on{background:var(--accent);color:var(--accent-ink)}
+.mspd button[data-v="0"].on{background:var(--amber);color:#fff}
 </style>
 
 </head>
@@ -598,7 +602,7 @@ body.onmap .chart[hidden]{display:none}
     <nav class="side" id="side"></nav>
     <section class="stage" id="stage" aria-label="Hospital map">
       <canvas id="mcv" aria-label="Top-down map of your hospital"></canvas>
-      <div class="mtop"><button class="mpill mback" data-act="mapclose">☰ Departments</button><button class="mpill mneed" id="mNeed" data-mneed="1" hidden></button><div class="mpill"><b id="mMoney"></b><span id="mClock"></span></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
+      <div class="mtop"><button class="mpill mback" data-act="mapclose">☰ Departments</button><button class="mpill mneed" id="mNeed" data-mneed="1" hidden></button><div class="mpill"><b id="mMoney"></b><span id="mClock"></span></div><div class="mpill mspd" role="group" aria-label="Game speed"><button data-act="mspd" data-v="0" aria-label="Pause">❚❚</button><button data-act="mspd" data-v="1">1×</button><button data-act="mspd" data-v="2">2×</button><button data-act="mspd" data-v="4">4×</button></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
       <canvas id="mmini" width="200" height="150" aria-label="Map overview. Tap to jump there"></canvas>
       <div class="minfo" id="minfo"><button class="mx" id="minfoClose" aria-label="Close">×</button><div id="minfoBody"></div><div id="minfoAct"></div></div>
       <div class="mdock" id="mdock"><div class="mdepts" id="mdepts"></div><div class="msub" id="msub"></div><div class="mhintrow"><div class="mhint" id="mhint"></div><button class="mtog" id="mtog" aria-expanded="true"><span class="o">Hide tools ▾</span><span class="c">Build tools ▴</span></button></div><div class="mbar" id="mbar"></div></div>
@@ -2878,9 +2882,9 @@ function clampCam(){const v=vsize();cam.s=Math.max(fitS*.9,Math.min(2.4,cam.s));
 function lookAt(wx,wy){const v=vsize();cam.x=v.w/2-wx*cam.s;cam.y=v.h/2-wy*cam.s;clampCam()}
 function zoomAt(f,sx,sy){const ns=Math.max(fitS*.9,Math.min(2.4,cam.s*f)),wx=(sx-cam.x)/cam.s,wy=(sy-cam.y)/cam.s;cam.s=ns;cam.x=sx-wx*ns;cam.y=sy-wy*ns;clampCam()}
 let topKey='';
-function topInfo(){let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}const k=S.money+'|'+Math.floor(S.t)+'|'+ok+'/'+all+'|'+S.test+'|'+(HASGAME()?needList().length:0);if(k===topKey)return;topKey=k;
+function topInfo(){let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}const k=S.money+'|'+Math.floor(S.t)+'|'+ok+'/'+all+'|'+S.test+'|'+S.speed+'|'+(HASGAME()?needList().length:0);if(k===topKey)return;topKey=k;
   {const nb=$m('#mNeed');if(nb&&HASGAME()){const n=needList().length;nb.hidden=!n;nb.textContent=`${n} need${n===1?'s':''} you →`}}
-  const m=$m('#mMoney');if(m)m.textContent=S.test?'Sandbox':fmt$(S.money);const c=$m('#mClock');if(c)c.textContent=typeof mapClockText==='function'?mapClockText():`Day ${gameDay(S.t)} · ${gameClock(S.t)}`;const r=$m('#mRooms');if(r)r.textContent=`${ok}/${all} rooms working`}
+  const m=$m('#mMoney');if(m)m.textContent=S.test?'Sandbox':fmt$(S.money);const c=$m('#mClock');if(c)c.textContent=typeof mapClockText==='function'?mapClockText():`Day ${gameDay(S.t)} · ${gameClock(S.t)}${S.speed?'':' · Paused'}`;document.querySelectorAll('.mspd button').forEach(b=>{const on=+b.dataset.v===(S.speed||0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const r=$m('#mRooms');if(r)r.textContent=`${ok}/${all} rooms working`}
 function frame(ts){requestAnimationFrame(frame);if(!shown||!A||!cv)return;topInfo();const dt=Math.min(.1,((ts||0)-(lastFrame||ts||0))/1000);lastFrame=ts;
   if(HASGAME()){if(!syncAt||ts-syncAt>400){syncAt=ts;syncPeople();need=true}if(movePeople(dt))need=true}
   if(need){need=false;draw();if(miniOn())drawMini()}}
@@ -3331,6 +3335,7 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'view':if(S.view!==b.dataset.v&&matchMedia('(max-width:600px)').matches){const m=document.getElementById('main');requestAnimationFrame(()=>{const y=m.getBoundingClientRect().top+scrollY-document.querySelector('.dirwrap').offsetHeight;if(scrollY>y)scrollTo(0,Math.max(0,y))})}S.view=b.dataset.v;break;
     case 'buildgo':S.view='map';MAP.startTpl(b.dataset.rt,b.dataset.d);break;
+    case 'mspd':{const v=+b.dataset.v;if(!v){if(S.speed){S.lastSpeed=S.speed;S.speed=0}}else{S.lastSpeed=v;S.speed=v}break}
     case 'mapclose':S.view=S.lastView&&S.lastView!=='map'?S.lastView:'er';break;
     case 'pt':S.pid=b.dataset.pid;break;
     case 'close':S.pid=null;break;
