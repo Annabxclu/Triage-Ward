@@ -569,6 +569,15 @@ body.onmap .chart[hidden]{display:none}
 .mxs{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;width:26px;height:26px;cursor:pointer;flex:none}
 .mstaffbtn{font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
 @media (max-width:600px){.mstaff{left:10px;right:10px;width:auto;bottom:70px}}
+.mneedp{left:12px;right:auto}
+.mnl{display:grid;gap:4px;margin-top:6px}
+.mnr{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;cursor:pointer}
+.mnr:hover{border-color:var(--accent)}.mnr.on{border-color:var(--accent);background:var(--accent-soft)}
+.mnr .tri{width:10px;height:10px;border-radius:50%;flex:none;background:var(--green)}.mnr .tri.r{background:var(--red)}.mnr .tri.y{background:var(--amber)}
+.mnb{flex:1;min-width:0;display:flex;flex-direction:column}.mnb b{font-size:14px}
+.mns{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mnt{flex:none;font-size:12px;color:var(--muted)}
+@media (max-width:600px){.mneedp{left:10px;right:10px}}
 </style>
 
 </head>
@@ -621,6 +630,7 @@ body.onmap .chart[hidden]{display:none}
       <div class="mtop"><button class="mpill mback" data-act="mapclose">← Back to hospital</button><button class="mpill mneed" id="mNeed" data-mneed="1" hidden></button><div class="mpill"><b id="mMoney"></b><span id="mClock"></span></div><button class="mpill mstaffbtn" data-mstaff="1" aria-controls="mstaffPanel">Staff</button><div class="mpill mspd" role="group" aria-label="Game speed"><button data-act="mspd" data-v="0" aria-label="Pause">❚❚</button><button data-act="mspd" data-v="1">1×</button><button data-act="mspd" data-v="2">2×</button><button data-act="mspd" data-v="4">4×</button></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
       <canvas id="mmini" width="200" height="150" aria-label="Map overview. Tap to jump there"></canvas>
       <aside class="mstaff" id="mstaffPanel" aria-label="Staff" hidden></aside>
+      <aside class="mstaff mneedp" id="mneedPanel" aria-label="Patients who need you" hidden></aside>
       <div class="minfo" id="minfo"><button class="mx" id="minfoClose" aria-label="Close">×</button><div id="minfoBody"></div><div id="minfoAct"></div></div>
       <div class="mdock" id="mdock"><div class="mdepts" id="mdepts"></div><div class="msub" id="msub"></div><div class="mhintrow"><div class="mhint" id="mhint"></div><button class="mtog" id="mtog" aria-expanded="true"><span class="o">Hide tools ▾</span><span class="c">Build tools ▴</span></button></div><div class="mbar" id="mbar"></div></div>
     </section>
@@ -2355,7 +2365,7 @@ function staffHTML(){
 }
 function renderMain(){
   const m=document.getElementById('main');let h='';const v=S.view;
-  {const onMap=v==='map';document.body.classList.toggle('onmap',onMap);MAP.show(onMap);if(onMap){MAP.refresh();renderMapStaff();return}S.lastView=v}
+  {const onMap=v==='map';document.body.classList.toggle('onmap',onMap);MAP.show(onMap);if(onMap){MAP.refresh();renderMapStaff();renderMapNeed();return}S.lastView=v}
   if(v==='pts'){mainMode='pts';m.innerHTML=patientsHTML()+logHTML();return}
   if(v==='staff'){mainMode='staff';m.innerHTML=staffHTML();return}
   if(v==='ins'){mainMode='ins';m.innerHTML=insHTML();return}
@@ -2899,7 +2909,7 @@ function lookAt(wx,wy){const v=vsize();cam.x=v.w/2-wx*cam.s;cam.y=v.h/2-wy*cam.s
 function zoomAt(f,sx,sy){const ns=Math.max(fitS*.9,Math.min(2.4,cam.s*f)),wx=(sx-cam.x)/cam.s,wy=(sy-cam.y)/cam.s;cam.s=ns;cam.x=sx-wx*ns;cam.y=sy-wy*ns;clampCam()}
 let topKey='';
 function topInfo(){let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}const k=S.money+'|'+Math.floor(S.t)+'|'+ok+'/'+all+'|'+S.test+'|'+S.speed+'|'+(HASGAME()?needList().length:0);if(k===topKey)return;topKey=k;
-  {const nb=$m('#mNeed');if(nb&&HASGAME()){const n=needList().length;nb.hidden=!n;nb.textContent=`${n} need${n===1?'s':''} you →`}}
+  {const nb=$m('#mNeed');if(nb&&HASGAME()){const n=needList().length;nb.hidden=!n;nb.textContent=`${n} need${n===1?'s':''} you`}}
   const m=$m('#mMoney');if(m)m.textContent=S.test?'Sandbox':fmt$(S.money);const c=$m('#mClock');if(c)c.textContent=typeof mapClockText==='function'?mapClockText():`Day ${gameDay(S.t)} · ${gameClock(S.t)}${S.speed?'':' · Paused'}`;document.querySelectorAll('.mspd button').forEach(b=>{const on=+b.dataset.v===(S.speed||0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const r=$m('#mRooms');if(r)r.textContent=`${ok}/${all} rooms working`}
 function frame(ts){requestAnimationFrame(frame);if(!shown||!A||!cv)return;topInfo();const dt=Math.min(.1,((ts||0)-(lastFrame||ts||0))/1000);lastFrame=ts;
   if(HASGAME()){if(!syncAt||ts-syncAt>400){syncAt=ts;syncPeople();need=true}if(movePeople(dt))need=true}
@@ -3248,7 +3258,7 @@ function placeMoved(to){const from=pickObj;pickObj=null;renderBar();if(from==nul
   if(!O.out&&!(A.floorT[to]&&FLOORS[A.floorT[to]].indoor)){toast(`${O.n} goes on an indoor floor.`,'warn');pickObj=from;return}
   if(!O.walk&&blocksDoor(to)){toast('That would block a doorway.','warn');pickObj=from;return}
   if(change(()=>{A.objT[to]=o;A.objR[to]=rot<0?autoRot(to):r0;A.objT[from]=A.objR[from]=0;return 1})){selected={objAt:to};showInfo();toast(`Moved the ${O.n.toLowerCase()}.`)}}
-function bindInfo(){document.addEventListener('click',e=>{{const nb=e.target.closest('[data-mneed],[data-mopen]');if(nb&&A){if(nb.dataset.mopen)openPatient(nb.dataset.mopen);else nextNeed();return}}const b=e.target.closest('[data-oturn],[data-omove],[data-odel],[data-rdept],#minfoClose');if(!b||!A)return;
+function bindInfo(){document.addEventListener('click',e=>{{const nb=e.target.closest('[data-mneed],[data-mopen]');if(nb&&A){if(nb.dataset.mopen)openPatient(nb.dataset.mopen);else if(typeof mapNeedToggle==='function')mapNeedToggle();else nextNeed();return}}const b=e.target.closest('[data-oturn],[data-omove],[data-odel],[data-rdept],#minfoClose');if(!b||!A)return;
   if(b.id==='minfoClose'){selected=null;showInfo();need=true;return}
   if(b.dataset.rdept&&selected&&selected.tiles){const dk=deptIdx(b.dataset.rdept),tiles=selected.tiles;if(change(()=>{tiles.forEach(t=>{if(A.zone[t])A.zd[t]=dk});return 1})){selected=roomAtTile(tiles[0]);showInfo()}return}
   if(!selected||selected.objAt==null)return;const i=selected.objAt;
@@ -3265,7 +3275,7 @@ function load(){if(S.world&&S.world.cols){unpack(S.world)}else return false;chun
 function show(on){shown=on;if(on){init();resize();need=true;renderBar()}}
 function startTpl(type,dept){init();const k=TEMPLATES.findIndex(t=>t.z===type);if(k<0)return;tool=phone()?'look':'tpl';sub.tpl=k;if(dept)sub.dept=dept;
   const d=$m('#mdock');if(d)d.classList.remove('min');renderBar();if(!phone())toast(`Tap an empty spot on the map to build a ${TEMPLATES[k].n.toLowerCase()}.`)}
-return {focus:id=>{const a=sprites.get(id);if(!a){toast('They are not on the map yet.');return}lookAt(a.x,a.y);selected={sprite:a};showInfo();need=true},_spr:()=>[...sprites.values()].map(a=>({id:a.id,k:a.kind,tx:Math.floor(a.x/T),ty:Math.floor(a.y/T),path:a.path.length,goal:a.goal,home:a.home,st:a.status})),_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(y+.5)*T*cam.s}),dbg:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r),why:roomWhy(r),need:r.need,n:r.tiles.length,x:r.tiles[0]%COLS,y:Math.floor(r.tiles[0]/COLS)})),init,load,show,fromSpecs,appendSpecs,computeCaps,startTpl,
+return {focus:(id,chart)=>{const a=sprites.get(id);if(!a){toast('They are not on the map yet.');return}lookAt(a.x,a.y);if(chart&&innerWidth>760){cam.x-=Math.min(220,innerWidth*.16);clampCam()}selected={sprite:a};showInfo();need=true},_spr:()=>[...sprites.values()].map(a=>({id:a.id,k:a.kind,tx:Math.floor(a.x/T),ty:Math.floor(a.y/T),path:a.path.length,goal:a.goal,home:a.home,st:a.status})),_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(y+.5)*T*cam.s}),dbg:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r),why:roomWhy(r),need:r.need,n:r.tiles.length,x:r.tiles[0]%COLS,y:Math.floor(r.tiles[0]/COLS)})),init,load,show,fromSpecs,appendSpecs,computeCaps,startTpl,
   stats:()=>{let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}return {ok,all}},
   refresh:()=>{need=true;const k=DEPTS.filter(d=>S.depts[d.id].on).length+'|'+(S.test?1:0);if(k!==lastKey){lastKey=k;if(selected)showInfo();if(shown&&ready)renderBar()}},
   get hasWorld(){return !!A}};
@@ -3339,6 +3349,17 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.mstaff!=null){el.hidden=b.dataset.mstaff==='0'?true:!el.hidden;el._h='';renderMapStaff();return}
   if(b.dataset.mfind){if(matchMedia('(max-width:600px)').matches)el.hidden=true;MAP.focus(b.dataset.mfind)}});
 document.addEventListener('toggle',e=>{const v=e.target&&e.target.dataset&&e.target.dataset.msd;if(!v)return;if(e.target.open)mapStaffOpen.add(v);else mapStaffOpen.delete(v)},true);
+/* ---------- Needs-you list on the map: every patient waiting on you; tap one to find them and open the chart ---------- */
+function mapNeedList(){return Object.values(S.P).filter(p=>p.loc!=='morgue'&&(p.collapsed||needsAction(p))).sort((a,b)=>(b.collapsed?1:0)-(a.collapsed?1:0)||'ryg'.indexOf(cond(a).p)-'ryg'.indexOf(cond(b).p)||(a.deadline||1e9)-(b.deadline||1e9))}
+function mapNeedHTML(){const L=mapNeedList();
+  return `<div class="msh"><h3>Needs you <span class="mono">${L.length}</span></h3><button class="mx" data-mneedclose="1" aria-label="Close list">×</button></div>
+   ${L.length?`<p class="mmut">Collapsed and most urgent first. Tap a patient to find them and open their chart.</p><div class="mnl">${L.map(p=>{const c=cond(p);const [st]=ptStatus(p);
+     return `<button class="mnr${S.pid===p.id?' on':''}" data-mpt="${p.id}"><span class="tri ${c.p}"></span><span class="mnb"><b class="pr-${c.p}">${esc(pname(p))}</b>${p.collapsed?' <span class="colbadge">⚠ Collapsed</span>':''}<span class="mns">${esc(DEPT[p.loc]?DEPT[p.loc].name:'')} · ${st}</span></span><span class="mnt mono">${p.deadline?`<span data-dlt="${p.id}"></span>`:''}</span></button>`}).join('')}</div>`:'<p class="mmut">Nobody needs you right now.</p>'}`}
+function renderMapNeed(){const el=document.getElementById('mneedPanel');if(!el||el.hidden||!S)return;const h=mapNeedHTML();if(h!==el._h){const st=el.scrollTop;el.innerHTML=h;el._h=h;el.scrollTop=st;if(typeof tickUI==='function')tickUI()}}
+function mapNeedToggle(){const el=document.getElementById('mneedPanel');if(!el)return;el.hidden=!el.hidden;el._h='';if(!el.hidden){const sp=document.getElementById('mstaffPanel');if(sp&&matchMedia('(max-width:600px)').matches)sp.hidden=true}renderMapNeed()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mpt],[data-mneedclose]');if(!b||!S)return;const el=document.getElementById('mneedPanel');
+  if(b.dataset.mneedclose){el.hidden=true;return}
+  const id=b.dataset.mpt;if(matchMedia('(max-width:600px)').matches)el.hidden=true;MAP.focus(id,true);S.pid=id;dirty=true;render()});
 
 function render(){
   if(!S){document.getElementById('app').hidden=true;document.getElementById('setup').hidden=false;cloudUI();return}
