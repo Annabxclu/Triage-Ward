@@ -2652,7 +2652,7 @@ function finishRoom(r){const need=[];
   if(r.zone){const D=RT[r.zone];
     if(!r.enclosed)need.push('walls all round');else if(!r.doors.size)need.push('a door');
     for(const [k,n] of D.need)if((r.obj[k]||0)<n)need.push(n>1?`${n} ${OBJ[OK[k]].n.toLowerCase()}s`:an(OBJ[OK[k]].n.toLowerCase()))}
-  r.need=need;let sx=0,sy=0;r.tiles.forEach(t=>{sx+=t%COLS;sy+=Math.floor(t/COLS)});r.cx=(sx/r.tiles.length+.5)*T;r.cy=(sy/r.tiles.length+.5)*T}
+  r.need=need;let sx=0,sy=0;r.tiles.forEach(t=>{sx+=t%COLS;sy+=Math.floor(t/COLS)});r.cx=(sx/r.tiles.length+.5)*T;r.cy=(sy/r.tiles.length+.5)*T;let x0=1e9,x1=-1,y0=1e9;r.tiles.forEach(t=>{const x=t%COLS,y=Math.floor(t/COLS);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y});r.lx=(x0+x1+1)/2*T;r.ly=(y0-1)*T;r.lw=(x1-x0+3)*T}
 function roomOK(r){if(r.zone&&RT[r.zone].for==='all')return !r.need.length;if(!r.zone||r.need.length||!r.dept)return false;const D=S.depts[r.dept];return !!(D&&D.on&&rtDepts(r.zone).includes(r.dept))}
 function roomCap(r){const D=RT[r.zone];return D.cap==='wait'?(r.obj.wchair||0)*3:D.per?(r.obj[D.per]||0):1}
 function roomWhy(r){if(!r.zone)return '';if(r.need.length)return 'needs '+r.need[0];if(RT[r.zone].for==='all')return '';if(!r.dept)return 'pick a department';const D=S.depts[r.dept];if(!D||!D.on)return DEPT[r.dept].name+' is locked';if(!rtDepts(r.zone).includes(r.dept))return `${DEPT[r.dept].name} can't use a ${RT[r.zone].n.toLowerCase()}`;return ''}
@@ -2900,10 +2900,13 @@ function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)
     if(ghost.obj&&!ghost.bad){const t=ghost.tiles[0];drawObj(c,ghost.obj,(t%COLS)*T,Math.floor(t/COLS)*T,ghost.rot)}}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.font="700 12px 'Atkinson Hyperlegible',system-ui,sans-serif";ctx.textBaseline='middle';ctx.textAlign='center';
-  if(cam.s>.38)for(const r of rooms){if(!r.zone)continue;const sx=cam.x+r.cx*cam.s,sy=cam.y+r.cy*cam.s;if(sx<-140||sy<-30||sx>v.w+140||sy>v.h+30)continue;
+  /* room names sit on the room's top wall, small, so they don't cover what's inside */
+  ctx.font="700 10px 'Atkinson Hyperlegible',system-ui,sans-serif";
+  if(cam.s>.38)for(const r of rooms){if(!r.zone)continue;const sx=cam.x+r.lx*cam.s,sy=cam.y+(r.ly+T*.5)*cam.s,maxW=r.lw*cam.s;if(sx<-140||sy<-30||sx>v.w+140||sy>v.h+30)continue;
     const ok=roomOK(r),why=roomWhy(r),dc=RT[r.zone].for==='all'?'':r.dept&&!fixedDept(r.zone)?DEPT[r.dept].code+' ':r.dept==='er'?'ER ':'',nm=dc+RT[r.zone].s+(ok&&RT[r.zone].per?` · ${roomCap(r)}${RT[r.zone].cap==='wait'?' seats':''}`:'');let t=nm+(ok?' ✓':' · '+why);
-    if(cam.s<.7)t=nm+(ok?' ✓':' !');
-    const tw=ctx.measureText(t).width;ctx.fillStyle=ok?'rgba(18,60,30,.86)':'rgba(110,40,10,.9)';rr(ctx,sx-tw/2-7,sy-10,tw+14,20,6);ctx.fill();ctx.fillStyle=ok?'#c6f5cf':'#ffd9b8';ctx.fillText(t,sx,sy)}
+    if(cam.s<.7||ctx.measureText(t).width+10>maxW)t=nm+(ok?' ✓':' !');if(ctx.measureText(t).width+10>maxW)t=RT[r.zone].s+(ok?' ✓':' !');
+    const tw=ctx.measureText(t).width;ctx.fillStyle=ok?'rgba(18,60,30,.88)':'rgba(140,52,10,.92)';rr(ctx,sx-tw/2-5,sy-7,tw+10,14,4);ctx.fill();ctx.fillStyle=ok?'#d6f8dc':'#ffe2c6';ctx.fillText(t,sx,sy+.5)}
+  ctx.font="700 12px 'Atkinson Hyperlegible',system-ui,sans-serif";
   drawPlanNotes(ctx,v);
   if(ghost&&ghost.text){const t=ghost.tiles[0]??0,gx=ghost.cx??((t%COLS)+.5)*T,gy=ghost.cy??Math.floor(t/COLS)*T;const sx=cam.x+gx*cam.s,sy=cam.y+gy*cam.s-16;const tw=ctx.measureText(ghost.text).width;ctx.fillStyle=ghost.bad?'#b8322f':'#1f5f8f';rr(ctx,sx-tw/2-7,sy-10,tw+14,20,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(ghost.text,sx,sy)}
   ctx.textAlign='start';ctx.textBaseline='alphabetic'}
