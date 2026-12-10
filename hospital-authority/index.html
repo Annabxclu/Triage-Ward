@@ -578,6 +578,12 @@ body.onmap .chart[hidden]{display:none}
 .mns{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mnt{flex:none;font-size:12px;color:var(--muted)}
 @media (max-width:600px){.mneedp{left:10px;right:10px}}
+.mchip.locked{background:var(--panel2);color:var(--muted);border-style:dashed}
+.mchip.locked.on{background:var(--muted);color:var(--panel);border-style:solid;border-color:var(--muted)}
+.mchip.unlockc{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+.mchip:disabled{opacity:.5;cursor:not-allowed}
+.mdepts{flex-wrap:nowrap}
+.mdepts .mlbl,.mchip.unlockc{white-space:nowrap;flex:none}
 </style>
 
 </head>
@@ -2786,7 +2792,10 @@ function stamp(t,P,dk){const r={x:P.ox,y:P.oy,w:P.w,h:P.h};
   for(const c of P.cells)if(TPL_DOOR[c.ch]){if(!A.wallT[c.i]&&!A.doorT[c.i]){spend(WALLS[1].c);A.wallT[c.i]=1}if(!A.doorT[c.i])addDoor(c.i,TPL_DOOR[c.ch],true)}
   for(const c of P.cells)if(TPL_OBJ[c.ch]){clearTree(c.i);addObj(c.i,OK[TPL_OBJ[c.ch]],autoRot(c.i),true)}
   paintZone({x:P.ox+1,y:P.oy+1,w:P.w-2,h:P.h-2},RZ[t.z],dk)}
-function tplDept(t,want){const z=RZ[t.z],f=fixedDept(z);if(f)return f;if(RT[z].for==='all')return 'er';const ok=rtDepts(z).filter(v=>S.depts[v].on);return ok.includes(want)?want:ok[0]||null}
+/* rooms can be built for any department that uses them; a locked department's rooms start working once it's unlocked */
+function deptOrder(z){const all=rtDepts(z);return [...all.filter(v=>S.depts[v].on),...all.filter(v=>!S.depts[v].on).sort((a,b)=>DEPT[a].cost-DEPT[b].cost)]}
+function deptPick(z,want){const L=deptOrder(z);return L.includes(want)?want:L[0]||null}
+function tplDept(t,want){const z=RZ[t.z],f=fixedDept(z);if(f)return f;if(RT[z].for==='all')return 'er';return deptPick(z,want)}
 
 /* ---------- laying out a whole hospital: new games and older saves ---------- */
 function specTpl(sp){const k=TEMPLATES.findIndex(t=>t.z===sp.t);const t=TEMPLATES[k];
@@ -3153,10 +3162,13 @@ function hintText(){const two=' Right-drag or two fingers move the map.';
     case 'obj':return `${OBJ[sub.obj].n}: tap to place, ${money$(OBJ[sub.obj].c)}. ${OBJ[sub.obj].out?'Goes indoors or out.':'Needs an indoor floor.'} It turns its back to the nearest wall. Tap a placed object to turn it again.`+two;
     case 'zone':return sub.zone?`${RT[sub.zone].n}${(()=>{const d=zoneDept();return d?' for '+DEPT[d].name:''})()}: drag over the floor inside a room to mark it. ${needText(sub.zone)}`:'Remove room: drag over a room to take its room type off. Walls, floors and equipment stay.';
     case 'bulldoze':return 'Demolish: drag over an area to remove one layer at a time: equipment first, then walls and doors, then the floor. You get half the money back.'+two}return ''}
-function zoneDept(){const z=sub.zone;if(!z)return null;const f=fixedDept(z);if(f)return f;if(RT[z].for==='all')return 'er';const ok=rtDepts(z).filter(v=>S.depts[v].on);return ok.includes(sub.dept)?sub.dept:ok[0]||null}
-function deptChips(z){if(!z||fixedDept(z)||RT[z].for==='all')return '';const ok=rtDepts(z).filter(v=>S.depts[v].on),cur=tool==='tpl'?tplDept(TEMPLATES[sub.tpl],sub.dept):zoneDept();
-  if(!ok.length)return `<span class="mhint">Unlock a department that uses this room first.</span>`;
-  return `<span class="mlbl">For</span>`+ok.map(v=>`<button data-mdept="${v}" class="mchip${v===cur?' on':''}">${esc(DEPT[v].code)}</button>`).join('')}
+function zoneDept(){const z=sub.zone;if(!z)return null;const f=fixedDept(z);if(f)return f;if(RT[z].for==='all')return 'er';return deptPick(z,sub.dept)}
+function unlockBtn(v){const d=DEPT[v];return `<button class="mchip unlockc" data-act="munlock" data-d="${v}" ${S.money<d.cost?'disabled':''}>Unlock ${esc(d.name)} · ${fmt$(d.cost)}</button>`}
+function deptChips(z){if(!z||RT[z].for==='all')return '';const f=fixedDept(z);
+  if(f)return S.depts[f]&&!S.depts[f].on?`<span class="mlbl">${esc(DEPT[f].name)} is locked</span>${unlockBtn(f)}`:'';
+  const L=deptOrder(z),cur=tool==='tpl'?tplDept(TEMPLATES[sub.tpl],sub.dept):zoneDept();
+  return `<span class="mlbl">For</span>`+L.map(v=>{const on=S.depts[v].on;return `<button data-mdept="${v}" class="mchip${v===cur?' on':''}${on?'':' locked'}" title="${esc(DEPT[v].name)}${on?'':' (locked)'}">${esc(DEPT[v].code)}</button>`}).join('')
+   +(cur&&!S.depts[cur].on?`<span class="mgap"></span><span class="mlbl">${esc(DEPT[cur].name)} is locked</span>${unlockBtn(cur)}`:'')}
 function renderBar(){const bar=$m('#mbar');if(!bar)return;
   bar.innerHTML=TOOLS.map(([t,l])=>`<button data-mtool="${t}" class="${tool===t?'on':''}"><img src="${toolIcon(t)}" alt="">${l}</button>`).join('')+`<span class="mgap"></span><button data-mundo="1"><img src="${ICONS.rotate}" alt="">Undo</button>`;
   const items={plan:[[1,'Wall line',ICONS.plan[1]],[3,'Fence line',ICONS.plan[3]],[2,'Door',ICONS.plan[2]]].concat(PLAN_AREAS.map(([n],k)=>[10+k,n+' area',ICONS.plan[10+k]]),[[20,'Note',ICONS.plan[20]],[0,'Erase',ICONS.erase]]),wall:[1,2].map(k=>[k,WALLS[k].n,k===2?ICONS.fence:ICONS.wall]),tpl:TEMPLATES.map((t,k)=>[k,t.n,ICONS.tpl[k]]),floor:FLOORS.map((F,k)=>F&&[k,F.n,ICONS.floor[k]]).filter(Boolean),door:DOORS.map((D,k)=>D&&[k,D.n,ICONS.door[k]]).filter(Boolean),obj:OBJ.map((O,k)=>O&&O.k!=='tree'&&[k,`${O.n} ${money$(O.c)}`,ICONS.obj[k]]).filter(Boolean),zone:[[0,'Remove room',ICONS.erase]].concat(RT.map((Z,k)=>Z&&[k,Z.n,ICONS.zone[k]]).filter(Boolean))}[tool];
@@ -3226,7 +3238,7 @@ function act(a,b){const r=rectOf(a,b);
   if(tool==='tpl'){const P=tplAt(sub.tpl,b.x,b.y,tplRot),d=tplDept(P.t,sub.dept);
     if(P.bad){toast(P.bad+'.','warn');return}if(!d){toast('Unlock a department that uses this room first.','warn');return}
     if(P.cost>S.money&&!S.test){toast(`Not enough money. The ${P.t.n.toLowerCase()} needs ${fmt$(P.cost)}.`,'warn');return}
-    if(change(()=>{stamp(P.t,P,deptIdx(d));return 1}))toast(`${P.t.n} built for ${DEPT[d].name}${S.test?'':` (${fmt$(P.cost)})`}.`,'good');return}
+    if(change(()=>{stamp(P.t,P,deptIdx(d));return 1}))toast(`${P.t.n} built for ${DEPT[d].name}${S.test?'':` (${fmt$(P.cost)})`}.${S.depts[d].on?'':` It starts working once you unlock ${DEPT[d].name}.`}`,'good');return}
   if(tool==='door'||tool==='obj'){if(!buildable(b.x,b.y))return;const i=I(b.x,b.y);
     if(tool==='obj'&&A.objT[i]&&A.objT[i]!==OK.tree){change(()=>{A.objR[i]=((A.objR[i]||0)+1)%4});return}
     if(tool==='door')change(()=>addDoor(i,sub.door));else change(()=>addObj(i,sub.obj,rotFor(i)));return}
@@ -3393,6 +3405,7 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'view':if(S.view!==b.dataset.v&&matchMedia('(max-width:600px)').matches){const m=document.getElementById('main');requestAnimationFrame(()=>{const y=m.getBoundingClientRect().top+scrollY-document.querySelector('.dirwrap').offsetHeight;if(scrollY>y)scrollTo(0,Math.max(0,y))})}S.view=b.dataset.v;break;
     case 'buildgo':S.view='map';MAP.startTpl(b.dataset.rt,b.dataset.d);break;
+    case 'munlock':{const d=DEPT[b.dataset.d];if(!d||S.depts[d.id].on)return;if(S.money<d.cost){toast(`Not enough money. Unlocking ${d.name} costs ${fmt$(d.cost)}.`,'warn');return}S.money-=d.cost;S.depts[d.id].on=true;log(`${d.name} unlocked for ${fmt$(d.cost)}.`,'good');toast(`${d.name} unlocked. Its rooms work now; hire staff from the Staff panel.`,'good');break}
     case 'mspd':{const v=+b.dataset.v;if(!v){if(S.speed){S.lastSpeed=S.speed;S.speed=0}}else{S.lastSpeed=v;S.speed=v}break}
     case 'mapclose':S.view=S.lastView&&S.lastView!=='map'?S.lastView:'er';break;
     case 'pt':S.pid=b.dataset.pid;break;
