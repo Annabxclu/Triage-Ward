@@ -3401,7 +3401,7 @@ function mapRoomsHTML(){const built=MAP.roomList(),caps=MAP.computeCaps();
   const order=BUILD_ORDER().filter(v=>S.depts[v]),on=order.filter(v=>S.depts[v].on),off=order.filter(v=>!S.depts[v].on).sort((a,b)=>DEPT[a].cost-DEPT[b].cost);
   const dept=v=>{const d=DEPT[v],c=caps[v],locked=!S.depts[v].on;let missing=0;
     const rows=deptNeeds(v).map(n=>{const mine=built.filter(r=>r.z===n.t&&r.d===v),ok=mine.filter(r=>r.ok).length,bad=mine.length-ok,amt=c[CAPOF[n.t]];
-      const have=ok?(n.t==='ward'||n.t==='trauma'||n.t==='icu'||(n.t==='obs')?`${ok} · ${amt} ${n.t==='trauma'?'bay':n.t==='obs'?'room':'bed'}${amt===1?'':'s'}`:`${ok} working`):'None';
+      const have=ok?(n.t==='ward'||n.t==='trauma'||n.t==='icu'?`${ok} · ${amt} ${n.t==='trauma'?'bay':'bed'}${amt===1?'':'s'}`:`${ok} working`):'None';
       if(n.need&&!ok)missing++;
       return `<div class="mrr ${ok?'ok':n.need?'bad':'opt'}"><span class="mrd"></span><span class="mrb"><b>${esc(RTN[n.t].charAt(0).toUpperCase()+RTN[n.t].slice(1))}</b>${n.need?'':' <span class="mro">optional</span>'}<span class="mrs">${esc(n.what)}</span></span><span class="mrh mono">${have}${bad?`<br><span class="mrw">${bad} not working</span>`:''}</span>${buildBtn(v,n.t,'Build')}</div>`}).join('');
     return `<details class="msd" data-mrd="${v}" ${mapRoomsOpen.has(v)?'open':''}><summary><span class="badge" style="--h:${d.hue}">${d.code}</span><b>${esc(d.name)}</b><span class="mono">${locked?`Locked · ${fmt$(d.cost)}`:missing?`${missing} missing`:'Ready'}</span></summary>${locked?`<div class="mrl">Rooms you build now start working once you unlock it.<button class="btn xs" data-act="munlock" data-d="${v}" ${S.money<d.cost?'disabled':''}>Unlock · ${fmt$(d.cost)}</button></div>`:''}${rows}</details>`};
