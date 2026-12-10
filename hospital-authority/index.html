@@ -128,6 +128,9 @@ input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);border-
   .mbar,.msub,.mdepts,.mtog{display:none!important}
   .minfo{top:auto;bottom:60px}
 }
+.mnote{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(380px,calc(100% - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);z-index:4;display:none}
+.mnote.show{display:block}.mnote p{margin:4px 0 10px}
+.mnote input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
 
 </style>
 </head>
@@ -246,7 +249,7 @@ const money$=n=>S&&S.test?'Free':fmt$(n);
 
 /* ---------- world ---------- */
 let COLS=0,ROWS=0,N=0,BR=0,WW=0,WH=0,A=null,rooms=[],regionOf=null;
-const ARR=['floorT','wallT','doorT','objT','objR','zone','zd'];
+const ARR=['floorT','wallT','doorT','objT','objR','zone','zd','plan'];
 const I=(x,y)=>y*COLS+x, inb=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS, buildable=(x,y)=>inb(x,y)&&y<BR;
 function setDims(c,r){COLS=c;ROWS=r;N=c*r;BR=r-3;WW=c*T;WH=r*T;regionOf=new Int16Array(N).fill(-1)}
 function blank(c,r){setDims(c,r);A={};ARR.forEach(k=>A[k]=new Uint8Array(N));
@@ -510,6 +513,7 @@ function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)
   ctx.imageSmoothingEnabled=cam.s<1;
   for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++)ctx.drawImage(chunk(cx,cy).cv,cx*CH*T,cy*CH*T);
   const c=ctx;for(const i of doorTiles){const x=i%COLS,y=(i-x)/COLS;drawDoor(c,i,x*T,y*T)}
+  drawPlanTiles(c,Math.floor(wx0/T)-1,Math.floor(wy0/T)-1,Math.ceil(wx1/T)+1,Math.ceil(wy1/T)+1);
   if(selected&&selected.tiles){c.strokeStyle='#ff9b3d';c.lineWidth=3;c.setLineDash([6,4]);const set=new Set(selected.tiles);for(const t of selected.tiles){const x=t%COLS,y=(t-x)/COLS,e=(dx,dy)=>!set.has(I(x+dx,y+dy));c.beginPath();if(e(0,-1)){c.moveTo(x*T,y*T);c.lineTo(x*T+T,y*T)}if(e(0,1)){c.moveTo(x*T,y*T+T);c.lineTo(x*T+T,y*T+T)}if(e(-1,0)){c.moveTo(x*T,y*T);c.lineTo(x*T,y*T+T)}if(e(1,0)){c.moveTo(x*T+T,y*T);c.lineTo(x*T+T,y*T+T)}c.stroke()}c.setLineDash([])}
   if(selected&&selected.objAt!=null){const x=selected.objAt%COLS,y=Math.floor(selected.objAt/COLS);c.strokeStyle='#ff9b3d';c.lineWidth=2.5;c.strokeRect(x*T+1,y*T+1,T-2,T-2)}
   if(ghost){c.fillStyle=ghost.bad?'rgba(239,91,91,.35)':'rgba(120,200,255,.35)';for(const t of ghost.tiles)c.fillRect((t%COLS)*T+1,Math.floor(t/COLS)*T+1,T-2,T-2);
@@ -522,6 +526,7 @@ function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)
     const ok=roomOK(r),why=roomWhy(r),dc=r.dept&&!fixedDept(r.zone)?DEPT[r.dept].code+' ':r.dept==='er'?'ER ':'',nm=dc+RT[r.zone].s+(ok&&RT[r.zone].per?` · ${roomCap(r)}`:'');let t=nm+(ok?' ✓':' · '+why);
     if(cam.s<.7)t=nm+(ok?' ✓':' !');
     const tw=ctx.measureText(t).width;ctx.fillStyle=ok?'rgba(18,60,30,.86)':'rgba(110,40,10,.9)';rr(ctx,sx-tw/2-7,sy-10,tw+14,20,6);ctx.fill();ctx.fillStyle=ok?'#c6f5cf':'#ffd9b8';ctx.fillText(t,sx,sy)}
+  drawPlanNotes(ctx,v);
   if(ghost&&ghost.text){const t=ghost.tiles[0]??0,gx=ghost.cx??((t%COLS)+.5)*T,gy=ghost.cy??Math.floor(t/COLS)*T;const sx=cam.x+gx*cam.s,sy=cam.y+gy*cam.s-16;const tw=ctx.measureText(ghost.text).width;ctx.fillStyle=ghost.bad?'#b8322f':'#1f5f8f';rr(ctx,sx-tw/2-7,sy-10,tw+14,20,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(ghost.text,sx,sy)}
   ctx.textAlign='start';ctx.textBaseline='alphabetic'}
 function drawMini(){if(!mini)return;const w=mini.width,h=mini.height,sx=w/COLS,sy=h/ROWS;
@@ -532,13 +537,58 @@ function drawMini(){if(!mini)return;const w=mini.width,h=mini.height,sx=w/COLS,s
     mini._base=mctx.getImageData(0,0,w,h)}else mctx.putImageData(mini._base,0,0);
   const v=vsize();mctx.strokeStyle='#fff';mctx.lineWidth=1.5;mctx.strokeRect(-cam.x/cam.s/T*sx,-cam.y/cam.s/T*sy,v.w/cam.s/T*sx,v.h/cam.s/T*sy)}
 
+
+/* ---------- planning layer: sketch the hospital for free, then build it in one go ---------- */
+// A.plan per tile: 0 none, 1 wall line, 2 door, 3 fence line, 10.. area colours. Notes live in S.planNotes
+const PLAN_AREAS=[['Blue','#5aa9e6'],['Green','#7bd07f'],['Yellow','#f0d070'],['Orange','#f0a43a'],['Red','#ef5b5b'],['Purple','#b48ef0'],['Grey','#b0b8c4']];
+let planHidden=false,confirmStep='';
+const planCol=v=>v===1?'#3d7fd0':v===3?'#8fb6e0':v===2?'#ffd166':(PLAN_AREAS[v-10]||PLAN_AREAS[0])[1];
+function paintPlan(r,v){const tiles=v===1||v===3?outlineTiles(r):rectTiles(r);
+  for(const i of tiles){if(v>=10&&(A.plan[i]===1||A.plan[i]===2||A.plan[i]===3))continue;A.plan[i]=v}
+  if(!v)S.planNotes=(S.planNotes||[]).filter(o=>!(o.x>=r.x&&o.y>=r.y&&o.x<r.x+r.w&&o.y<r.y+r.h))}
+function planCounts(){const c={wall:0,fence:0,door:0,area:0};for(let i=0;i<N;i++){const v=A.plan[i];if(v===1)c.wall++;else if(v===3)c.fence++;else if(v===2)c.door++;else if(v>=10)c.area++}return c}
+function planCost(){let cost=0;for(let i=0;i<N;i++){const v=A.plan[i];if(!v)continue;
+  if((v===1||v===2||v>=10)&&!A.floorT[i])cost+=FLOORS[1].c;
+  if((v===1||v===2)&&!A.wallT[i]&&!A.doorT[i])cost+=WALLS[1].c;
+  if(v===3&&!A.wallT[i]&&!A.doorT[i])cost+=WALLS[2].c;
+  if(v===2&&!A.doorT[i])cost+=DOORS[1].c}return S.test?0:cost}
+function buildPlan(){const c=planCounts();if(!c.wall&&!c.door&&!c.area&&!c.fence){toast('Nothing planned yet. Draw wall lines, doors or areas first.','warn');return}
+  const cost=planCost();if(cost>S.money&&!S.test){toast(`Not enough money. Building the plan needs ${fmt$(cost)}.`,'warn');return}
+  const ok=change(()=>{
+    for(let i=0;i<N;i++){const v=A.plan[i];if((v===1||v===2||v>=10)&&!A.floorT[i]&&buildable(i%COLS,Math.floor(i/COLS))){clearTree(i);if(spend(FLOORS[1].c))A.floorT[i]=1}}
+    for(let i=0;i<N;i++){const v=A.plan[i];if((v===1||v===2||v===3)&&!A.wallT[i]&&!A.doorT[i]&&!(A.objT[i]&&A.objT[i]!==OK.tree)){clearTree(i);if(spend(WALLS[v===3?2:1].c)){A.wallT[i]=v===3?2:1;A.zone[i]=0}}}
+    for(let i=0;i<N;i++)if(A.plan[i]===2&&A.wallT[i]&&!A.doorT[i])addDoor(i,A.wallT[i]===2?4:1,true);
+    for(let i=0;i<N;i++)if(A.plan[i]&&A.plan[i]<10)A.plan[i]=0;return 1});
+  if(ok)toast(`Plan built${S.test?'':` for ${fmt$(cost)}`}. Coloured areas stay as a guide: mark them with Rooms or drop in Ready-made rooms.`,'good')}
+function clearPlan(){if(change(()=>{A.plan.fill(0);return 1})){S.planNotes=[];toast('Plan cleared.')}}
+function openNote(x,y){let el=$m('#mnote');if(!el){el=document.createElement('div');el.id='mnote';el.className='mnote';$m('#stage').appendChild(el)}
+  el.innerHTML=`<b>Add a note</b><p class="mmut">Notes show on the map as reminders, like "Cardiology wing" or "Second ER here". They're free.</p><input id="mnoteText" maxlength="40" placeholder="Type a short note" autocomplete="off"><div class="mrow"><button class="btn sm primary" data-notesave="${x},${y}">Save note</button><button class="btn sm" data-notecancel="1">Cancel</button></div>`;
+  el.classList.add('show');setTimeout(()=>{const i=$m('#mnoteText');if(i)i.focus()},30)}
+function noteClick(e){const b=e.target.closest('[data-notesave],[data-notecancel]');if(!b)return;const el=$m('#mnote');
+  if(b.dataset.notesave){const t=($m('#mnoteText').value||'').trim();if(t){const [x,y]=b.dataset.notesave.split(',').map(Number);(S.planNotes||(S.planNotes=[])).push({x,y,t});dirty=true;need=true}}
+  el.classList.remove('show')}
+function drawPlanTiles(c,tx0,ty0,tx1,ty1){if(planHidden&&tool!=='plan')return;const strong=tool==='plan';
+  for(let y=Math.max(0,ty0);y<=Math.min(ROWS-1,ty1);y++)for(let x=Math.max(0,tx0);x<=Math.min(COLS-1,tx1);x++){const i=y*COLS+x,v=A.plan[i];if(!v)continue;const col=planCol(v),px=x*T,py=y*T;
+    if(v>=10){c.fillStyle=col+(strong?'66':'40');c.fillRect(px,py,T,T);continue}
+    if(v===2){c.fillStyle=col+'dd';c.fillRect(px+4,py+4,T-8,T-8);c.strokeStyle='#7a5a10';c.lineWidth=2;c.strokeRect(px+4,py+4,T-8,T-8);continue}
+    const k=v===3?12:6;c.fillStyle=col+(strong?'bb':'88');c.fillRect(px+k,py+k,T-2*k,T-2*k);
+    c.strokeStyle=col;c.lineWidth=v===3?2:3;c.setLineDash([4,3]);
+    const W=(dx,dy)=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<COLS&&ny<ROWS&&[1,2,3].includes(A.plan[ny*COLS+nx])};
+    c.beginPath();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(W(dx,dy)){c.moveTo(px+16,py+16);c.lineTo(px+16+dx*16,py+16+dy*16)}c.stroke();c.setLineDash([])}}
+function drawPlanNotes(ctx,v){const notes=S.planNotes||[];if((planHidden&&tool!=='plan')||!notes.length||cam.s<.35)return;
+  ctx.font="700 12px 'Atkinson Hyperlegible',system-ui,sans-serif";ctx.textBaseline='middle';ctx.textAlign='left';
+  for(const n of notes){const sx=cam.x+(n.x+.5)*T*cam.s,sy=cam.y+(n.y+.5)*T*cam.s;if(sx<-200||sy<-30||sx>v.w+20||sy>v.h+30)continue;
+    const tw=ctx.measureText(n.t).width;ctx.fillStyle='rgba(255,214,102,.96)';rr(ctx,sx-4,sy-11,tw+22,22,6);ctx.fill();
+    ctx.fillStyle='#7a5a10';ctx.beginPath();ctx.arc(sx+5,sy,3.5,0,7);ctx.fill();ctx.fillStyle='#2a2008';ctx.fillText(n.t,sx+13,sy+.5)}
+  ctx.textAlign='start';ctx.textBaseline='alphabetic'}
+
 /* ================= tools, toolbar and input ================= */
 const $m=s=>document.querySelector(s);
-let tool='look',sub={wall:1,floor:1,door:1,obj:OK.bed,zone:1,tpl:0,dept:'er'},rot=-1,tplRot=0,pickObj=null,ICONS=null;
+let tool='look',sub={wall:1,floor:1,door:1,obj:OK.bed,zone:1,tpl:0,dept:'er',plan:1},rot=-1,tplRot=0,pickObj=null,ICONS=null;
 const FACE=['↑','→','↓','←'];
 function autoRot(i){const x=i%COLS,y=(i-x)/COLS,w=(dx,dy)=>inb(x+dx,y+dy)&&A.wallT[I(x+dx,y+dy)];return w(0,-1)?0:w(1,0)?1:w(0,1)?2:w(-1,0)?3:0}
 const rotFor=i=>rot<0?autoRot(i):rot;
-const TOOLS=[['look','Look'],['tpl','Ready-made'],['found','Building'],['wall','Walls'],['floor','Floors'],['door','Doors'],['obj','Objects'],['zone','Rooms'],['bulldoze','Demolish']];
+const TOOLS=[['look','Look'],['plan','Plan'],['tpl','Ready-made'],['found','Building'],['wall','Walls'],['floor','Floors'],['door','Doors'],['obj','Objects'],['zone','Rooms'],['bulldoze','Demolish']];
 function makeIcons(){ICONS={
   look:thumb(g=>{g.strokeStyle='#3a4a52';g.lineWidth=3;g.beginPath();g.arc(13,13,8,0,7);g.stroke();g.beginPath();g.moveTo(19,19);g.lineTo(27,27);g.stroke()}),
   found:thumb(g=>{g.fillStyle='#e4eaed';g.fillRect(4,4,24,24);g.strokeStyle='#6f7c84';g.lineWidth=4;g.strokeRect(4,4,24,24)}),
@@ -547,18 +597,23 @@ function makeIcons(){ICONS={
   bulldoze:thumb(g=>{g.fillStyle='#f2c230';g.fillRect(6,12,16,10);g.fillStyle='#3a3e43';g.fillRect(4,22,20,5);g.fillStyle='#8f9aa5';g.fillRect(22,10,6,14)}),
   rotate:thumb(g=>{g.strokeStyle='#3a4a52';g.lineWidth=3;g.beginPath();g.arc(16,16,9,-1.2,4);g.stroke();g.fillStyle='#3a4a52';g.beginPath();g.moveTo(20,2);g.lineTo(26,8);g.lineTo(18,10);g.fill()}),
   erase:thumb(g=>{g.strokeStyle='#e5484d';g.lineWidth=4;g.beginPath();g.moveTo(8,8);g.lineTo(24,24);g.moveTo(24,8);g.lineTo(8,24);g.stroke()})};
+  ICONS.planTool=thumb(g=>{g.fillStyle='#e8eef3';g.fillRect(5,4,22,24);g.strokeStyle='#5aa9e6';g.lineWidth=1;for(let k=8;k<28;k+=5){g.beginPath();g.moveTo(5,k);g.lineTo(27,k);g.stroke()}g.strokeStyle='#2c4f8a';g.lineWidth=2.5;g.setLineDash([3,2]);g.strokeRect(9,9,13,12)});
+  ICONS.build=thumb(g=>{g.fillStyle='#e4eaed';g.fillRect(4,4,24,24);g.strokeStyle='#0b7a72';g.lineWidth=4;g.strokeRect(4,4,24,24);g.fillStyle='#0b7a72';g.beginPath();g.moveTo(10,16);g.lineTo(14,21);g.lineTo(22,11);g.lineWidth=3;g.stroke()});
+  ICONS.eye=thumb(g=>{g.strokeStyle='#3a4a52';g.lineWidth=2.5;g.beginPath();g.ellipse(16,16,12,7,0,0,7);g.stroke();g.fillStyle='#3a4a52';g.beginPath();g.arc(16,16,3.5,0,7);g.fill()});
+  ICONS.plan={};for(const v of [1,2,3,20].concat(PLAN_AREAS.map((a,k)=>10+k)))ICONS.plan[v]=thumb(g=>{const col=v===20?'#ffd166':planCol(v);if(v>=10&&v<20){g.fillStyle=col+'88';g.fillRect(4,4,24,24);g.strokeStyle=col;g.setLineDash([4,3]);g.lineWidth=2;g.strokeRect(4,4,24,24)}else if(v===2){g.fillStyle=col;g.fillRect(8,8,16,16);g.strokeStyle='#7a5a10';g.lineWidth=2;g.strokeRect(8,8,16,16)}else if(v===20){g.fillStyle=col;rr(g,3,9,26,14,4);g.fill();g.fillStyle='#7a5a10';g.beginPath();g.arc(8,16,3,0,7);g.fill()}else{g.strokeStyle=col;g.lineWidth=v===3?2.5:4;g.setLineDash([5,3]);g.strokeRect(6,6,20,20)}});
   ICONS.floor=FLOORS.map(F=>F&&thumb(g=>{g.fillStyle=F.col;g.fillRect(3,3,26,26);g.strokeStyle='rgba(0,0,0,.2)';g.strokeRect(3.5,3.5,25,25);if(F.grid){g.beginPath();g.moveTo(16,3);g.lineTo(16,29);g.moveTo(3,16);g.lineTo(29,16);g.stroke()}if(F.checker){g.fillStyle=F.checker;g.fillRect(3,3,13,13);g.fillRect(16,16,13,13)}if(F.plank){g.beginPath();for(let y=9;y<29;y+=6){g.moveTo(3,y);g.lineTo(29,y)}g.stroke()}}));
   ICONS.door=DOORS.map((D,k)=>D&&thumb(g=>drawDoorThumb(g,k)));
   ICONS.obj=OBJ.map((O,k)=>O&&thumb(g=>drawObj(g,k,0,0,0)));
   ICONS.zone=RT.map(Z=>Z&&thumb(g=>{g.fillStyle=Z.col+'66';g.fillRect(3,3,26,26);g.strokeStyle=Z.col;g.lineWidth=2.5;g.strokeRect(3,3,26,26)}));
   ICONS.tpl=TEMPLATES.map(t=>{const m=t.m,h=m.length,w=m[0].length,s=Math.min(26/w,26/h);return thumb(g=>{const ox=16-w*s/2,oy=16-h*s/2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=m[y][x];g.fillStyle=ch==='#'?'#6f7c84':TPL_DOOR[ch]?'#c9a46a':TPL_OBJ[ch]?'#2b3036':RT[RZ[t.z]].col;g.fillRect(ox+x*s,oy+y*s,s+.3,s+.3)}})})}
 function drawDoorThumb(g,k){g.save();g.translate(16,16);if(k===4){g.fillStyle='#6b737a';g.fillRect(-16,-3,4,6);g.fillRect(12,-3,4,6);g.strokeStyle='#8c959d';g.strokeRect(-12,-3,24,6)}else{g.fillStyle='#6f7c84';g.fillRect(-16,-7,4,14);g.fillRect(12,-7,4,14);if(k===2){g.fillStyle='#7fc4d8';g.fillRect(-12,-4,11.5,8);g.fillRect(.5,-4,11.5,8)}else{g.fillStyle=k===3?'#4f6f96':'#a87b50';g.fillRect(-12,-4,24,8);if(k===3){g.fillStyle='#f2c230';g.fillRect(-12,-1,24,2)}}}g.restore()}
-function toolIcon(t){if(t==='tpl')return ICONS.tpl[sub.tpl];if(t==='wall')return sub.wall===2?ICONS.fence:ICONS.wall;if(t==='floor')return ICONS.floor[sub.floor];if(t==='door')return ICONS.door[sub.door];if(t==='obj')return ICONS.obj[sub.obj];if(t==='zone')return sub.zone?ICONS.zone[sub.zone]:ICONS.erase;return ICONS[t]}
+function toolIcon(t){if(t==='plan')return ICONS.planTool;if(t==='tpl')return ICONS.tpl[sub.tpl];if(t==='wall')return sub.wall===2?ICONS.fence:ICONS.wall;if(t==='floor')return ICONS.floor[sub.floor];if(t==='door')return ICONS.door[sub.door];if(t==='obj')return ICONS.obj[sub.obj];if(t==='zone')return sub.zone?ICONS.zone[sub.zone]:ICONS.erase;return ICONS[t]}
 const phone=()=>matchMedia('(max-width:600px)').matches;
 function needText(z){const D=RT[z];return 'Needs walls, a door, '+D.need.map(([k,c])=>(c>1?c+' '+OBJ[OK[k]].n.toLowerCase()+'s':an(OBJ[OK[k]].n.toLowerCase()))).join(', ')+'.'+(D.per?` Each ${OBJ[OK[D.per]].n.toLowerCase()} adds one to its capacity.`:'')}
 function hintText(){const two=' Right-drag or two fingers move the map.';
   if(phone())return 'Drag to look around, pinch to zoom, tap a room to see what it needs. Building works on a computer or iPad.';
   switch(tool){
+    case 'plan':return (sub.plan===0?'Erase: drag over plan marks and notes to remove them.':sub.plan===2?'Door: tap a planned wall where a door should go.':sub.plan===20?'Note: tap to pin a reminder on the map.':sub.plan===1||sub.plan===3?`${sub.plan===1?'Wall':'Fence'} line: drag a rectangle (or a straight line) to sketch it.`:'Area: drag to colour a space, for example where each department will go.')+' Planning is free. Nothing is built until you tap Build plan.'+two;
     case 'look':return 'Look: tap a room or object for details. Orange labels show rooms that still need something. Drag to move around, scroll or pinch to zoom.';
     case 'tpl':{const t=TEMPLATES[sub.tpl],d=tplDept(t,sub.dept);return `${t.n}${d?' for '+DEPT[d].name:''}: tap where it should go. It builds the walls, floor, door, equipment and room type in one go. Use the Door button to choose which side the door faces.`+two}
     case 'found':return `Building: drag a rectangle to lay hospital tiles with walls around it (${money$(FLOORS[1].c)} a tile + ${money$(WALLS[1].c)} a wall).`+two;
@@ -574,13 +629,16 @@ function deptChips(z){if(!z||fixedDept(z))return '';const ok=rtDepts(z).filter(v
   return `<span class="mlbl">For</span>`+ok.map(v=>`<button data-mdept="${v}" class="mchip${v===cur?' on':''}">${esc(DEPT[v].code)}</button>`).join('')}
 function renderBar(){const bar=$m('#mbar');if(!bar)return;
   bar.innerHTML=TOOLS.map(([t,l])=>`<button data-mtool="${t}" class="${tool===t?'on':''}"><img src="${toolIcon(t)}" alt="">${l}</button>`).join('')+`<span class="mgap"></span><button data-mundo="1"><img src="${ICONS.rotate}" alt="">Undo</button>`;
-  const items={wall:[1,2].map(k=>[k,WALLS[k].n,k===2?ICONS.fence:ICONS.wall]),tpl:TEMPLATES.map((t,k)=>[k,t.n,ICONS.tpl[k]]),floor:FLOORS.map((F,k)=>F&&[k,F.n,ICONS.floor[k]]).filter(Boolean),door:DOORS.map((D,k)=>D&&[k,D.n,ICONS.door[k]]).filter(Boolean),obj:OBJ.map((O,k)=>O&&O.k!=='tree'&&[k,`${O.n} ${money$(O.c)}`,ICONS.obj[k]]).filter(Boolean),zone:[[0,'Remove room',ICONS.erase]].concat(RT.map((Z,k)=>Z&&[k,Z.n,ICONS.zone[k]]).filter(Boolean))}[tool];
+  const items={plan:[[1,'Wall line',ICONS.plan[1]],[3,'Fence line',ICONS.plan[3]],[2,'Door',ICONS.plan[2]]].concat(PLAN_AREAS.map(([n],k)=>[10+k,n+' area',ICONS.plan[10+k]]),[[20,'Note',ICONS.plan[20]],[0,'Erase',ICONS.erase]]),wall:[1,2].map(k=>[k,WALLS[k].n,k===2?ICONS.fence:ICONS.wall]),tpl:TEMPLATES.map((t,k)=>[k,t.n,ICONS.tpl[k]]),floor:FLOORS.map((F,k)=>F&&[k,F.n,ICONS.floor[k]]).filter(Boolean),door:DOORS.map((D,k)=>D&&[k,D.n,ICONS.door[k]]).filter(Boolean),obj:OBJ.map((O,k)=>O&&O.k!=='tree'&&[k,`${O.n} ${money$(O.c)}`,ICONS.obj[k]]).filter(Boolean),zone:[[0,'Remove room',ICONS.erase]].concat(RT.map((Z,k)=>Z&&[k,Z.n,ICONS.zone[k]]).filter(Boolean))}[tool];
   const sb=$m('#msub'),dc=$m('#mdepts');
-  if(items){sb.innerHTML=(tool==='tpl'?`<button data-trot="1" class="turnb"><img src="${ICONS.rotate}" alt="">Door: ${['bottom','left','top','right'][tplRot]}</button><span class="mgap"></span>`:'')+(tool==='obj'?`<button data-rot="1" class="turnb"><img src="${ICONS.rotate}" alt="">${rot<0?'Turn: auto':'Turn: '+FACE[rot]}</button><span class="mgap"></span>`:'')+items.map(([k,l,ic])=>`<button data-sub="${k}" class="${sub[tool]===k?'on':''}"><img src="${ic}" alt="">${esc(l)}</button>`).join('');sb.classList.add('show')}else sb.classList.remove('show');
+  if(items){sb.innerHTML=(tool==='plan'?`<button data-planbuild="1" class="turnb"><img src="${ICONS.build}" alt="">${confirmStep==='build'?'Tap again to build':'Build plan'} · ${money$(planCost())}</button><button data-planhide="1" class="turnb"><img src="${ICONS.eye}" alt="">${planHidden?'Show plan':'Hide plan'}</button><button data-planclear="1" class="turnb"><img src="${ICONS.erase}" alt="">${confirmStep==='clear'?'Tap again to clear':'Clear all'}</button><span class="mgap"></span>`:'')+(tool==='tpl'?`<button data-trot="1" class="turnb"><img src="${ICONS.rotate}" alt="">Door: ${['bottom','left','top','right'][tplRot]}</button><span class="mgap"></span>`:'')+(tool==='obj'?`<button data-rot="1" class="turnb"><img src="${ICONS.rotate}" alt="">${rot<0?'Turn: auto':'Turn: '+FACE[rot]}</button><span class="mgap"></span>`:'')+items.map(([k,l,ic])=>`<button data-sub="${k}" class="${sub[tool]===k?'on':''}"><img src="${ic}" alt="">${esc(l)}</button>`).join('');sb.classList.add('show')}else sb.classList.remove('show');
   const z=tool==='tpl'?RZ[TEMPLATES[sub.tpl].z]:tool==='zone'?sub.zone:0,chips=z?deptChips(z):'';dc.innerHTML=chips;dc.classList.toggle('show',!!chips);
   $m('#mhint').textContent=hintText()}
 function bindDock(){$m('#mdock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.mundo){undo();return}
+  if(b.dataset.planbuild){if(confirmStep!=='build'){confirmStep='build';renderBar();setTimeout(()=>{if(confirmStep==='build'){confirmStep='';renderBar()}},3000);return}confirmStep='';buildPlan();renderBar();return}
+  if(b.dataset.planhide){planHidden=!planHidden;need=true;renderBar();return}
+  if(b.dataset.planclear){if(confirmStep!=='clear'){confirmStep='clear';renderBar();setTimeout(()=>{if(confirmStep==='clear'){confirmStep='';renderBar()}},3000);return}confirmStep='';clearPlan();renderBar();return}
   if(b.dataset.mtool){tool=b.dataset.mtool;ghost=null;need=true}
   if(b.dataset.sub!=null)sub[tool]=+b.dataset.sub;
   if(b.dataset.rot)rot=rot>=3?-1:rot+1;
@@ -616,8 +674,10 @@ function bindInput(){
     else if(k==='escape'){if(pickObj!=null){pickObj=null;toast('Move cancelled.')}else if(tool==='look'){if(typeof mapEscape==='function')mapEscape();return}tool='look';ghost=null;renderBar()}else return;clampCam()});
   new ResizeObserver(()=>{if(A)resize()}).observe(cv);
   mini.addEventListener('click',e=>{const r=mini.getBoundingClientRect();lookAt((e.clientX-r.left)/r.width*WW,(e.clientY-r.top)/r.height*WH)})}
-function hover(p){const t=tileAt(p);if(tool==='door'||tool==='obj'||tool==='tpl')updateGhost(t,t);else ghost=null;need=true}
+function hover(p){const t=tileAt(p);if(tool==='door'||tool==='obj'||tool==='tpl'||(tool==='plan'&&(sub.plan===2||sub.plan===20)))updateGhost(t,t);else ghost=null;need=true}
 function updateGhost(a,b){need=true;
+  if(tool==='plan'){if(sub.plan===2||sub.plan===20){const ok=buildable(b.x,b.y);ghost={tiles:ok?[I(b.x,b.y)]:[],bad:!ok,text:sub.plan===2?'Plan a door · free':'Add a note'};return}
+    const r=rectOf(a,b);ghost={tiles:sub.plan===1||sub.plan===3?outlineTiles(r):rectTiles(r),bad:false,text:`${sub.plan?(sub.plan===1?'Plan walls':sub.plan===3?'Plan fence':PLAN_AREAS[sub.plan-10][0]+' area'):'Erase plan'} · ${r.w}×${r.h} · free`,cx:(r.x+r.w/2)*T,cy:r.y*T};return}
   if(tool==='tpl'){const P=tplAt(sub.tpl,b.x,b.y,tplRot),d=tplDept(P.t,sub.dept),bad=P.bad||(!d?'Unlock a department for it first':'')||(P.cost>S.money&&!S.test?'Not enough money':'');
     ghost={tiles:P.cells.map(c=>c.i),bad:!!bad,text:bad?`${P.t.n}: ${bad}`:`${P.t.n}${d?' · '+DEPT[d].code:''} · ${money$(P.cost)}`,objs:bad?[]:P.cells.filter(c=>TPL_OBJ[c.ch]).map(c=>({i:c.i,o:OK[TPL_OBJ[c.ch]],r:0})),walls:P.cells.filter(c=>c.edge).map(c=>c.i),cx:(P.ox+P.w/2)*T,cy:P.oy*T};return}
   if(tool==='door'||tool==='obj'){const ok=buildable(b.x,b.y),i=ok?I(b.x,b.y):0,price=tool==='door'?DOORS[sub.door].c:OBJ[sub.obj].c;
@@ -632,6 +692,7 @@ function updateGhost(a,b){need=true;
   if(S.test)cost=0;const bad=cost>S.money||(tool==='found'&&(r.w<3||r.h<3))||(tool==='zone'&&sub.zone&&!zoneDept());
   ghost={tiles,bad,text:cost>S.money?label+' · not enough money':tool==='found'&&(r.w<3||r.h<3)?'At least 3×3':tool==='zone'&&sub.zone&&!zoneDept()?'Unlock a department for this room first':label,cx:(r.x+r.w/2)*T,cy:r.y*T}}
 function act(a,b){const r=rectOf(a,b);
+  if(tool==='plan'){if(!buildable(b.x,b.y))return;if(sub.plan===20)return openNote(b.x,b.y);if(sub.plan===2)change(()=>{A.plan[I(b.x,b.y)]=2;return 1});else change(()=>{paintPlan(r,sub.plan);return 1});renderBar();return}
   if(tool==='tpl'){const P=tplAt(sub.tpl,b.x,b.y,tplRot),d=tplDept(P.t,sub.dept);
     if(P.bad){toast(P.bad+'.','warn');return}if(!d){toast('Unlock a department that uses this room first.','warn');return}
     if(P.cost>S.money&&!S.test){toast(`Not enough money. The ${P.t.n.toLowerCase()} needs ${fmt$(P.cost)}.`,'warn');return}
@@ -678,7 +739,7 @@ function bindInfo(){document.addEventListener('click',e=>{const b=e.target.close
 
 /* ---------- public ---------- */
 let ready=false,lastKey='';
-function init(){if(ready)return;ready=true;GRASS=makeGrass();cv=$m('#mcv');ctx=cv.getContext('2d');mini=$m('#mmini');mctx=mini.getContext('2d');makeIcons();bindDock();bindInput();bindInfo();
+function init(){if(ready)return;ready=true;document.addEventListener('click',noteClick);document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mnoteText'){const b=$m('[data-notesave]');if(b)b.click()}});GRASS=makeGrass();cv=$m('#mcv');ctx=cv.getContext('2d');mini=$m('#mmini');mctx=mini.getContext('2d');makeIcons();bindDock();bindInput();bindInfo();
   try{if(localStorage.getItem('tw-dockmin'))$m('#mdock').classList.add('min')}catch(e){}renderBar();requestAnimationFrame(frame)}
 function load(){if(S.world&&S.world.cols){unpack(S.world)}else return false;chunks=new Map();recomputeRooms();dirtyAll();cam.fresh=true;undoStack.length=0;return true}
 function show(on){shown=on;if(on){init();resize();need=true;renderBar()}}

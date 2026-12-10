@@ -22,8 +22,9 @@ It's a single file. Open `index.html` in any modern browser. Progress saves in t
 ## Hospital map
 Open **Hospital map** under Administration to see a top-down map of your hospital and build it the way you build in Prison Authority. The map has its own full screen, separate from the regular hospital screens; **← Back to hospital** (or Esc) returns you to where you were, and the game keeps running while you build. On phones you can look around and tap rooms; building works on a computer or iPad.
 
-**Build tools** (bottom bar): Look, Ready-made, Building (floor with walls around it), Walls, Floors, Doors, Objects, Rooms and Demolish, plus Undo. Building is instant and costs money; Sandbox mode makes it free.
+**Build tools** (bottom bar): Look, Plan, Ready-made, Building (floor with walls around it), Walls, Floors, Doors, Objects, Rooms and Demolish, plus Undo. Building is instant and costs money; Sandbox mode makes it free.
 
+- **Plan** sketches for free, like in Prison Authority: wall lines, fence lines, doors, coloured areas and notes. **Build plan** (tap twice) builds the walls, doors and floors in one go; **Hide plan** and **Clear all** do what they say.
 - **Ready-made** drops in a finished room: walls, floor, door, equipment and room type in one tap. The Door button turns which side the door faces, and the For chips pick the department.
 - **Rooms** marks the floor inside a walled space as a room type for a department. A room works once it has walls all round, a door and its equipment, for example a triage room needs an exam table, a sink and a supply cabinet. Orange labels show what a room still needs.
 - Working rooms set each department's triage rooms, doctor's offices, observation rooms, ward beds (one per hospital bed), trauma bays (one per trauma bed), operating rooms and ICU beds.
