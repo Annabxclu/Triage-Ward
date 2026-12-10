@@ -489,62 +489,63 @@ details.help ol{padding-left:18px;margin:8px 0 0;display:grid;gap:4px}
   .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pt{min-width:0}
 }
-/* Build mode: floor plan, tools and room checklist */
-:root{--b-lot:#e8eded;--b-line:#dbe3e2;--b-wall:#33454c;--b-fl:93%;--b-fs:40%;--b-cl:36%}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--b-lot:#16232a;--b-line:#1e3037;--b-wall:#a9bfc4;--b-fl:21%;--b-fs:24%;--b-cl:72%}}
-:root[data-theme="dark"]{--b-lot:#16232a;--b-line:#1e3037;--b-wall:#a9bfc4;--b-fl:21%;--b-fs:24%;--b-cl:72%}
-.bbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
-.bbar .btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.bsep{width:1px;height:22px;background:var(--line);margin:0 4px}
-.bz{font-size:12px;min-width:40px;text-align:center}
-.bsum{margin-left:auto;font-size:12px;color:var(--muted)}
-.bro{font-size:13px;color:var(--muted)}
-.bbody{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
-.bmap{flex:1 1 380px;min-width:0;height:calc(100vh - 250px);min-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--b-lot);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.bpanel{flex:1 1 260px;max-width:380px;min-width:250px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;max-height:calc(100vh - 250px);overflow:auto}
-#bsvg{display:block;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
-#bsvg.tool-room,#bsvg.tool-item,#bsvg.tool-door,#bsvg.tool-sell{touch-action:none;cursor:crosshair}
-.b-lot{fill:var(--b-lot)}.b-line{fill:none;stroke:var(--b-line);stroke-width:1}
-.b-floor,.b-gap{fill:hsl(var(--h) var(--b-fs) var(--b-fl))}
-.b-wall{fill:none;stroke:var(--b-wall);stroke-width:3}
-.b-swing{fill:none;stroke:var(--b-wall);stroke-width:1;stroke-dasharray:2 2;opacity:.6}
-.b-tag{fill:var(--panel);opacity:.92}
-.b-lbl{font:700 9px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:hsl(var(--h) var(--b-fs) var(--b-fl));stroke-width:3px;stroke-linejoin:round;pointer-events:none}.b-code{font-family:var(--f-sign);font-size:10px;letter-spacing:.04em;fill:hsl(var(--h) 45% var(--b-cl))}
-.b-ok{fill:var(--green)}.b-warn{fill:var(--amber)}
-.b-bang{font:700 9px var(--f-body);fill:#fff}
-.broom{cursor:pointer}
-.bg-ok{fill:rgba(43,120,56,.14);stroke:var(--green);stroke-width:2;stroke-dasharray:6 4}
-.bg-bad{fill:rgba(192,38,45,.14);stroke:var(--red);stroke-width:2;stroke-dasharray:6 4}
-.bg-tile{fill:rgba(11,122,114,.18);stroke:var(--accent);stroke-width:2}
-.bg-sel{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:8 5;pointer-events:none}
-.b-glbl{font:600 12px var(--f-mono);fill:var(--ink)}
-.bh{font-family:var(--f-sign);font-size:20px;text-transform:uppercase;letter-spacing:.03em;margin:0 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.bh .mono{font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;font-family:var(--f-mono)}
-.bh4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
-.bp{font-size:14px;line-height:1.45;margin:0 0 10px}
-.bstat{font-size:14px;font-weight:700;padding:7px 10px;border-radius:6px;margin:6px 0 8px}
-.bstat.ok{background:var(--green-bg);color:var(--green)}.bstat.bad{background:var(--amber-bg);color:var(--amber)}
-.bchk{list-style:none;margin:0;padding:0;display:grid}
-.bchk li{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
-.bchk .bic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;color:#fff}
-.bchk li.ok .bic{background:var(--green)}.bchk li.bad .bic{background:var(--red)}.bchk li.warn .bic{background:var(--amber)}
-.bchk .bl{flex:1;min-width:0}.bchk .mono{font-size:12px;color:var(--muted)}
-.btn.xs{font-size:12px;padding:4px 8px}
-.bitems,.bdepts,.brooms{display:flex;flex-wrap:wrap;gap:6px}
-.bfoot{margin-top:14px}
-.btypes{display:grid;gap:10px}
-.btype{border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-.bth{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}.bth .mono{font-size:11px;color:var(--muted)}
-.bneeds{font-size:13px;color:var(--muted);margin:4px 0 6px;line-height:1.4}
-.bdept{margin:12px 0}.bdh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
-.bchip{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
-.bchip.ok{border-color:transparent;background:var(--green-bg);color:var(--green)}.bchip.bad{border-color:transparent;background:var(--amber-bg);color:var(--amber)}
+/* Hospital map: the main screen. Department, patient and staff views open as panels over it */
+.body>.side{grid-column:1;grid-row:1}
+.body>.main{grid-column:2;grid-row:1}
+.body>.chart{grid-column:3;grid-row:1}
+.stage{grid-column:2;grid-row:1;position:relative;min-height:0;overflow:hidden;background:#2b3f22;touch-action:none;user-select:none;-webkit-user-select:none}
+body.onmap .body>.main{display:none}
+body:not(.onmap) .body>.main{position:relative;z-index:3;margin:14px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);background:var(--bg);padding-top:58px}
+.mapback{grid-column:2;grid-row:1;align-self:start;justify-self:start;z-index:4;margin:26px 0 0 30px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.mapback:hover{border-color:var(--accent);color:var(--accent)}
+body.onmap .mapback{display:none}
+#mcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mmini{position:absolute;right:12px;top:12px;width:200px;height:150px;border-radius:10px;border:2px solid rgba(255,255,255,.55);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.minfo{position:absolute;left:12px;top:12px;width:min(320px,calc(100% - 24px));max-height:min(60%,520px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;display:none;box-shadow:var(--shadow);z-index:2}
+.minfo.show{display:block}.minfo h3{margin:0 30px 2px 0;font-size:17px}
+.mx{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;width:40px;height:40px}
+.mmut{color:var(--muted);font-size:13px}
+.mstat{margin-top:8px;font-weight:700;font-size:14px;padding:7px 10px;border-radius:6px}
+.mstat.ok{background:var(--green-bg);color:var(--green)}.mstat.bad{background:var(--amber-bg);color:var(--amber)}
+.mrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.mlbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:2px}
+.mchip{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;font-size:13px;font-weight:700}
+.mchip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mdock{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:2}
+.mdock>*{pointer-events:auto}
+.mbar,.msub,.mdepts{display:flex;gap:6px;overflow-x:auto;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.25);scrollbar-width:thin}
+.msub,.mdepts{display:none}.msub.show,.mdepts.show{display:flex}
+.mdepts{align-items:center;padding:6px 10px;align-self:flex-start;max-width:100%}
+.mbar button,.msub button{flex:none;min-width:64px;height:58px;border:1px solid transparent;border-radius:9px;background:var(--panel2);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:12px;padding:0 8px;white-space:nowrap}
+.mbar button img,.msub button img{width:28px;height:28px}
+.mbar button.on,.msub button.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.msub .turnb{border-color:var(--line)}
+.mgap{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.mhintrow{display:flex;gap:8px;align-items:flex-end;justify-content:space-between}
+.mhint{background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px;max-width:min(760px,100%)}
+.mtog{flex:none;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mtog .c{display:none}
+.mdock.min .mbar,.mdock.min .msub,.mdock.min .mdepts{display:none!important}
+.mdock.min .mtog .o{display:none}.mdock.min .mtog .c{display:inline}
+.mdock.min .mtog{border-color:var(--accent);color:var(--accent)}
+.mhint:empty{display:none}
 .bnote{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 12px}
 .bnote.ok{border-color:transparent;background:var(--green-bg)}
 .bnote .sep{color:var(--muted)}.bnote-s{flex-basis:100%;font-size:13px;color:var(--muted)}
 .chip.off{opacity:.45;text-decoration:line-through}
-@media (max-width:900px){.bmap{height:60vh}.bpanel{max-width:none;max-height:none}}
-@media (max-width:600px){.bmap{height:55vh;min-height:300px}}
+@media (max-width:900px){#mmini{display:none}}
+@media (max-width:760px){
+  .stage{height:72vh;min-height:380px}
+  body:not(.onmap) .stage{display:none}
+  body:not(.onmap) .body>.main{margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding-top:18px}
+  .mapback{display:block;margin:12px 16px 0}
+}
+@media (max-width:600px){
+  .stage{order:1;height:calc(100dvh - 200px);min-height:360px}
+  .mapback{order:1}
+  .mbar,.msub,.mdepts,.mtog{display:none!important}
+  .minfo{top:auto;bottom:60px}
+}
 </style>
 
 </head>
@@ -592,6 +593,13 @@ details.help ol{padding-left:18px;margin:8px 0 0;display:grid;gap:4px}
   <div id="alerts" class="alerts" hidden></div>
   <div class="body" id="bodyGrid">
     <nav class="side" id="side"></nav>
+    <section class="stage" id="stage" aria-label="Hospital map">
+      <canvas id="mcv" aria-label="Top-down map of your hospital"></canvas>
+      <canvas id="mmini" width="200" height="150" aria-label="Map overview. Tap to jump there"></canvas>
+      <div class="minfo" id="minfo"><button class="mx" id="minfoClose" aria-label="Close">×</button><div id="minfoBody"></div><div id="minfoAct"></div></div>
+      <div class="mdock" id="mdock"><div class="mdepts" id="mdepts"></div><div class="msub" id="msub"></div><div class="mhintrow"><div class="mhint" id="mhint"></div><button class="mtog" id="mtog" aria-expanded="true"><span class="o">Hide tools ▾</span><span class="c">Build tools ▴</span></button></div><div class="mbar" id="mbar"></div></div>
+    </section>
+    <button class="mapback" id="mapBack" data-act="view" data-v="map" hidden>← Hospital map</button>
     <main class="main" id="main"></main>
     <aside class="chart" id="chart" hidden></aside>
   </div>
@@ -1631,7 +1639,7 @@ function fresh(name){
   erInit();insInit();S.next=nextGap();
   /* Pharmacy, Laboratory and Radiology are open from the start with one staff member each */
   S.depts.pharm.on=true;S.depts.pharm.lead=1;S.depts.lab.on=true;S.depts.rad.on=true;hireNamed('labtech','lab');hireNamed('radtech','rad');
-  initBuild(false);
+  initWorld(false);S.view='map';
   arrive();
   log(`${name} opened its doors. The ER, Pharmacy, Laboratory and Radiology are staffed and ready.`,'good');
 }
@@ -2002,7 +2010,7 @@ function toPharmOrHome(p){
   else{log(`${pname(p)} went home with a paper prescription${P.on?' (pharmacy full)':''}.`);gone(p)}
 }
 function dispense(p,ids){
-  if(!S.depts.pharm.lead)return;if(!hasRoom('pharm','pharm')){toast('Build a working pharmacy room first.','warn');return}const c=cond(p);const need=new Set(c.rx);
+  if(!S.depts.pharm.lead)return;if(!hasRoom('pharm','pharm')){toast('Build a working pharmacy on the hospital map first.','warn');return}const c=cond(p);const need=new Set(c.rx);
   let good=0,bad=0,rev=0;ids.forEach(id=>{if(need.has(id)){good++;rev+=MEDS[id].price}else bad++});
   const missed=c.rx.length-good;rev=Math.round(rev*p.cov);S.money+=rev;S.st.revenue+=rev;
   if(!missed&&!bad){S.st.rx=(S.st.rx||0)+1;rep(2);log(`Pharmacy: perfect prescription for ${pname(p)}. +${fmt$(rev)}`,'good');toast(`Perfect prescription · +${fmt$(rev)}`,'good')}
@@ -2104,15 +2112,15 @@ function renderSide(){
       <button class="btn sm" data-act="tskip" data-n="10">Skip 10 minutes</button><button class="btn sm" data-act="tskip" data-n="30">Skip 30 minutes</button>
       <button class="btn sm" data-act="tfinish">Finish all timers</button><button class="btn sm" data-act="tclear">Clear all queues</button><button class="btn sm" data-act="tevent">Random event</button><button class="btn sm" data-act="tevtend">End event</button></div>
       <label for="testCond">Add a patient</label><div class="tline"><select id="testCond"><option value="">Random</option>${DEPTS.filter(d=>groups[d.id]).map(d=>`<optgroup label="${esc(d.name)}">${groups[d.id].sort((a,b)=>a[0].localeCompare(b[0])).map(([n,i])=>`<option value="${i}" ${String(i)===testCond?'selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn sm primary" data-act="tspawn">Add</button></div></div>`}
-  let opts=`<optgroup label="Administration"><option value="book" ${S.view==='book'?'selected':''}>Casebook (${CONDS.filter(c=>BOOK[c.n]).length}/${CONDS.length})</option>`,needAll=0;
+  let opts=`<optgroup label="Administration"><option value="map" ${S.view==='map'?'selected':''}>Hospital map</option><option value="book" ${S.view==='book'?'selected':''}>Casebook (${CONDS.filter(c=>BOOK[c.n]).length}/${CONDS.length})</option>`,needAll=0;
   h+=`<div class="dirwrap"><h3>Floor directory</h3><details class="lockgrp navgrp" id="officeGrp" ${officeOpen?'open':''}><summary><span>Administration</span><span class="mono">5</span></summary><div class="nav open-list">`;
+  {const ms=MAP.hasWorld?MAP.stats():{ok:0,all:0};h+=item('map','MAP','Hospital map',`<span title="${ms.ok} of ${ms.all} rooms working">${ms.ok}/${ms.all}</span>`,140,0,0)}
   h+=item('book','BOOK','Casebook',`${CONDS.filter(c=>BOOK[c.n]).length}/${CONDS.length}`,280,0);
   const ptAll=Object.values(S.P).filter(p=>p.loc!=='morgue'),ptIdle=ptAll.filter(p=>needsAction(p)).length;
   h+=item('pts','PTS','Patients',`<span class="${ptIdle?'idle':''}" title="${ptIdle} need${ptIdle===1?'s':''} you · ${ptAll.length} total">${ptIdle}/${ptAll.length}</span>`,200,0,0);opts+=`<option value="pts" ${S.view==='pts'?'selected':''}>Patients (${ptIdle}/${ptAll.length})</option>`;
   {const stN=allStaff().length+DEPTS.filter(d=>S.depts[d.id].on&&!hasNamedClin(d.id)&&!NAMED_ROLE[d.id]).reduce((n,d)=>n+(S.depts[d.id].lead||0),0);
    h+=item('staff','STAF','Staff',`<span title="${stN} on staff">${stN}</span>`,150,0,0);opts+=`<option value="staff" ${S.view==='staff'?'selected':''}>Staff (${stN})</option>`}
-  {const a=insOn().length;h+=item('ins','INS','Insurance',`<span title="${perDay()} patients per day">${a}/${INS.length}</span>`,45,0,0);if(S.build){const bt=S.build.rooms.length,bo=S.build.rooms.filter(r=>roomEval(r).ok).length;h+=item('build','BLD','Build',`<span title="${bo} of ${bt} rooms working">${bo}/${bt}</span>`,30,0,0);opts+=`<option value="build" ${S.view==='build'?'selected':''}>Build (${bo}/${bt})</option>`}
-   opts+=`<option value="ins" ${S.view==='ins'?'selected':''}>Insurance (${a}/${INS.length})</option></optgroup><optgroup label="Open departments">`}
+  {const a=insOn().length;h+=item('ins','INS','Insurance',`<span title="${perDay()} patients per day">${a}/${INS.length}</span>`,45,0,0);opts+=`<option value="ins" ${S.view==='ins'?'selected':''}>Insurance (${a}/${INS.length})</option></optgroup><optgroup label="Open departments">`}
   h+=`</div></details><details class="lockgrp navgrp" id="openGrp" ${openOpen?'open':''}><summary><span>Open departments</span><span class="mono">${on.length}</span></summary><div class="nav open-list">`;
   on.forEach(d=>{const D=S.depts[d.id];const all=d.kind==='path'?[...S.morgue]:[...D.q,...D.w,...(D.tri||[]),...(D.dxr||[]),...(D.adm||[])];const idle=all.filter(i=>S.P[i]&&needsAction(S.P[i])).length;needAll+=idle;{const r=redIn(all),cl=colIn(all);opts+=`<option value="${d.id}" ${S.view===d.id?'selected':''}>${cl?'⚠ ':r?'❗':''}${esc(d.name)} (${idle}/${all.length})</option>`}h+=item(d.id,d.code,d.name,`<span class="${idle?'idle':''}" title="${idle} need${idle===1?'s':''} you · ${all.length} total">${idle}/${all.length}</span>`,d.hue,redIn(all),colIn(all))});
   h+=`</div></details><div class="wardpick"><label for="wardSel">Go to</label><select id="wardSel">${opts}</optgroup>${S.depts[S.view]&&!S.depts[S.view].on?`<option value="${S.view}" selected>${esc(DEPT[S.view].name)} (locked)</option>`:''}</select>${needAll?`<span class="wneed">${needAll} need${needAll===1?'s':''} you</span>`:''}</div></div><details class="lockgrp" id="lockGrp" ${lockedOpen?'open':''}><summary><span>Locked departments</span><span class="mono">${off.length}</span></summary><div class="nav">`;
@@ -2188,7 +2196,7 @@ function recoveryZone(v){const D=S.depts[v],nb=D.beds||0,o=isObs(v);
   const need=wardNeed(v),have=staffN(v,'nurse'),short=wardShort(v);
   return `<section class="zone"><div class="zone-h"><h2>${o?'Observation rooms':'Hospital beds'}</h2><span class="cap">${D.adm.length}/${nb} · ${fmt$(roomRate(v))} per ${fmtDur(DAY)}</span>
     <span class="note">${o?'Patients who need monitoring stay here after treatment, then you discharge them.':'Hospitalize patients for tests, or keep them here after treatment or surgery, then discharge them.'} <span class="${short?'warnnote':''}">Nurses on ward: ${have}/${need||0} needed${short?' · short, patients may collapse':''}.</span></span>
-    ${buildBtn(v,o?'obs':'ward',o?'Build observation room':'Build ward or add beds')}</div>
+    ${buildBtn(v,o?'obs':'ward',o?'Build observation room':'Build ward')}</div>
     ${slots(D.adm,nb,o?'Observation':'Recovery')}</section>`}
 function staffRowHTML(v){const d=DEPT[v],D=S.depts[v],role=leadRole(v);
   return `<div class="staffrow">
@@ -2206,7 +2214,7 @@ function icuView(){const d=DEPT.icu,D=S.depts.icu,used=D.dxr.length+D.adm.length
    ${staffLink('icu')}
    <section class="zone"><div class="zone-h"><h2>ICU beds</h2><span class="cap">${used}/${D.beds} · ${fmt$(roomRate('icu'))} per ${fmtDur(DAY)} of recovery</span>
      <span class="note">Patients stay in the same bed through treatment and recovery.</span>
-     ${buildBtn('icu','icu','Build ICU ward or add beds')}</div>
+     ${buildBtn('icu','icu','Build ICU')}</div>
      ${slots([...D.dxr,...D.adm],D.beds,'ICU bed')}</section>`}
 function icuFlowHTML(p){const D=S.depts.icu;const b=p.busy?'disabled':'';
   const btns=role=>{const fr=freeStaff(role,'icu');return fr.length?fr.map(x=>`<button class="btn sm" data-act="assign" data-s="${x.id}" ${b}>Assign ${esc(staffName(x))}</button>`).join(''):`<span class="empty-note">All ICU ${role}s are busy.</span>`};
@@ -2323,10 +2331,10 @@ function staffHTML(){
 }
 function renderMain(){
   const m=document.getElementById('main');let h='';const v=S.view;
+  {const onMap=v==='map';document.body.classList.toggle('onmap',onMap);const mb=document.getElementById('mapBack');if(mb)mb.hidden=onMap;MAP.show(onMap);if(onMap){mainMode='map';m.innerHTML='';MAP.refresh();return}}
   if(v==='pts'){mainMode='pts';m.innerHTML=patientsHTML()+logHTML();return}
   if(v==='staff'){mainMode='staff';m.innerHTML=staffHTML();return}
   if(v==='ins'){mainMode='ins';m.innerHTML=insHTML();return}
-  if(v==='build'&&S.build){renderBuild(m);return}
   if(v==='book'){
     if(mainMode!=='book'){m.innerHTML=`<div class="dhead"><div class="dtitle"><span class="badge" style="--h:280">BOOK</span><div><h1>Casebook</h1>
       <p>Every condition you confirm, misdiagnose or autopsy is recorded here with its findings, tests and standard prescription. Starting a new game clears it.</p></div></div></div>
@@ -2403,13 +2411,13 @@ function chartHTML(p){
       <ul class="findings">${c.F.map(f=>`<li>${esc(f.l)}<span class="src">${esc(EXAMS[f.x].name)}</span></li>`).join('')}</ul>
       <button class="btn" data-act="release">Release body</button></div>`;
     else h+=`<div class="sec"><button class="btn primary" data-act="autopsy" ${canWork('path')&&hasRoom('path','path')?'':'disabled'}>Perform autopsy · 30 minutes</button>
-      ${S.depts.path.lead?'':'<span class="empty-note">Hire a pathologist first.</span>'}${hasRoom('path','path')?'':'<span class="empty-note">Build a working autopsy room first.</span>'}</div>`;
+      ${S.depts.path.lead?'':'<span class="empty-note">Hire a pathologist first.</span>'}${hasRoom('path','path')?'':'<span class="empty-note">Build a working autopsy room on the hospital map first.</span>'}</div>`;
     return h;
   }
 
   if(L==='pharm'){
     h+=`<div class="sec rxpin"><div class="callout good"><b>Diagnosis:</b> ${esc(c.n)}<br>Treated: ${esc(c.tx[0])}<div class="rxlist"><b>Medication to dispense:</b><ul>${c.rx.map(r=>`<li>${esc(MEDS[r].name)} <span class="mt">${MEDS[r].type}</span></li>`).join('')}</ul></div></div>
-      <div class="rxgo"><span class="mono" id="rxSel">0 selected</span><button class="btn primary" data-act="dispense" ${S.depts.pharm.lead&&hasRoom('pharm','pharm')?'':'disabled'}>Dispense</button></div>${S.depts.pharm.lead?'':'<span class="empty-note">Hire a pharmacist to dispense.</span>'}${hasRoom('pharm','pharm')?'':'<span class="empty-note">Build a working pharmacy room to dispense.</span>'}</div>
+      <div class="rxgo"><span class="mono" id="rxSel">0 selected</span><button class="btn primary" data-act="dispense" ${S.depts.pharm.lead&&hasRoom('pharm','pharm')?'':'disabled'}>Dispense</button></div>${S.depts.pharm.lead?'':'<span class="empty-note">Hire a pharmacist to dispense.</span>'}${hasRoom('pharm','pharm')?'':'<span class="empty-note">Build a working pharmacy on the hospital map to dispense.</span>'}</div>
      <div class="sec"><h3>Dispense medication <span>pick what they need</span></h3><div class="medsearch"><label for="medQ" class="sr">Search medicines</label><input id="medQ" type="search" placeholder="Search OTC and Rx medicines…" value="${esc(medQ)}" autocomplete="off"><span class="cap mono" id="medCount"></span></div><p class="empty-note" id="medNone" hidden>No medicines match.</p><div class="meds">`;
     ['OTC','Rx'].forEach(t=>{const n=Object.values(MEDS).filter(m=>m.type===t).length;h+=`<details class="medgrp" data-g="${t}" ${medOpen.has(t)?'open':''}><summary>${t==='OTC'?'Over the counter':'Prescription'}<span class="mono">${n} items</span></summary><div class="meds">`;
       Object.values(MEDS).filter(m=>m.type===t).sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{
@@ -2547,102 +2555,524 @@ function tickUI(){
   document.querySelectorAll('[data-admt]').forEach(el=>{const p=S.P[el.dataset.admt];if(!p||!p.adm)return;el.textContent=fmtCountdown(p.adm.until-S.t)});
   document.querySelectorAll('[data-bzt]').forEach(el=>{const p=S.P[el.dataset.bzt];if(!p||!p.busy)return;el.textContent=fmtCountdown(p.busy.end-S.t)});
 }
-function renderAlerts(){const el=document.getElementById('alerts');const ps=Object.values(S.P).filter(p=>p.collapsed);const ev=evtNow();
+function renderAlerts(){const el=document.getElementById('alerts');const ps=Object.values(S.P).filter(p=>p.collapsed&&(p.loc==='rec'||(DEPT[p.loc]&&p.loc!=='morgue')));const ev=evtNow();
   if(!ps.length&&!ev){el.hidden=true;el.innerHTML='';return}el.hidden=false;
   el.innerHTML=(ev?`<div class="alert evt"><span class="edot">📣</span><span><b>${esc(ev.name)}</b> · ${esc(ev.desc)}${ev.rate?` <span class="mono">(${ev.rate>0?'+':''}${Math.round(ev.rate*100)}% patients)</span>`:''}</span><span class="mono evleft" data-evt="1"></span></div>`:'')+ps.map(p=>{const where=p.loc==='rec'?'Reception':`${DEPT[p.loc].name}${p.stage?' · '+(stageName(p)||''):''}`;
     return `<div class="alert"><span class="adot"></span><span><b>${esc(pname(p))}</b> collapsed in ${esc(where)} · <span class="mono" data-dlt="${p.id}"></span> left</span><button class="btn sm" data-act="goto" data-pid="${p.id}">Open</button></div>`}).join('')}
-/* ================= BUILD MODE: draw rooms on a grid, furnish them, and they give each department its capacity ================= */
-const TILE=24,LOT_W=80,LOT_H=50,TILE_COST=50,DOOR_COST=200,REFUND=0.5,ROOM_MAX_AREA=240;
-const IT={
- examtable:['Exam table',1,2,1200,'bed','#e3edf3'],
- desk:['Desk',2,1,500,'desk','#c9a878'],
- chair:['Office chair',1,1,150,'chair','#4a5a63'],
- pchair:['Patient chair',1,1,120,'chair','#6fa59d'],
- sink:['Sink',1,1,400,'sink','#e8eff2'],
- cabinet:['Supply cabinet',1,1,300,'shelf','#b9c6ca'],
- bed:['Hospital bed',1,2,2000,'bed','#ffffff'],
- nightstand:['Bedside cabinet',1,1,200,'box','#d8c6a6'],
- monitor:['Patient monitor',1,1,1200,'machine','#2f3e45'],
- traumabed:['Trauma bed',1,2,2500,'bed','#fff1f1'],
- defib:['Defibrillator',1,1,1500,'machine','#b3262d'],
- optable:['Operating table',1,2,4000,'bed','#d3e7ee'],
- surglight:['Surgical light',1,1,1500,'lamp','#ffe79a'],
- anesth:['Anesthesia machine',1,1,3000,'machine','#3b6ea8'],
- scrubsink:['Scrub sink',2,1,600,'sink','#e8eff2'],
- instcart:['Instrument cart',1,1,400,'cart','#9fb0b6'],
- icubed:['ICU bed',1,2,3000,'bed','#eef6ff'],
- vent:['Ventilator',1,1,2500,'machine','#4b7f8c'],
- labbench:['Lab bench',2,1,600,'desk','#e6dde1'],
- analyzer:['Blood analyzer',1,1,3000,'machine','#7b4a63'],
- microscope:['Microscope',1,1,800,'scope','#8f9ca0'],
- centrifuge:['Centrifuge',1,1,700,'round','#a9b8bd'],
- xray:['X-ray machine',2,2,6000,'xray','#b7c9b2'],
- ctrl:['Control desk',2,1,800,'desk','#8fa1a7'],
- usm:['Ultrasound machine',1,1,4000,'machine','#5f7f88'],
- ct:['CT scanner',2,3,15000,'ring','#dfe6e9'],
- mri:['MRI scanner',3,3,25000,'ring','#d6deef'],
- counter:['Pharmacy counter',2,1,800,'desk','#c8c0e0'],
- medshelf:['Medicine shelf',2,1,500,'shelf','#d9d3ee'],
- autopsy:['Autopsy table',1,2,2500,'bed','#cfd6d8'],
- cooler:['Body cooler',2,1,2000,'shelf','#aeb9bc'],
- plant:['Plant',1,1,60,'plant','#4f9a5c'],
-};
-Object.keys(IT).forEach(k=>{const a=IT[k];IT[k]={id:k,n:a[0],w:a[1],h:a[2],p:a[3],s:a[4],c:a[5]}});
-/* room types: minimum size, required items, items needed per bed, optional extras, and what a working room gives its department */
-const RT={
- triage:{n:'Triage room',s:'Triage',min:[3,3],for:'flow',req:{examtable:1,sink:1,cabinet:1},opt:['pchair','desk','chair'],cap:'tri',max:{examtable:1}},
- office:{n:"Doctor's office",s:'Office',min:[3,4],for:'flow',req:{desk:1,chair:1,pchair:1,examtable:1,sink:1},opt:['cabinet'],cap:'dx',max:{examtable:1}},
- obs:{n:'Observation room',s:'Obs.',min:[3,3],for:'obs',req:{bed:1,monitor:1,sink:1},opt:['pchair','nightstand'],cap:'beds',max:{bed:1}},
- ward:{n:'Ward',s:'Ward',min:[4,4],for:'ward',req:{bed:1,sink:1},per:{nightstand:'bed'},opt:['monitor','pchair'],cap:'beds',count:'bed',max:{bed:8}},
- trauma:{n:'Trauma room',s:'Trauma',min:[3,4],for:'er',req:{traumabed:1,defib:1,sink:1},per:{monitor:'traumabed'},opt:['instcart'],cap:'trauma',count:'traumabed',max:{traumabed:6}},
- or:{n:'Operating room',s:'OR',min:[4,5],for:'or',req:{optable:1,surglight:1,anesth:1,scrubsink:1,instcart:1},opt:['monitor'],cap:'or',max:{optable:1}},
- icu:{n:'ICU ward',s:'ICU',min:[4,4],for:'icu',req:{icubed:1,vent:1,sink:1},per:{monitor:'icubed'},cap:'icu',count:'icubed',max:{icubed:10}},
- lab:{n:'Laboratory',s:'Lab',min:[4,4],for:'lab',req:{labbench:1,analyzer:1,microscope:1,centrifuge:1,sink:1},opt:['cabinet','chair'],cap:'lab'},
- xray:{n:'X-ray room',s:'X-ray',min:[4,4],for:'rad',req:{xray:1,ctrl:1},opt:['cabinet'],cap:'xray',max:{xray:1}},
- us:{n:'Ultrasound room',s:'Ultrasound',min:[3,3],for:'rad',req:{usm:1,examtable:1},opt:['chair'],cap:'us',max:{usm:1}},
- ct:{n:'CT room',s:'CT',min:[4,5],for:'rad',req:{ct:1,ctrl:1},cap:'ct',max:{ct:1}},
- mri:{n:'MRI room',s:'MRI',min:[5,5],for:'rad',req:{mri:1,ctrl:1},cap:'mri',max:{mri:1}},
- pharmacy:{n:'Pharmacy',s:'Pharmacy',min:[3,4],for:'pharm',req:{counter:1,medshelf:2},opt:['desk','chair'],cap:'pharm'},
- morgue:{n:'Autopsy room',s:'Autopsy',min:[4,4],for:'path',req:{autopsy:1,cooler:1,sink:1},opt:['cabinet'],cap:'path'},
-};
-const GIVES={tri:'1 triage room',dx:'1 diagnostic room',beds:'beds',trauma:'trauma bays',or:'1 operating room',icu:'ICU beds',lab:'lab tests',xray:'X-rays, dental X-rays and mammograms',us:'ultrasounds',ct:'CT scans',mri:'MRI scans',pharm:'dispensing',path:'autopsies'};
-const CAPK=['tri','dx','beds','trauma','or','icu','lab','xray','us','ct','mri','pharm','path'];
+/* ================= HOSPITAL MAP: build on a top-down grid. Engine adapted from Prison Authority 2D; building is instant ================= */
+const MAP=(()=>{
+'use strict';
+const T=32,CH=16;
+const sh=(hex,f)=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,m=v=>Math.max(0,Math.min(255,Math.round(v+v*f)));return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
+const FLOORS=[null,
+ {n:'Hospital tiles',c:60,col:'#e4eaed',indoor:true,grid:true},
+ {n:'Blue vinyl',c:55,col:'#bcd4e6',indoor:true},
+ {n:'Green vinyl',c:55,col:'#c3dcc8',indoor:true},
+ {n:'Sand vinyl',c:55,col:'#e6dac2',indoor:true},
+ {n:'Wood',c:60,col:'#b58b62',indoor:true,plank:true},
+ {n:'Grey carpet',c:50,col:'#7d858d',indoor:true,carpet:true},
+ {n:'Blue carpet',c:50,col:'#4a6fa5',indoor:true,carpet:true},
+ {n:'Checker tiles',c:70,col:'#e4e7ea',indoor:true,checker:'#3a3f45'},
+ {n:'Polished concrete',c:45,col:'#a3abb1',indoor:true},
+ {n:'Paving',c:25,col:'#948f86',indoor:false,grid:true},
+ {n:'Gravel path',c:10,col:'#b3a68c',indoor:false}
+].map(F=>F&&Object.assign(F,{alt:sh(F.col,-.05)}));
+const WALLS=[null,{n:'Wall',c:100},{n:'Fence',c:40}];
+const DOORS=[null,{n:'Door',c:200,d:'Anyone can use it'},{n:'Double door',c:350,d:'Wide doors for beds and stretchers'},{n:'Staff door',c:250,d:'For staff areas'},{n:'Gate',c:150,d:'For fences'}];
+const OBJ=[null,
+ {k:'bed',n:'Hospital bed',c:2000,walk:true},{k:'icubed',n:'ICU bed',c:3000,walk:true},{k:'traumabed',n:'Trauma bed',c:2500,walk:true},
+ {k:'examtable',n:'Exam table',c:1200,walk:true},{k:'optable',n:'Operating table',c:4000,walk:true},{k:'surglight',n:'Surgical light',c:1500},
+ {k:'anesth',n:'Anesthesia machine',c:3000},{k:'monitor',n:'Patient monitor',c:1200},{k:'defib',n:'Defibrillator',c:1500},
+ {k:'vent',n:'Ventilator',c:2500},{k:'sink',n:'Sink',c:400},{k:'scrubsink',n:'Scrub sink',c:600},
+ {k:'desk',n:'Desk',c:500},{k:'chair',n:'Office chair',c:150,walk:true},{k:'pchair',n:'Patient chair',c:120,walk:true},
+ {k:'wchair',n:'Waiting chairs',c:200,walk:true},{k:'cabinet',n:'Supply cabinet',c:300},{k:'nightstand',n:'Bedside cabinet',c:200},
+ {k:'instcart',n:'Instrument cart',c:400},{k:'xray',n:'X-ray machine',c:6000},{k:'usm',n:'Ultrasound machine',c:4000},
+ {k:'ct',n:'CT scanner',c:15000},{k:'mri',n:'MRI scanner',c:25000},{k:'ctrl',n:'Control desk',c:800},
+ {k:'labbench',n:'Lab bench',c:600},{k:'analyzer',n:'Blood analyzer',c:3000},{k:'microscope',n:'Microscope',c:800},
+ {k:'centrifuge',n:'Centrifuge',c:700},{k:'counter',n:'Pharmacy counter',c:800},{k:'medshelf',n:'Medicine shelf',c:500},
+ {k:'autopsy',n:'Autopsy table',c:2500},{k:'cooler',n:'Body cooler',c:2000},{k:'reception',n:'Reception desk',c:700},
+ {k:'plant',n:'Plant',c:60,out:true},{k:'bench',n:'Bench',c:90,walk:true,out:true},{k:'tree',n:'Tree',c:80,out:true}
+];
+const OK={};OBJ.forEach((o,i)=>{if(o)OK[o.k]=i});
+/* room types: what they need, which departments can own them, and what a working one gives */
+const RT=[null,
+ {id:'triage',s:'Triage',n:'Triage room',col:'#5aa9e6',need:[['examtable',1],['sink',1],['cabinet',1]],for:'flow',cap:'tri'},
+ {id:'office',s:'Office',n:"Doctor's office",col:'#4f8fd0',need:[['desk',1],['chair',1],['pchair',1],['examtable',1],['sink',1]],for:'flow',cap:'dx'},
+ {id:'obs',s:'Obs. room',n:'Observation room',col:'#7cc4a4',need:[['bed',1],['monitor',1],['sink',1]],for:'obs',cap:'beds'},
+ {id:'ward',s:'Ward',n:'Ward',col:'#8fc97a',need:[['bed',1],['sink',1]],for:'ward',cap:'beds',per:'bed'},
+ {id:'trauma',s:'Trauma',n:'Trauma room',col:'#e06c6c',need:[['traumabed',1],['defib',1],['monitor',1],['sink',1]],for:'er',cap:'trauma',per:'traumabed'},
+ {id:'or',s:'OR',n:'Operating room',col:'#45c4c4',need:[['optable',1],['surglight',1],['anesth',1],['scrubsink',1],['instcart',1]],for:'or',cap:'or'},
+ {id:'icu',s:'ICU',n:'ICU',col:'#c48ee0',need:[['icubed',1],['vent',1],['monitor',1],['sink',1]],for:'icu',cap:'icu',per:'icubed'},
+ {id:'lab',s:'Lab',n:'Laboratory',col:'#d77fa0',need:[['labbench',1],['analyzer',1],['microscope',1],['centrifuge',1],['sink',1]],for:'lab',cap:'lab'},
+ {id:'xray',s:'X-ray',n:'X-ray room',col:'#9fc28f',need:[['xray',1],['ctrl',1]],for:'rad',cap:'xray'},
+ {id:'us',s:'Ultrasound',n:'Ultrasound room',col:'#8fbfaa',need:[['usm',1],['examtable',1]],for:'rad',cap:'us'},
+ {id:'ct',s:'CT',n:'CT room',col:'#7fa9b8',need:[['ct',1],['ctrl',1]],for:'rad',cap:'ct'},
+ {id:'mri',s:'MRI',n:'MRI room',col:'#8f9fd8',need:[['mri',1],['ctrl',1]],for:'rad',cap:'mri'},
+ {id:'pharmacy',s:'Pharmacy',n:'Pharmacy',col:'#a58fd8',need:[['counter',1],['medshelf',2]],for:'pharm',cap:'pharm'},
+ {id:'morgue',s:'Autopsy',n:'Autopsy room',col:'#9aa5ad',need:[['autopsy',1],['cooler',1],['sink',1]],for:'path',cap:'path'},
+];
+const RZ={};RT.forEach((r,i)=>{if(r)RZ[r.id]=i});
+const deptIdx=d=>DEPTS.findIndex(x=>x.id===d)+1, deptOf=k=>k?DEPTS[k-1].id:null;
 function rtDepts(t){const f=RT[t].for;return DEPTS.filter(d=>{const v=d.id;return f==='flow'?isFlow(v):f==='obs'?isObs(v):f==='er'?v==='er':f==='ward'?isFlow(v)&&!isObs(v)&&v!=='clinic':f==='or'?hasOR(v):v===f}).map(d=>d.id)}
-const itemsFor=t=>{const T=RT[t];return [...new Set([...Object.keys(T.req),...Object.keys(T.per||{}),...(T.opt||[]),'plant'])]};
-const ifp=i=>{const t=IT[i.t];return i.r?[t.h,t.w]:[t.w,t.h]};
-const roomById=id=>S.build.rooms.find(r=>r.id===id);
-function roomAt(x,y,rooms){return (rooms||S.build.rooms).find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)}
-function itemAt(r,x,y){return r.items.find(i=>{const [w,h]=ifp(i);return x>=i.x&&x<i.x+w&&y>=i.y&&y<i.y+h})}
-function doorOut(d){return d.s==='n'?[d.x,d.y-1]:d.s==='s'?[d.x,d.y+1]:d.s==='w'?[d.x-1,d.y]:[d.x+1,d.y]}
-function capWord(r,n){const k=RT[r.t].cap;if(k==='beds')return isObs(r.d)?`${n} observation room${n===1?'':'s'}`:`${n} bed${n===1?'':'s'}`;if(k==='trauma')return `${n} trauma bay${n===1?'':'s'}`;if(k==='icu')return `${n} ICU bed${n===1?'':'s'}`;return GIVES[k]}
+const fixedDept=t=>{const f=RT[t].for;return ['icu','lab','rad','pharm','path','er'].includes(f)?(f==='er'?'er':f):f==='obs'?'er':null};
+const an=w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w;
+const money$=n=>S&&S.test?'Free':fmt$(n);
 
-function roomEval(r){const T=RT[r.t],cnt={};r.items.forEach(i=>cnt[i.t]=(cnt[i.t]||0)+1);
-  const rows=[],[a,b]=T.min;
-  rows.push({k:'size',l:`At least ${a}×${b} tiles`,ok:(r.w>=a&&r.h>=b)||(r.w>=b&&r.h>=a),hard:1});
-  rows.push({k:'door',l:'A door to a corridor',ok:r.doors.length>0,hard:1});
-  for(const k in T.req)rows.push({k,it:k,l:IT[k].n,have:cnt[k]||0,need:T.req[k],ok:(cnt[k]||0)>=T.req[k],hard:1});
-  let cap=1;
-  if(T.count){cap=cnt[T.count]||0;for(const k in (T.per||{})){const base=Math.max(1,cnt[T.per[k]]||0),h=cnt[k]||0;rows.push({k,it:k,l:`${IT[k].n}, one per ${IT[T.per[k]].n.toLowerCase()}`,have:h,need:base,ok:h>=base,hard:h<1?1:0});cap=Math.min(cap,h)}}
-  const D=S.depts[r.d],deptOK=!!(D&&D.on&&rtDepts(r.t).includes(r.d));
-  const ok=deptOK&&cap>0&&rows.every(x=>x.ok||!x.hard);
-  return {ok,rows,cap:ok?cap:0,deptOK}}
-function computeCaps(rooms){const z={};DEPTS.forEach(d=>{z[d.id]={};CAPK.forEach(k=>z[d.id][k]=0)});
-  rooms.forEach(r=>{const e=roomEval(r);if(e.ok&&z[r.d])z[r.d][RT[r.t].cap]+=e.cap});return z}
-function recalcCaps(){if(!S||!S.build)return;S.caps=computeCaps(S.build.rooms);
+/* ---------- world ---------- */
+let COLS=0,ROWS=0,N=0,BR=0,WW=0,WH=0,A=null,rooms=[],regionOf=null;
+const ARR=['floorT','wallT','doorT','objT','objR','zone','zd'];
+const I=(x,y)=>y*COLS+x, inb=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS, buildable=(x,y)=>inb(x,y)&&y<BR;
+function setDims(c,r){COLS=c;ROWS=r;N=c*r;BR=r-3;WW=c*T;WH=r*T;regionOf=new Int16Array(N).fill(-1)}
+function blank(c,r){setDims(c,r);A={};ARR.forEach(k=>A[k]=new Uint8Array(N));
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let k=0;k<N/70;k++){const x=Math.floor(rnd()*COLS),y=Math.floor(rnd()*(BR-1));const i=I(x,y);A.objT[i]=OK.tree;A.objR[i]=Math.floor(rnd()*4)}}
+function b64(a){let s='';for(let k=0;k<a.length;k+=8192)s+=String.fromCharCode.apply(null,a.subarray(k,k+8192));return btoa(s)}
+function unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return a}
+function pack(){if(!A)return;const o={v:1,cols:COLS,rows:ROWS};ARR.forEach(k=>o[k]=b64(A[k]));S.world=o}
+function unpack(o){setDims(o.cols,o.rows);A={};ARR.forEach(k=>{A[k]=o[k]?unb64(o[k]):new Uint8Array(N);if(A[k].length!==N)A[k]=new Uint8Array(N)})}
+function resizeWorld(rows){if(rows<=ROWS)return;const old=A,oc=COLS,orow=ROWS;setDims(oc,rows);A={};ARR.forEach(k=>{A[k]=new Uint8Array(N);
+  for(let y=0;y<orow-3;y++)A[k].set(old[k].subarray(y*oc,(y+1)*oc),y*oc)})}
+
+/* ---------- rooms ---------- */
+const isIndoor=i=>A.floorT[i]&&FLOORS[A.floorT[i]].indoor&&!A.wallT[i]&&!A.doorT[i];
+function recomputeRooms(){regionOf.fill(-1);rooms=[];
+  for(let s=0;s<N;s++){if(!isIndoor(s)||regionOf[s]>=0)continue;
+    const r={id:rooms.length,tiles:[],enclosed:true,doors:new Set(),obj:{},zc:{},dc:{}};const q=[s];regionOf[s]=r.id;
+    while(q.length){const c=q.pop();r.tiles.push(c);const cx=c%COLS,cy=(c-cx)/COLS;
+      if(A.objT[c]){const k=OBJ[A.objT[c]].k;r.obj[k]=(r.obj[k]||0)+1}
+      if(A.zone[c]){r.zc[A.zone[c]]=(r.zc[A.zone[c]]||0)+1;if(A.zd[c])r.dc[A.zd[c]]=(r.dc[A.zd[c]]||0)+1}
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(!inb(nx,ny)){r.enclosed=false;continue}const n=I(nx,ny);
+        if(isIndoor(n)){if(regionOf[n]<0){regionOf[n]=r.id;q.push(n)}}else if(A.doorT[n])r.doors.add(n);else if(!A.wallT[n])r.enclosed=false}}
+    let z=0,best=0;for(const k in r.zc)if(r.zc[k]>best){best=r.zc[k];z=+k}
+    let d=0;best=0;for(const k in r.dc)if(r.dc[k]>best){best=r.dc[k];d=+k}
+    r.zone=z;r.dept=z?(fixedDept(z)||deptOf(d)):null;finishRoom(r);rooms.push(r)}}
+function finishRoom(r){const need=[];
+  if(r.zone){const D=RT[r.zone];
+    if(!r.enclosed)need.push('walls all round');else if(!r.doors.size)need.push('a door');
+    for(const [k,n] of D.need)if((r.obj[k]||0)<n)need.push(n>1?`${n} ${OBJ[OK[k]].n.toLowerCase()}s`:an(OBJ[OK[k]].n.toLowerCase()))}
+  r.need=need;let sx=0,sy=0;r.tiles.forEach(t=>{sx+=t%COLS;sy+=Math.floor(t/COLS)});r.cx=(sx/r.tiles.length+.5)*T;r.cy=(sy/r.tiles.length+.5)*T}
+function roomOK(r){if(!r.zone||r.need.length||!r.dept)return false;const D=S.depts[r.dept];return !!(D&&D.on&&rtDepts(r.zone).includes(r.dept))}
+function roomCap(r){const D=RT[r.zone];return D.per?(r.obj[D.per]||0):1}
+function roomWhy(r){if(!r.zone)return '';if(r.need.length)return 'needs '+r.need[0];if(!r.dept)return 'pick a department';const D=S.depts[r.dept];if(!D||!D.on)return DEPT[r.dept].name+' is locked';if(!rtDepts(r.zone).includes(r.dept))return `${DEPT[r.dept].name} can't use a ${RT[r.zone].n.toLowerCase()}`;return ''}
+const CAPK=['tri','dx','beds','trauma','or','icu','lab','xray','us','ct','mri','pharm','path'];
+function computeCaps(){const z={};DEPTS.forEach(d=>{z[d.id]={};CAPK.forEach(k=>z[d.id][k]=0)});
+  rooms.forEach(r=>{if(roomOK(r))z[r.dept][RT[r.zone].cap]+=roomCap(r)});return z}
+const roomAtTile=i=>{const k=regionOf&&regionOf[i];return k>=0?rooms[k]:null};
+
+/* ---------- building (instant) ---------- */
+function rectTiles(r){const o=[];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(buildable(x,y))o.push(I(x,y));return o}
+function outlineTiles(r){if(r.w===1||r.h===1)return rectTiles(r);return rectTiles(r).filter(i=>{const x=i%COLS,y=(i-x)/COLS;return x===r.x||y===r.y||x===r.x+r.w-1||y===r.y+r.h-1})}
+function spend(c){if(S.test)return true;if(S.money<c){toast(`Not enough money. That needs ${fmt$(c)}.`,'warn');return false}S.money-=c;return true}
+const clearTree=i=>{if(A.objT[i]===OK.tree){A.objT[i]=0;A.objR[i]=0}};
+function layFloor(r,type){let n=0;for(const i of rectTiles(r)){if(A.floorT[i]===type)continue;if(A.objT[i]&&A.objT[i]!==OK.tree&&!FLOORS[type].indoor&&!OBJ[A.objT[i]].out)continue;if(!spend(FLOORS[type].c))break;clearTree(i);A.floorT[i]=type;n++}return n}
+function buildWalls(r,type){let n=0;for(const i of outlineTiles(r)){if(A.wallT[i]||A.doorT[i]||(A.objT[i]&&A.objT[i]!==OK.tree))continue;if(!spend(WALLS[type].c))break;clearTree(i);A.wallT[i]=type;A.zone[i]=0;if(!A.floorT[i]&&type===1)A.floorT[i]=1;n++}return n}
+function foundation(r){if(r.w<3||r.h<3){toast('A building needs to be at least 3×3.','warn');return 0}
+  const tiles=rectTiles(r),cost=tiles.filter(i=>!A.floorT[i]).length*FLOORS[1].c+outlineTiles(r).filter(i=>!A.wallT[i]&&!A.doorT[i]).length*WALLS[1].c;
+  if(cost>S.money&&!S.test){toast(`Not enough money. This needs ${fmt$(cost)}.`,'warn');return 0}
+  for(const i of tiles)if(!A.floorT[i]){clearTree(i);spend(FLOORS[1].c);A.floorT[i]=1}return buildWalls(r,1)+tiles.length}
+function blocksDoor(i){const x=i%COLS,y=(i-x)/COLS;for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]])if(inb(x+dx,y+dy)&&A.doorT[I(x+dx,y+dy)])return true;return false}
+function addDoor(i,type,quiet){if(A.doorT[i]){if(!quiet)toast('There is already a door here.');return false}
+  if(!A.wallT[i]){if(!quiet)toast('Doors go into a wall or fence. Tap one.','warn');return false}
+  {const x=i%COLS,y=(i-x)/COLS;for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){const n=I(x+dx,y+dy);if(inb(x+dx,y+dy)&&A.objT[n]&&A.objT[n]!==OK.tree&&!OBJ[A.objT[n]].walk){if(!quiet)toast('Something is in the way of that doorway. Move it first.','warn');return false}}}
+  if(!spend(DOORS[type].c))return false;{const x=i%COLS,y=(i-x)/COLS;for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]])if(inb(x+dx,y+dy))clearTree(I(x+dx,y+dy))}A.wallT[i]=0;A.doorT[i]=type;return true}
+function addObj(i,o,rot,quiet){const O=OBJ[o];
+  if(A.wallT[i]||A.doorT[i]||A.objT[i]){if(!quiet)toast('That tile is taken.','warn');return false}
+  if(!O.out&&!(A.floorT[i]&&FLOORS[A.floorT[i]].indoor)){if(!quiet)toast(`${O.n} goes on an indoor floor. Lay a building first.`,'warn');return false}
+  if(!O.walk&&blocksDoor(i)){if(!quiet)toast('That would block a doorway. Leave the tile in front of doors clear.','warn');return false}
+  if(!spend(O.c))return false;A.objT[i]=o;A.objR[i]=rot;return true}
+function paintZone(r,z,dk){for(const i of rectTiles(r)){if(A.wallT[i]||A.doorT[i])continue;if(!z){A.zone[i]=0;A.zd[i]=0;continue}if(!isIndoor(i))continue;A.zone[i]=z;A.zd[i]=dk||0}}
+function demolishLayer(r){const t=rectTiles(r);return t.some(i=>A.objT[i])?'obj':t.some(i=>A.wallT[i]||A.doorT[i])?'struct':'floor'}
+function demolish(r,layer){let back=0;const L=k=>!layer||layer===k,give=c=>S.test?0:c*.5;
+  for(const i of rectTiles(r)){
+    if(L('obj')&&A.objT[i]){back+=A.objT[i]===OK.tree?0:give(OBJ[A.objT[i]].c);A.objT[i]=A.objR[i]=0}
+    if(L('struct')&&A.doorT[i]){back+=give(DOORS[A.doorT[i]].c);A.doorT[i]=0}
+    if(L('struct')&&A.wallT[i]){back+=give(WALLS[A.wallT[i]].c);A.wallT[i]=0}
+    if(L('floor')&&A.floorT[i]){back+=give(FLOORS[A.floorT[i]].c);A.floorT[i]=0;A.zone[i]=0;A.zd[i]=0}}
+  back=Math.round(back);if(back)S.money+=back;return back}
+
+/* ---------- undo, and refusing changes that would strand patients ---------- */
+const undoStack=[];
+function snap(){return {arr:ARR.map(k=>A[k].slice()),money:S.money,rows:ROWS}}
+function restore(u){if(u.rows!==ROWS)setDims(COLS,u.rows);ARR.forEach((k,n)=>A[k]=u.arr[n]);S.money=u.money}
+function change(fn){const before=snap();const res=fn();recomputeRooms();
+  const msg=usageMsg(computeCaps());
+  if(msg){restore(before);recomputeRooms();toast(`Not right now: ${msg}. Wait until they're done.`,'warn');afterChange(true);return null}
+  undoStack.push(before);if(undoStack.length>25)undoStack.shift();afterChange();return res}
+function undo(){const u=undoStack.pop();if(!u){toast('Nothing to undo.');return}
+  const cur=snap();restore(u);recomputeRooms();const msg=usageMsg(computeCaps());
+  if(msg){restore(cur);recomputeRooms();toast(`Can't undo that now: ${msg}.`,'warn');return}afterChange()}
+function afterChange(noSave){dirtyAll();pack();if(typeof recalcCaps==='function')recalcCaps();need=true;if(!noSave){dirty=true}}
+
+/* ---------- ready-made rooms (door on the bottom wall; rotated to suit) ---------- */
+// # wall  . floor  D door  B double door  S staff door   objects: see TPL_OBJ
+const TPL_OBJ={b:'bed',i:'icubed',r:'traumabed',e:'examtable',O:'optable',L:'surglight',G:'anesth',m:'monitor',f:'defib',v:'vent',k:'sink',K:'scrubsink',d:'desk',o:'chair',p:'pchair',w:'wchair',c:'cabinet',n:'nightstand',I:'instcart',X:'xray',U:'usm',C:'ct',M:'mri',t:'ctrl',l:'labbench',a:'analyzer',s:'microscope',z:'centrifuge',R:'counter',h:'medshelf',Y:'autopsy',Q:'cooler',P:'plant'};
+const TPL_DOOR={D:1,B:2,S:3};
+function genMap(kind,n){const w=2*n+1;const a=kind==='ward'?'bn'.repeat(n)+'k':kind==='trauma'?'rm'.repeat(n)+'f':'im'.repeat(n)+'v',b='.'.repeat(w),c=kind==='ward'?b:'k'+'.'.repeat(w-1);
+  const W=w+2,dx=Math.floor(W/2);return ['#'.repeat(W),'#'+a+'#','#'+b+'#','#'+c+'#','#'.repeat(dx)+'B'+'#'.repeat(W-dx-1)]}
+const TEMPLATES=[
+ {n:'Triage room',z:'triage',floor:2,m:['#####','#e.k#','#..c#','##D##']},
+ {n:"Doctor's office",z:'office',floor:5,m:['######','#d.ek#','#o.p.#','##D###']},
+ {n:'Observation room',z:'obs',floor:3,m:['#####','#bmk#','#...#','##D##']},
+ {n:'Ward · 2 beds',z:'ward',floor:3,m:genMap('ward',2)},
+ {n:'Ward · 4 beds',z:'ward',floor:3,m:genMap('ward',4)},
+ {n:'Trauma room · 2 bays',z:'trauma',floor:4,m:genMap('trauma',2)},
+ {n:'Operating room',z:'or',floor:2,m:['#######','#K.L..#','#.GOI.#','#.....#','###S###']},
+ {n:'ICU · 4 beds',z:'icu',floor:2,m:genMap('icu',4)},
+ {n:'Laboratory',z:'lab',floor:1,m:['#######','#llaz.#','#s...k#','#.....#','###D###']},
+ {n:'X-ray room',z:'xray',floor:9,m:['######','#.X..#','#....#','#t...#','##D###']},
+ {n:'Ultrasound room',z:'us',floor:9,m:['#####','#eU.#','#...#','##D##']},
+ {n:'CT room',z:'ct',floor:9,m:['#######','#..C..#','#.....#','#t....#','###D###']},
+ {n:'MRI room',z:'mri',floor:9,m:['#######','#..M..#','#.....#','#t....#','###D###']},
+ {n:'Pharmacy',z:'pharmacy',floor:4,m:['######','#hhh.#','#....#','#RR..#','####B#']},
+ {n:'Autopsy room',z:'morgue',floor:9,m:['######','#kY.Q#','#....#','#....#','##S###']},
+];
+function tplRows(m,r){for(let k=0;k<r;k++){const H=m.length,W=m[0].length,out=[];for(let x=0;x<W;x++){let row='';for(let y=H-1;y>=0;y--)row+=m[y][x];out.push(row)}m=out}return m}
+function tplCheck(t,m,ox,oy){const h=m.length,w=m[0].length,cells=[];let bad='',cost=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=m[y][x],gx=ox+x,gy=oy+y;if(!buildable(gx,gy)){bad='Too close to the edge';continue}
+    const i=I(gx,gy),edge=x===0||y===0||x===w-1||y===h-1;cells.push({i,ch,edge});
+    if(A.objT[i]&&A.objT[i]!==OK.tree)bad=bad||'Something is already there';
+    if(!edge&&(A.wallT[i]||A.doorT[i]))bad=bad||'Walls are in the way';
+    if(edge&&A.doorT[i]&&!TPL_DOOR[ch])bad=bad||'A door is in the way';
+    if(!A.floorT[i])cost+=FLOORS[1].c;
+    if(ch==='#'&&!A.wallT[i]&&!A.doorT[i])cost+=WALLS[1].c;
+    if(TPL_DOOR[ch]&&!A.doorT[i])cost+=DOORS[TPL_DOOR[ch]].c+(A.wallT[i]?0:WALLS[1].c);
+    if(TPL_OBJ[ch])cost+=OBJ[OK[TPL_OBJ[ch]]].c+(t.floor&&t.floor!==1?FLOORS[t.floor].c:0);
+    else if(!edge&&t.floor&&t.floor!==1)cost+=FLOORS[t.floor].c}
+  return {cells,bad,cost,w,h}}
+function tplAt(k,cx,cy,rot){const t=TEMPLATES[k],m=tplRows(t.m,rot),h=m.length,w=m[0].length,ox=cx-Math.floor(w/2),oy=cy-Math.floor(h/2);return Object.assign(tplCheck(t,m,ox,oy),{t,m,ox,oy})}
+function stamp(t,P,dk){const r={x:P.ox,y:P.oy,w:P.w,h:P.h};
+  for(const c of P.cells){clearTree(c.i);if(!A.floorT[c.i]){spend(FLOORS[1].c);A.floorT[c.i]=1}}
+  buildWalls(r,1);
+  for(const c of P.cells)if(!c.edge&&t.floor&&t.floor!==1&&A.floorT[c.i]!==t.floor){spend(FLOORS[t.floor].c);A.floorT[c.i]=t.floor}
+  for(const c of P.cells)if(TPL_DOOR[c.ch]){if(!A.wallT[c.i]&&!A.doorT[c.i]){spend(WALLS[1].c);A.wallT[c.i]=1}if(!A.doorT[c.i])addDoor(c.i,TPL_DOOR[c.ch],true)}
+  for(const c of P.cells)if(TPL_OBJ[c.ch]){clearTree(c.i);addObj(c.i,OK[TPL_OBJ[c.ch]],autoRot(c.i),true)}
+  paintZone({x:P.ox+1,y:P.oy+1,w:P.w-2,h:P.h-2},RZ[t.z],dk)}
+function tplDept(t,want){const z=RZ[t.z],f=fixedDept(z);if(f)return f;const ok=rtDepts(z).filter(v=>S.depts[v].on);return ok.includes(want)?want:ok[0]||null}
+
+/* ---------- laying out a whole hospital: new games and older saves ---------- */
+function specTpl(sp){const k=TEMPLATES.findIndex(t=>t.z===sp.t);const t=TEMPLATES[k];
+  if(['ward','trauma','icu'].includes(sp.t))return Object.assign({},t,{m:genMap(sp.t,Math.max(1,sp.n||1))});return t}
+function generate(specs){blank(80,60);if(!specs.length){recomputeRooms();return}
+  const x0=6,xmax=COLS-2;const rows=[];let row=[],cx=x0;
+  for(const sp of specs){const t=specTpl(sp),w=t.m[0].length;if(cx+w>xmax&&row.length){rows.push(row);row=[];cx=x0}row.push({sp,t,w});cx+=w-1}
+  if(row.length)rows.push(row);
+  let y=2,bottomCorr=0;const place=[];
+  for(let k=0;k<rows.length;k+=2){const up=rows[k],dn=rows[k+1]||[];
+    const hU=Math.max(...up.map(e=>e.t.m.length)),hD=dn.length?Math.max(...dn.map(e=>e.t.m.length)):0;
+    let x=x0;for(const e of up){place.push({e,x,y:y+hU-e.t.m.length,rot:0});x+=e.w-1}const ux=x;
+    const cy=y+hU;x=x0;for(const e of dn){place.push({e,x,y:cy+3,rot:2});x+=e.w-1}
+    place.push({corr:{x:3,y:cy,w:Math.max(ux,x)-2,h:3}});bottomCorr=cy+2;y=cy+3+hD+1}
+  const needRows=y+8;if(needRows>ROWS)blank(80,needRows);
+  const keepMoney=S.money,keepTest=S.test;S.test=true; /* existing rooms were already paid for */
+  for(const p of place){if(p.corr){for(const i of rectTiles(p.corr)){clearTree(i);if(!A.floorT[i])A.floorT[i]=1}continue}
+    const m=tplRows(p.e.t.m,p.rot),P=Object.assign(tplCheck(p.e.t,m,p.x,p.y),{ox:p.x,oy:p.y});stamp(p.e.t,P,deptIdx(p.e.sp.d))}
+  /* a hallway down the left side, out to the road */
+  for(const i of rectTiles({x:3,y:2,w:3,h:bottomCorr-1})){clearTree(i);if(!A.floorT[i])A.floorT[i]=1}
+  for(const i of rectTiles({x:3,y:bottomCorr+1,w:3,h:BR-bottomCorr-1})){clearTree(i);if(!A.floorT[i])A.floorT[i]=10}
+  S.test=keepTest;S.money=keepMoney;recomputeRooms()}
+function fromSpecs(specs){generate(specs);pack();dirtyAll();need=true;cam.fresh=true}
+/* sandbox helper: add ready-made rooms below the hospital for open departments that have none */
+function appendSpecs(specs){if(!specs.length)return 0;let maxY=0;for(let i=0;i<N;i++)if(A.wallT[i]||A.doorT[i])maxY=Math.max(maxY,Math.floor(i/COLS));
+  let y=maxY+3,x=6,rowH=0,count=0;const keepMoney=S.money,keepTest=S.test;S.test=true;
+  for(const sp of specs){const t=specTpl(sp),m=t.m,w=m[0].length,h=m.length;if(x+w>COLS-2){x=6;y+=rowH+3;rowH=0}
+    if(y+h+5>ROWS)resizeWorld(y+h+12);
+    const P=Object.assign(tplCheck(t,m,x,y),{ox:x,oy:y});if(!P.bad){stamp(t,P,deptIdx(sp.d));count++}
+    for(const i of rectTiles({x:x,y:y+h,w:w,h:2}))if(!A.floorT[i])A.floorT[i]=1;x+=w-1;rowH=Math.max(rowH,h)}
+  S.test=keepTest;S.money=keepMoney;recomputeRooms();undoStack.length=0;afterChange();return count}
+
+/* ================= art (drawn in code) ================= */
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
+function makeGrass(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#5b8a44';g.fillRect(0,0,128,128);
+  for(let k=0;k<900;k++){g.fillStyle=Math.random()<.5?'rgba(30,60,20,.22)':'rgba(150,200,100,.16)';g.fillRect(Math.random()*128,Math.random()*128,2,2)}return c}
+let GRASS=null;
+function drawFloor(c,i,x,y){const F=FLOORS[A.floorT[i]];c.fillStyle=(i*7%5)?F.col:F.alt;c.fillRect(x,y,T,T);
+  if(F.grid){c.strokeStyle='rgba(0,0,0,.08)';c.lineWidth=1;c.beginPath();c.moveTo(x+16,y);c.lineTo(x+16,y+T);c.moveTo(x,y+16);c.lineTo(x+T,y+16);c.stroke()}
+  if(F.checker){c.fillStyle=F.checker;c.fillRect(x,y,16,16);c.fillRect(x+16,y+16,16,16)}
+  if(F.carpet){c.fillStyle='rgba(255,255,255,.07)';for(let k=0;k<6;k++){const h=(i*31+k*17)%97;c.fillRect(x+(h*7)%30,y+(h*13)%30,2,2)}}
+  if(F.plank){c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=1;for(let k=8;k<T;k+=8){c.beginPath();c.moveTo(x,y+k);c.lineTo(x+T,y+k);c.stroke()}}
+  c.strokeStyle='rgba(0,0,0,.07)';c.lineWidth=1;c.strokeRect(x+.5,y+.5,T-1,T-1)}
+const isWallish=(x,y)=>inb(x,y)&&(A.wallT[I(x,y)]||A.doorT[I(x,y)]);
+function drawWall(c,i,x,y){const t=A.wallT[i],cx=i%COLS,cy=(i-cx)/COLS;
+  if(t===1){const n=(dx,dy)=>isWallish(cx+dx,cy+dy),a=10,b=22;
+    const shape=(col,k)=>{c.fillStyle=col;c.fillRect(x+a-k,y+a-k,b-a+2*k,b-a+2*k);if(n(0,-1))c.fillRect(x+a-k,y,b-a+2*k,a);if(n(0,1))c.fillRect(x+a-k,y+b,b-a+2*k,T-b);if(n(-1,0))c.fillRect(x,y+a-k,a,b-a+2*k);if(n(1,0))c.fillRect(x+b,y+a-k,T-b,b-a+2*k)};
+    c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x+a+2,y+a+3,b-a,b-a);shape('#56636b',1.5);shape('#eef2f4',-1);
+    c.fillStyle='#5aa9c8';if(n(-1,0)||n(1,0))c.fillRect(x+(n(-1,0)?0:a),y+15,(n(1,0)?T:b)-(n(-1,0)?0:a),2);else c.fillRect(x+15,y+(n(0,-1)?0:a),2,(n(0,1)?T:b)-(n(0,-1)?0:a))}
+  else{c.strokeStyle='#c9d0d6';c.lineWidth=1.2;const mx=x+16,my=y+16;let any=false;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(isWallish(cx+dx,cy+dy)){c.save();c.setLineDash([2,2]);c.beginPath();c.moveTo(mx,my);c.lineTo(mx+dx*16,my+dy*16);c.stroke();c.restore();any=true}
+    if(!any){c.save();c.setLineDash([2,2]);c.beginPath();c.moveTo(x,my);c.lineTo(x+T,my);c.stroke();c.restore()}
+    c.fillStyle='#6b737a';c.beginPath();c.arc(mx,my,3,0,7);c.fill()}}
+function doorHoriz(i){const cx=i%COLS,cy=(i-cx)/COLS;return isWallish(cx-1,cy)||isWallish(cx+1,cy)}
+function drawDoor(c,i,x,y){const t=A.doorT[i];c.save();c.translate(x+16,y+16);if(!doorHoriz(i))c.rotate(Math.PI/2);
+  if(t===4){c.fillStyle='#6b737a';c.fillRect(-16,-3,4,6);c.fillRect(12,-3,4,6);c.strokeStyle='#c9d0d6';c.lineWidth=1.2;c.strokeRect(-12,-3,24,6);c.restore();return}
+  c.fillStyle='#6f7c84';c.fillRect(-16,-7,4,14);c.fillRect(12,-7,4,14);
+  if(t===2){c.fillStyle='#7fc4d8';c.fillRect(-12,-4,11.5,8);c.fillRect(.5,-4,11.5,8);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-10,-2,7,2);c.fillRect(3,-2,7,2)}
+  else{c.fillStyle=t===3?'#4f6f96':'#a87b50';c.fillRect(-12,-4,24,8);if(t===3){c.fillStyle='#f2c230';c.fillRect(-12,-1,24,2)}else{c.fillStyle='#e0c28a';c.beginPath();c.arc(8,0,1.6,0,7);c.fill()}}
+  c.restore()}
+/* objects: drawn in a 32×32 box, back against the top edge, turned in quarter turns */
+function drawObj(c,o,x,y,rot){c.save();c.translate(x+16,y+16);c.rotate((rot||0)*Math.PI/2);c.translate(-16,-16);
+  const bed=(frame,blanket,extra)=>{c.fillStyle=frame;rr(c,6,2,20,28,3);c.fill();c.fillStyle='#f6f8f9';rr(c,8,4,16,24,2);c.fill();c.fillStyle='#dfe8ee';rr(c,9,5,14,6,3);c.fill();if(blanket){c.fillStyle=blanket;rr(c,8,14,16,14,2);c.fill()}c.fillStyle='rgba(0,0,0,.18)';c.fillRect(6,12,2,12);c.fillRect(24,12,2,12);if(extra)extra()};
+  const screen=(x,y,w,h,col)=>{c.fillStyle='#1d262b';rr(c,x,y,w,h,2);c.fill();c.fillStyle=col||'#7de0b5';c.fillRect(x+2,y+2,w-4,h-4)};
+  switch(OBJ[o].k){
+    case 'bed':bed('#8f9ca4','#7fb2d9');break;
+    case 'icubed':bed('#5f6b73','#b7a3e0',()=>{c.fillStyle='#2b3338';c.fillRect(26,4,4,8)});break;
+    case 'traumabed':bed('#7a848c',null,()=>{c.fillStyle='#c0392b';c.fillRect(8,4,16,3);c.strokeStyle='#c0392b';c.lineWidth=1;c.strokeRect(8.5,14.5,15,13)});break;
+    case 'examtable':c.fillStyle='#5f7f88';rr(c,7,2,18,28,3);c.fill();c.fillStyle='#d8e8ee';rr(c,8,3,16,26,2);c.fill();c.fillStyle='#ffffff';c.fillRect(12,3,8,26);c.fillStyle='#b9d0d9';rr(c,9,3,14,6,2);c.fill();break;
+    case 'optable':c.fillStyle='#7f939c';c.fillRect(13,6,6,20);c.fillStyle='#4aa3c4';rr(c,9,2,14,28,3);c.fill();c.fillStyle='#78c0da';rr(c,11,3,10,5,2);c.fill();break;
+    case 'surglight':c.fillStyle='rgba(255,236,150,.45)';c.beginPath();c.arc(16,16,14,0,7);c.fill();c.fillStyle='#e8eef1';c.beginPath();c.arc(16,16,9,0,7);c.fill();c.strokeStyle='#9aa7ae';c.lineWidth=1.5;c.stroke();c.fillStyle='#fff7c2';for(const [a,b] of [[16,12],[12,18],[20,18]]){c.beginPath();c.arc(a,b,2.6,0,7);c.fill()}break;
+    case 'anesth':c.fillStyle='#3b6ea8';rr(c,5,3,22,24,3);c.fill();screen(9,6,14,8);c.fillStyle='#e8eef1';c.beginPath();c.arc(10,21,3.5,0,7);c.fill();c.fillStyle='#4cae4c';c.beginPath();c.arc(20,21,3.5,0,7);c.fill();break;
+    case 'monitor':c.fillStyle='#2f3e45';rr(c,5,4,22,18,3);c.fill();screen(7,6,18,13,'#123');c.strokeStyle='#5fe0b0';c.lineWidth=1.3;c.beginPath();c.moveTo(9,13);c.lineTo(13,13);c.lineTo(15,9);c.lineTo(17,17);c.lineTo(19,13);c.lineTo(23,13);c.stroke();c.fillStyle='#55636a';c.fillRect(14,22,4,6);break;
+    case 'defib':c.fillStyle='#c0392b';rr(c,5,6,22,20,3);c.fill();screen(8,9,10,7,'#ffd36b');c.fillStyle='#f4f4f4';rr(c,20,9,5,6,2);c.fill();rr(c,20,17,5,6,2);c.fill();c.fillStyle='#fff';c.fillRect(9,19,8,2);c.fillRect(12,16,2,8);break;
+    case 'vent':c.fillStyle='#4b7f8c';rr(c,6,3,20,22,3);c.fill();screen(9,6,14,8,'#9fe8ff');c.strokeStyle='#cfdde2';c.lineWidth=2;c.beginPath();c.moveTo(16,25);c.bezierCurveTo(16,30,26,28,26,22);c.stroke();break;
+    case 'sink':c.fillStyle='#c7ced4';rr(c,3,6,26,20,3);c.fill();c.fillStyle='#f4f7f9';c.beginPath();c.ellipse(16,17,9,6,0,0,7);c.fill();c.fillStyle='#8a949c';c.fillRect(15,6,2,6);c.beginPath();c.arc(16,17,1.5,0,7);c.fill();break;
+    case 'scrubsink':c.fillStyle='#b8c2c8';rr(c,1,5,30,20,3);c.fill();c.fillStyle='#eef3f6';rr(c,3,9,12,12,3);c.fill();rr(c,17,9,12,12,3);c.fill();c.fillStyle='#8a949c';c.fillRect(8,5,2,6);c.fillRect(22,5,2,6);break;
+    case 'desk':c.fillStyle='#9a7552';rr(c,2,8,28,18,2);c.fill();c.fillStyle='#2d3136';c.fillRect(11,10,10,6);c.fillStyle='#fff';c.fillRect(5,18,7,5);c.fillRect(20,18,6,4);break;
+    case 'chair':c.fillStyle='#3f4a56';rr(c,9,9,14,14,3);c.fill();c.fillStyle='#2c343c';c.fillRect(9,7,14,4);break;
+    case 'pchair':c.fillStyle='#4f9a90';rr(c,8,8,16,16,4);c.fill();c.fillStyle='#3a7a72';c.fillRect(8,6,16,5);c.fillRect(6,10,3,12);c.fillRect(23,10,3,12);break;
+    case 'wchair':c.fillStyle='#55636a';c.fillRect(2,24,28,3);c.fillStyle='#5a8fc8';for(const x of [3,13,23]){rr(c,x,9,7,13,2);c.fill()}c.fillStyle='#3f6fa0';for(const x of [3,13,23])c.fillRect(x,7,7,3);break;
+    case 'cabinet':c.fillStyle='#cfd8dc';rr(c,5,3,22,26,2);c.fill();c.strokeStyle='#9aa7ae';c.lineWidth=1.2;c.stroke();for(let k=0;k<3;k++){c.fillStyle='#b4c0c6';c.fillRect(8,6+k*8,16,6);c.fillStyle='#7d8a91';c.fillRect(14,8+k*8,4,1.5)}c.fillStyle='#c0392b';c.fillRect(20,4,4,4);break;
+    case 'nightstand':c.fillStyle='#c9a87e';rr(c,7,6,18,18,2);c.fill();c.fillStyle='#a9875e';c.fillRect(9,15,14,2);c.fillStyle='#fff';c.beginPath();c.arc(12,11,2.5,0,7);c.fill();break;
+    case 'instcart':c.fillStyle='#9fb0b6';rr(c,5,6,22,20,2);c.fill();c.fillStyle='#e8eef1';c.fillRect(7,8,18,16);c.strokeStyle='#7d8a91';c.lineWidth=1.4;c.beginPath();c.moveTo(10,11);c.lineTo(10,21);c.moveTo(14,11);c.lineTo(14,21);c.moveTo(18,11);c.lineTo(22,21);c.stroke();break;
+    case 'xray':c.fillStyle='#e8ecef';rr(c,9,2,14,28,3);c.fill();c.strokeStyle='#9aa7ae';c.lineWidth=1;c.stroke();c.strokeStyle='#7f9a78';c.lineWidth=5;c.beginPath();c.arc(16,16,11,Math.PI*.15,Math.PI*.85,true);c.stroke();c.fillStyle='#5d7a56';c.fillRect(13,2,6,6);break;
+    case 'usm':c.fillStyle='#5f7f88';rr(c,7,8,18,18,3);c.fill();screen(9,4,14,10,'#334');c.fillStyle='#9fe8ff';c.beginPath();c.moveTo(12,12);c.lineTo(16,6);c.lineTo(20,12);c.fill();c.fillStyle='#e8eef1';rr(c,20,18,6,4,2);c.fill();break;
+    case 'ct':case 'mri':{const mri=OBJ[o].k==='mri';c.fillStyle=mri?'#d6deef':'#e6ebee';rr(c,1,1,30,30,6);c.fill();c.strokeStyle='#90a3a9';c.lineWidth=1;c.stroke();c.strokeStyle=mri?'#6a7fb8':'#7d8f99';c.lineWidth=mri?6:4;c.beginPath();c.arc(16,11,8,0,7);c.stroke();c.fillStyle='#fff';rr(c,12,8,8,22,3);c.fill();c.strokeStyle='#b5c3c8';c.lineWidth=1;c.stroke();break}
+    case 'ctrl':c.fillStyle='#8fa1a7';rr(c,2,10,28,16,2);c.fill();screen(5,4,10,8,'#9fe8ff');screen(17,4,10,8,'#c7f0d8');c.fillStyle='#2d3136';c.fillRect(10,18,12,4);break;
+    case 'labbench':c.fillStyle='#e6dde1';rr(c,1,6,30,20,2);c.fill();c.strokeStyle='#bfaeb5';c.lineWidth=1;c.stroke();for(const [x,col] of [[5,'#e5484d'],[9,'#f2c230'],[13,'#4f9fd8'],[17,'#4cae4c']]){c.fillStyle='#fff';c.fillRect(x,9,3,10);c.fillStyle=col;c.fillRect(x,14,3,5)}c.fillStyle='#9aa7ae';rr(c,22,10,6,8,2);c.fill();break;
+    case 'analyzer':c.fillStyle='#7b4a63';rr(c,4,4,24,24,3);c.fill();screen(7,7,18,8,'#ffd1e6');c.fillStyle='#e8dde3';for(let k=0;k<4;k++){c.beginPath();c.arc(9+k*5,22,1.8,0,7);c.fill()}break;
+    case 'microscope':c.fillStyle='#8f9ca0';rr(c,8,20,16,7,2);c.fill();c.fillStyle='#5d6a6e';c.fillRect(14,6,4,16);c.fillStyle='#2d3136';c.beginPath();c.arc(16,6,3.5,0,7);c.fill();c.fillStyle='#cfd8dc';c.fillRect(10,16,12,3);break;
+    case 'centrifuge':c.fillStyle='#a9b8bd';c.beginPath();c.arc(16,16,12,0,7);c.fill();c.strokeStyle='#6d7c80';c.lineWidth=1.2;c.stroke();c.fillStyle='#dfe8ec';c.beginPath();c.arc(16,16,8,0,7);c.fill();c.fillStyle='#6d7c80';c.beginPath();c.arc(16,16,2.5,0,7);c.fill();break;
+    case 'counter':c.fillStyle='#b8aedb';rr(c,1,8,30,16,2);c.fill();c.fillStyle='#958bbd';c.fillRect(1,20,30,4);c.fillStyle='#2d3136';c.fillRect(20,10,8,6);c.fillStyle='#fff';c.fillRect(5,11,9,6);break;
+    case 'medshelf':c.fillStyle='#d9d3ee';rr(c,2,4,28,22,2);c.fill();c.strokeStyle='#a99fcf';c.lineWidth=1;c.stroke();const cols=['#e5484d','#f2c230','#4f9fd8','#4cae4c','#c48ee0','#ff9b3d'];for(let k=0;k<6;k++){c.fillStyle=cols[k];c.fillRect(4+(k%3)*9,7+Math.floor(k/3)*9,7,6)}break;
+    case 'autopsy':c.fillStyle='#9aa5ad';rr(c,7,2,18,28,2);c.fill();c.fillStyle='#cfd6d8';rr(c,8,3,16,26,2);c.fill();c.strokeStyle='#9aa5ad';c.lineWidth=1;for(let k=7;k<29;k+=4){c.beginPath();c.moveTo(9,k);c.lineTo(23,k);c.stroke()}c.fillStyle='#6d7c80';c.beginPath();c.arc(16,26,1.8,0,7);c.fill();break;
+    case 'cooler':c.fillStyle='#aeb9bc';rr(c,1,3,30,24,2);c.fill();c.strokeStyle='#7d8a91';c.lineWidth=1.2;for(const x of [11,21]){c.beginPath();c.moveTo(x,4);c.lineTo(x,26);c.stroke()}c.fillStyle='#e8eef1';for(const x of [4,14,24])c.fillRect(x,13,4,3);break;
+    case 'reception':c.fillStyle='#5aa9c8';rr(c,1,10,30,14,3);c.fill();c.fillStyle='#e8eef1';c.fillRect(3,12,26,5);c.fillStyle='#2d3136';c.fillRect(13,4,8,7);break;
+    case 'plant':c.fillStyle='#9a6a44';c.beginPath();c.arc(16,16,9,0,7);c.fill();c.fillStyle='#3f8f45';for(const [a,r] of [[0,6],[2,6],[4,6],[1,4],[3,4],[5,4]]){c.beginPath();c.arc(16+Math.cos(a)*r,16+Math.sin(a)*r,4.5,0,7);c.fill()}break;
+    case 'bench':c.fillStyle='#4b4f55';c.fillRect(4,10,3,12);c.fillRect(25,10,3,12);c.fillStyle='#a07850';for(let k=0;k<3;k++)c.fillRect(2,9+k*5,28,4);break;
+    case 'tree':c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.arc(19,19,13,0,7);c.fill();c.fillStyle='#2f6b2a';c.beginPath();c.arc(16,15,14,0,7);c.fill();c.fillStyle='#3f8a36';c.beginPath();c.arc(13,12,9,0,7);c.fill();break;
+  }
+  c.restore()}
+function thumb(fn){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.scale(2,2);fn(g);return c.toDataURL()}
+
+/* ================= drawing ================= */
+let chunks=new Map(),doorTiles=new Set(),cv,ctx,mini,mctx,miniDirty=true,dpr=1,cam={s:1,x:0,y:0,fresh:true},fitS=.5,ghost=null,selected=null,need=true,shown=false;
+function dirtyAll(){chunks.forEach(c=>c.dirty=true);doorTiles=new Set();for(let i=0;i<N;i++)if(A.doorT[i])doorTiles.add(i);miniDirty=true;need=true}
+function chunk(cx,cy){const k=cx+','+cy;let c=chunks.get(k);if(!c){const cvs=document.createElement('canvas');cvs.width=cvs.height=CH*T;c={cv:cvs,g:cvs.getContext('2d'),dirty:true};chunks.set(k,c)}if(c.dirty){drawChunk(c,cx,cy);c.dirty=false}return c}
+function drawChunk(c,cx,cy){const g=c.g,x0=cx*CH,y0=cy*CH;g.setTransform(1,0,0,1,-x0*T,-y0*T);
+  g.fillStyle=g.createPattern(GRASS,'repeat');g.fillRect(x0*T,y0*T,CH*T,CH*T);
+  for(let y=y0;y<y0+CH&&y<ROWS;y++)for(let x=x0;x<x0+CH&&x<COLS;x++){const i=I(x,y),px=x*T,py=y*T;
+    if(y===BR){g.fillStyle='#b3b9be';g.fillRect(px,py,T,T);g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1;g.strokeRect(px+.5,py+.5,T-1,T-1);continue}
+    if(y>BR){g.fillStyle='#3a3d42';g.fillRect(px,py,T,T);if(y===BR+2&&x%2===0){g.fillStyle='#f2f2f2';g.fillRect(px+4,py-2,22,3)}continue}
+    if(A.floorT[i])drawFloor(g,i,px,py);
+    if(A.zone[i]&&RT[A.zone[i]]){const Z=RT[A.zone[i]];g.fillStyle=Z.col+'2e';g.fillRect(px,py,T,T);g.strokeStyle=Z.col;g.lineWidth=2;const e=(dx,dy)=>!inb(x+dx,y+dy)||A.zone[I(x+dx,y+dy)]!==A.zone[i]||A.zd[I(x+dx,y+dy)]!==A.zd[i];g.beginPath();if(e(0,-1)){g.moveTo(px,py+1);g.lineTo(px+T,py+1)}if(e(0,1)){g.moveTo(px,py+T-1);g.lineTo(px+T,py+T-1)}if(e(-1,0)){g.moveTo(px+1,py);g.lineTo(px+1,py+T)}if(e(1,0)){g.moveTo(px+T-1,py);g.lineTo(px+T-1,py+T)}g.stroke()}}
+  for(let y=y0;y<y0+CH&&y<BR;y++)for(let x=x0;x<x0+CH&&x<COLS;x++){const i=I(x,y);if(A.objT[i])drawObj(g,A.objT[i],x*T,y*T,A.objR[i])}
+  for(let y=y0;y<y0+CH&&y<BR;y++)for(let x=x0;x<x0+CH&&x<COLS;x++){const i=I(x,y);if(A.wallT[i])drawWall(g,i,x*T,y*T)}}
+function vsize(){const r=cv.getBoundingClientRect();return {w:r.width,h:r.height}}
+function resize(){if(!cv||!A)return;dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();if(!r.width)return;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);fitS=Math.max(.25,Math.min(r.width/WW,r.height/WH));
+  if(cam.fresh){cam.fresh=false;cam.s=Math.max(fitS,Math.min(1,r.width/((r.width<600?22:50)*T)));cam.x=-2*T*cam.s;cam.y=-1*T*cam.s}clampCam();need=true}
+function clampCam(){const v=vsize();cam.s=Math.max(fitS*.9,Math.min(2.4,cam.s));const mx=v.w*.45,my=v.h*.45;cam.x=Math.min(mx,Math.max(v.w-WW*cam.s-mx,cam.x));cam.y=Math.min(my,Math.max(v.h-WH*cam.s-my,cam.y));need=true}
+function lookAt(wx,wy){const v=vsize();cam.x=v.w/2-wx*cam.s;cam.y=v.h/2-wy*cam.s;clampCam()}
+function zoomAt(f,sx,sy){const ns=Math.max(fitS*.9,Math.min(2.4,cam.s*f)),wx=(sx-cam.x)/cam.s,wy=(sy-cam.y)/cam.s;cam.s=ns;cam.x=sx-wx*ns;cam.y=sy-wy*ns;clampCam()}
+function frame(){requestAnimationFrame(frame);if(!shown||!A||!cv)return;if(need){need=false;draw();if(miniOn())drawMini()}}
+function miniOn(){return mini&&mini.offsetParent!==null}
+function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)||cv.height!==Math.round(v.h*dpr))resize();
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#2b3f22';ctx.fillRect(0,0,v.w,v.h);
+  ctx.setTransform(dpr*cam.s,0,0,dpr*cam.s,dpr*cam.x,dpr*cam.y);
+  const wx0=-cam.x/cam.s,wy0=-cam.y/cam.s,wx1=wx0+v.w/cam.s,wy1=wy0+v.h/cam.s;
+  const cx0=Math.max(0,Math.floor(wx0/(CH*T))),cy0=Math.max(0,Math.floor(wy0/(CH*T))),cx1=Math.min(Math.ceil(COLS/CH)-1,Math.floor(wx1/(CH*T))),cy1=Math.min(Math.ceil(ROWS/CH)-1,Math.floor(wy1/(CH*T)));
+  ctx.imageSmoothingEnabled=cam.s<1;
+  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++)ctx.drawImage(chunk(cx,cy).cv,cx*CH*T,cy*CH*T);
+  const c=ctx;for(const i of doorTiles){const x=i%COLS,y=(i-x)/COLS;drawDoor(c,i,x*T,y*T)}
+  if(selected&&selected.tiles){c.strokeStyle='#ff9b3d';c.lineWidth=3;c.setLineDash([6,4]);const set=new Set(selected.tiles);for(const t of selected.tiles){const x=t%COLS,y=(t-x)/COLS,e=(dx,dy)=>!set.has(I(x+dx,y+dy));c.beginPath();if(e(0,-1)){c.moveTo(x*T,y*T);c.lineTo(x*T+T,y*T)}if(e(0,1)){c.moveTo(x*T,y*T+T);c.lineTo(x*T+T,y*T+T)}if(e(-1,0)){c.moveTo(x*T,y*T);c.lineTo(x*T,y*T+T)}if(e(1,0)){c.moveTo(x*T+T,y*T);c.lineTo(x*T+T,y*T+T)}c.stroke()}c.setLineDash([])}
+  if(selected&&selected.objAt!=null){const x=selected.objAt%COLS,y=Math.floor(selected.objAt/COLS);c.strokeStyle='#ff9b3d';c.lineWidth=2.5;c.strokeRect(x*T+1,y*T+1,T-2,T-2)}
+  if(ghost){c.fillStyle=ghost.bad?'rgba(239,91,91,.35)':'rgba(120,200,255,.35)';for(const t of ghost.tiles)c.fillRect((t%COLS)*T+1,Math.floor(t/COLS)*T+1,T-2,T-2);
+    if(ghost.walls){c.fillStyle=ghost.bad?'rgba(239,91,91,.35)':'rgba(60,110,170,.55)';for(const t of ghost.walls)c.fillRect((t%COLS)*T+3,Math.floor(t/COLS)*T+3,T-6,T-6)}
+    if(ghost.objs)for(const g of ghost.objs)drawObj(c,g.o,(g.i%COLS)*T,Math.floor(g.i/COLS)*T,g.r||0);
+    if(ghost.obj&&!ghost.bad){const t=ghost.tiles[0];drawObj(c,ghost.obj,(t%COLS)*T,Math.floor(t/COLS)*T,ghost.rot)}}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.font="700 12px 'Atkinson Hyperlegible',system-ui,sans-serif";ctx.textBaseline='middle';ctx.textAlign='center';
+  if(cam.s>.38)for(const r of rooms){if(!r.zone)continue;const sx=cam.x+r.cx*cam.s,sy=cam.y+r.cy*cam.s;if(sx<-140||sy<-30||sx>v.w+140||sy>v.h+30)continue;
+    const ok=roomOK(r),why=roomWhy(r),dc=r.dept&&!fixedDept(r.zone)?DEPT[r.dept].code+' ':r.dept==='er'?'ER ':'',nm=dc+RT[r.zone].s+(ok&&RT[r.zone].per?` · ${roomCap(r)}`:'');let t=nm+(ok?' ✓':' · '+why);
+    if(cam.s<.7)t=nm+(ok?' ✓':' !');
+    const tw=ctx.measureText(t).width;ctx.fillStyle=ok?'rgba(18,60,30,.86)':'rgba(110,40,10,.9)';rr(ctx,sx-tw/2-7,sy-10,tw+14,20,6);ctx.fill();ctx.fillStyle=ok?'#c6f5cf':'#ffd9b8';ctx.fillText(t,sx,sy)}
+  if(ghost&&ghost.text){const t=ghost.tiles[0]??0,gx=ghost.cx??((t%COLS)+.5)*T,gy=ghost.cy??Math.floor(t/COLS)*T;const sx=cam.x+gx*cam.s,sy=cam.y+gy*cam.s-16;const tw=ctx.measureText(ghost.text).width;ctx.fillStyle=ghost.bad?'#b8322f':'#1f5f8f';rr(ctx,sx-tw/2-7,sy-10,tw+14,20,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(ghost.text,sx,sy)}
+  ctx.textAlign='start';ctx.textBaseline='alphabetic'}
+function drawMini(){if(!mini)return;const w=mini.width,h=mini.height,sx=w/COLS,sy=h/ROWS;
+  if(miniDirty){miniDirty=false;mctx.fillStyle='#5b8a44';mctx.fillRect(0,0,w,h);
+    for(let i=0;i<N;i++){const x=i%COLS,y=(i-x)/COLS;let col=null;
+      if(y>=BR)col=y===BR?'#b3b9be':'#3a3d42';else if(A.wallT[i]||A.doorT[i])col=A.wallT[i]===2?'#c9d0d6':'#55626a';else if(A.zone[i])col=RT[A.zone[i]].col;else if(A.floorT[i])col=FLOORS[A.floorT[i]].col;else if(A.objT[i]===OK.tree)col='#2f6b2a';
+      if(col){mctx.fillStyle=col;mctx.fillRect(x*sx,y*sy,Math.ceil(sx),Math.ceil(sy))}}
+    mini._base=mctx.getImageData(0,0,w,h)}else mctx.putImageData(mini._base,0,0);
+  const v=vsize();mctx.strokeStyle='#fff';mctx.lineWidth=1.5;mctx.strokeRect(-cam.x/cam.s/T*sx,-cam.y/cam.s/T*sy,v.w/cam.s/T*sx,v.h/cam.s/T*sy)}
+
+/* ================= tools, toolbar and input ================= */
+const $m=s=>document.querySelector(s);
+let tool='look',sub={wall:1,floor:1,door:1,obj:OK.bed,zone:1,tpl:0,dept:'er'},rot=-1,tplRot=0,pickObj=null,ICONS=null;
+const FACE=['↑','→','↓','←'];
+function autoRot(i){const x=i%COLS,y=(i-x)/COLS,w=(dx,dy)=>inb(x+dx,y+dy)&&A.wallT[I(x+dx,y+dy)];return w(0,-1)?0:w(1,0)?1:w(0,1)?2:w(-1,0)?3:0}
+const rotFor=i=>rot<0?autoRot(i):rot;
+const TOOLS=[['look','Look'],['tpl','Ready-made'],['found','Building'],['wall','Walls'],['floor','Floors'],['door','Doors'],['obj','Objects'],['zone','Rooms'],['bulldoze','Demolish']];
+function makeIcons(){ICONS={
+  look:thumb(g=>{g.strokeStyle='#3a4a52';g.lineWidth=3;g.beginPath();g.arc(13,13,8,0,7);g.stroke();g.beginPath();g.moveTo(19,19);g.lineTo(27,27);g.stroke()}),
+  found:thumb(g=>{g.fillStyle='#e4eaed';g.fillRect(4,4,24,24);g.strokeStyle='#6f7c84';g.lineWidth=4;g.strokeRect(4,4,24,24)}),
+  wall:thumb(g=>{g.fillStyle='#6f7c84';g.fillRect(2,9,28,14);g.fillStyle='#e9eef1';g.fillRect(3,10,26,10);g.fillStyle='#5aa9c8';g.fillRect(3,17,26,2)}),
+  fence:thumb(g=>{g.strokeStyle='#8c959d';g.setLineDash([2,2]);g.lineWidth=1.5;g.beginPath();g.moveTo(2,16);g.lineTo(30,16);g.stroke();g.setLineDash([]);g.fillStyle='#6b737a';[6,16,26].forEach(x=>{g.beginPath();g.arc(x,16,3,0,7);g.fill()})}),
+  bulldoze:thumb(g=>{g.fillStyle='#f2c230';g.fillRect(6,12,16,10);g.fillStyle='#3a3e43';g.fillRect(4,22,20,5);g.fillStyle='#8f9aa5';g.fillRect(22,10,6,14)}),
+  rotate:thumb(g=>{g.strokeStyle='#3a4a52';g.lineWidth=3;g.beginPath();g.arc(16,16,9,-1.2,4);g.stroke();g.fillStyle='#3a4a52';g.beginPath();g.moveTo(20,2);g.lineTo(26,8);g.lineTo(18,10);g.fill()}),
+  erase:thumb(g=>{g.strokeStyle='#e5484d';g.lineWidth=4;g.beginPath();g.moveTo(8,8);g.lineTo(24,24);g.moveTo(24,8);g.lineTo(8,24);g.stroke()})};
+  ICONS.floor=FLOORS.map(F=>F&&thumb(g=>{g.fillStyle=F.col;g.fillRect(3,3,26,26);g.strokeStyle='rgba(0,0,0,.2)';g.strokeRect(3.5,3.5,25,25);if(F.grid){g.beginPath();g.moveTo(16,3);g.lineTo(16,29);g.moveTo(3,16);g.lineTo(29,16);g.stroke()}if(F.checker){g.fillStyle=F.checker;g.fillRect(3,3,13,13);g.fillRect(16,16,13,13)}if(F.plank){g.beginPath();for(let y=9;y<29;y+=6){g.moveTo(3,y);g.lineTo(29,y)}g.stroke()}}));
+  ICONS.door=DOORS.map((D,k)=>D&&thumb(g=>drawDoorThumb(g,k)));
+  ICONS.obj=OBJ.map((O,k)=>O&&thumb(g=>drawObj(g,k,0,0,0)));
+  ICONS.zone=RT.map(Z=>Z&&thumb(g=>{g.fillStyle=Z.col+'66';g.fillRect(3,3,26,26);g.strokeStyle=Z.col;g.lineWidth=2.5;g.strokeRect(3,3,26,26)}));
+  ICONS.tpl=TEMPLATES.map(t=>{const m=t.m,h=m.length,w=m[0].length,s=Math.min(26/w,26/h);return thumb(g=>{const ox=16-w*s/2,oy=16-h*s/2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=m[y][x];g.fillStyle=ch==='#'?'#6f7c84':TPL_DOOR[ch]?'#c9a46a':TPL_OBJ[ch]?'#2b3036':RT[RZ[t.z]].col;g.fillRect(ox+x*s,oy+y*s,s+.3,s+.3)}})})}
+function drawDoorThumb(g,k){g.save();g.translate(16,16);if(k===4){g.fillStyle='#6b737a';g.fillRect(-16,-3,4,6);g.fillRect(12,-3,4,6);g.strokeStyle='#8c959d';g.strokeRect(-12,-3,24,6)}else{g.fillStyle='#6f7c84';g.fillRect(-16,-7,4,14);g.fillRect(12,-7,4,14);if(k===2){g.fillStyle='#7fc4d8';g.fillRect(-12,-4,11.5,8);g.fillRect(.5,-4,11.5,8)}else{g.fillStyle=k===3?'#4f6f96':'#a87b50';g.fillRect(-12,-4,24,8);if(k===3){g.fillStyle='#f2c230';g.fillRect(-12,-1,24,2)}}}g.restore()}
+function toolIcon(t){if(t==='tpl')return ICONS.tpl[sub.tpl];if(t==='wall')return sub.wall===2?ICONS.fence:ICONS.wall;if(t==='floor')return ICONS.floor[sub.floor];if(t==='door')return ICONS.door[sub.door];if(t==='obj')return ICONS.obj[sub.obj];if(t==='zone')return sub.zone?ICONS.zone[sub.zone]:ICONS.erase;return ICONS[t]}
+const phone=()=>matchMedia('(max-width:600px)').matches;
+function needText(z){const D=RT[z];return 'Needs walls, a door, '+D.need.map(([k,c])=>(c>1?c+' '+OBJ[OK[k]].n.toLowerCase()+'s':an(OBJ[OK[k]].n.toLowerCase()))).join(', ')+'.'+(D.per?` Each ${OBJ[OK[D.per]].n.toLowerCase()} adds one to its capacity.`:'')}
+function hintText(){const two=' Right-drag or two fingers move the map.';
+  if(phone())return 'Drag to look around, pinch to zoom, tap a room to see what it needs. Building works on a computer or iPad.';
+  switch(tool){
+    case 'look':return 'Look: tap a room or object for details. Orange labels show rooms that still need something. Drag to move around, scroll or pinch to zoom.';
+    case 'tpl':{const t=TEMPLATES[sub.tpl],d=tplDept(t,sub.dept);return `${t.n}${d?' for '+DEPT[d].name:''}: tap where it should go. It builds the walls, floor, door, equipment and room type in one go. Use the Door button to choose which side the door faces.`+two}
+    case 'found':return `Building: drag a rectangle to lay hospital tiles with walls around it (${money$(FLOORS[1].c)} a tile + ${money$(WALLS[1].c)} a wall).`+two;
+    case 'wall':return `${WALLS[sub.wall].n}: drag a rectangle for its outline, or a straight line. ${money$(WALLS[sub.wall].c)} a tile.`+two;
+    case 'floor':return `${FLOORS[sub.floor].n}: drag to lay or replace floor. ${money$(FLOORS[sub.floor].c)} a tile.`+two;
+    case 'door':return `${DOORS[sub.door].n} (${DOORS[sub.door].d}): tap a wall. ${money$(DOORS[sub.door].c)}.`+two;
+    case 'obj':return `${OBJ[sub.obj].n}: tap to place, ${money$(OBJ[sub.obj].c)}. ${OBJ[sub.obj].out?'Goes indoors or out.':'Needs an indoor floor.'} It turns its back to the nearest wall. Tap a placed object to turn it again.`+two;
+    case 'zone':return sub.zone?`${RT[sub.zone].n}${(()=>{const d=zoneDept();return d?' for '+DEPT[d].name:''})()}: drag over the floor inside a room to mark it. ${needText(sub.zone)}`:'Remove room: drag over a room to take its room type off. Walls, floors and equipment stay.';
+    case 'bulldoze':return 'Demolish: drag over an area to remove one layer at a time: equipment first, then walls and doors, then the floor. You get half the money back.'+two}return ''}
+function zoneDept(){const z=sub.zone;if(!z)return null;const f=fixedDept(z);if(f)return f;const ok=rtDepts(z).filter(v=>S.depts[v].on);return ok.includes(sub.dept)?sub.dept:ok[0]||null}
+function deptChips(z){if(!z||fixedDept(z))return '';const ok=rtDepts(z).filter(v=>S.depts[v].on),cur=tool==='tpl'?tplDept(TEMPLATES[sub.tpl],sub.dept):zoneDept();
+  if(!ok.length)return `<span class="mhint">Unlock a department that uses this room first.</span>`;
+  return `<span class="mlbl">For</span>`+ok.map(v=>`<button data-mdept="${v}" class="mchip${v===cur?' on':''}">${esc(DEPT[v].code)}</button>`).join('')}
+function renderBar(){const bar=$m('#mbar');if(!bar)return;
+  bar.innerHTML=TOOLS.map(([t,l])=>`<button data-mtool="${t}" class="${tool===t?'on':''}"><img src="${toolIcon(t)}" alt="">${l}</button>`).join('')+`<span class="mgap"></span><button data-mundo="1"><img src="${ICONS.rotate}" alt="">Undo</button>`;
+  const items={wall:[1,2].map(k=>[k,WALLS[k].n,k===2?ICONS.fence:ICONS.wall]),tpl:TEMPLATES.map((t,k)=>[k,t.n,ICONS.tpl[k]]),floor:FLOORS.map((F,k)=>F&&[k,F.n,ICONS.floor[k]]).filter(Boolean),door:DOORS.map((D,k)=>D&&[k,D.n,ICONS.door[k]]).filter(Boolean),obj:OBJ.map((O,k)=>O&&O.k!=='tree'&&[k,`${O.n} ${money$(O.c)}`,ICONS.obj[k]]).filter(Boolean),zone:[[0,'Remove room',ICONS.erase]].concat(RT.map((Z,k)=>Z&&[k,Z.n,ICONS.zone[k]]).filter(Boolean))}[tool];
+  const sb=$m('#msub'),dc=$m('#mdepts');
+  if(items){sb.innerHTML=(tool==='tpl'?`<button data-trot="1" class="turnb"><img src="${ICONS.rotate}" alt="">Door: ${['bottom','left','top','right'][tplRot]}</button><span class="mgap"></span>`:'')+(tool==='obj'?`<button data-rot="1" class="turnb"><img src="${ICONS.rotate}" alt="">${rot<0?'Turn: auto':'Turn: '+FACE[rot]}</button><span class="mgap"></span>`:'')+items.map(([k,l,ic])=>`<button data-sub="${k}" class="${sub[tool]===k?'on':''}"><img src="${ic}" alt="">${esc(l)}</button>`).join('');sb.classList.add('show')}else sb.classList.remove('show');
+  const z=tool==='tpl'?RZ[TEMPLATES[sub.tpl].z]:tool==='zone'?sub.zone:0,chips=z?deptChips(z):'';dc.innerHTML=chips;dc.classList.toggle('show',!!chips);
+  $m('#mhint').textContent=hintText()}
+function bindDock(){$m('#mdock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mundo){undo();return}
+  if(b.dataset.mtool){tool=b.dataset.mtool;ghost=null;need=true}
+  if(b.dataset.sub!=null)sub[tool]=+b.dataset.sub;
+  if(b.dataset.rot)rot=rot>=3?-1:rot+1;
+  if(b.dataset.trot)tplRot=(tplRot+1)%4;
+  if(b.dataset.mdept)sub.dept=b.dataset.mdept;
+  renderBar()});
+  $m('#mtog').addEventListener('click',()=>{const d=$m('#mdock');const min=!d.classList.contains('min');d.classList.toggle('min',min);$m('#mtog').setAttribute('aria-expanded',String(!min));if(min&&tool!=='look'){tool='look';ghost=null;renderBar()}try{localStorage.setItem('tw-dockmin',min?'1':'')}catch(err){}})}
+
+const pointers=new Map();let drag=null,pinch=null;
+const local=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+const toWorld=p=>({x:(p.x-cam.x)/cam.s,y:(p.y-cam.y)/cam.s});
+const tileAt=p=>{const w=toWorld(p);return {x:Math.floor(w.x/T),y:Math.floor(w.y/T)}};
+const rectOf=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.y-b.y)+1});
+function bindInput(){
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=local(e);pointers.set(e.pointerId,p);
+    if(pointers.size===2){drag=null;ghost=null;const [a,b]=[...pointers.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:cam.s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:cam.x,cy:cam.y};return}
+    const look=tool==='look'||phone();drag={p0:p,t0:tileAt(p),cx:cam.x,cy:cam.y,moved:false,pan:look||e.button===1||e.button===2};
+    if(!drag.pan)updateGhost(drag.t0,drag.t0)});
+  cv.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)){if(e.pointerType==='mouse'&&tool!=='look'&&!drag)hover(local(e));return}
+    const p=local(e);pointers.set(e.pointerId,p);
+    if(pinch&&pointers.size===2){const [a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const ns=Math.max(fitS*.9,Math.min(2.4,pinch.s*d/pinch.d));const wx=(pinch.mx-pinch.cx)/pinch.s,wy=(pinch.my-pinch.cy)/pinch.s;cam.s=ns;cam.x=mx-wx*ns;cam.y=my-wy*ns;clampCam();return}
+    if(!drag)return;if(Math.hypot(p.x-drag.p0.x,p.y-drag.p0.y)>8)drag.moved=true;
+    if(drag.pan){if(drag.moved){cam.x=drag.cx+p.x-drag.p0.x;cam.y=drag.cy+p.y-drag.p0.y;clampCam()}return}
+    updateGhost(drag.t0,tileAt(p))});
+  const end=e=>{pointers.delete(e.pointerId);if(pinch){if(pointers.size<2)pinch=null;drag=null;ghost=null;need=true;return}
+    const d=drag;drag=null;if(!d)return;const p=local(e);if(d.pan){if(!d.moved)selectAt(p);return}ghost=null;act(d.t0,tileAt(p));need=true};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(e.deltaY<0?1.12:1/1.12,p.x,p.y)},{passive:false});
+  window.addEventListener('keydown',e=>{if(!shown||!S||(e.target.closest&&e.target.closest('input,select,textarea,dialog[open]')))return;const k=e.key.toLowerCase(),st=60;
+    if(k==='arrowleft')cam.x+=st;else if(k==='arrowright')cam.x-=st;else if(k==='arrowup')cam.y+=st;else if(k==='arrowdown')cam.y-=st;
+    else if(k==='r'){if(tool==='tpl')tplRot=(tplRot+1)%4;else rot=rot>=3?-1:rot+1;renderBar()}else if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();undo()}
+    else if(k==='escape'){if(pickObj!=null){pickObj=null;toast('Move cancelled.')}tool='look';ghost=null;renderBar()}else return;clampCam()});
+  new ResizeObserver(()=>{if(A)resize()}).observe(cv);
+  mini.addEventListener('click',e=>{const r=mini.getBoundingClientRect();lookAt((e.clientX-r.left)/r.width*WW,(e.clientY-r.top)/r.height*WH)})}
+function hover(p){const t=tileAt(p);if(tool==='door'||tool==='obj'||tool==='tpl')updateGhost(t,t);else ghost=null;need=true}
+function updateGhost(a,b){need=true;
+  if(tool==='tpl'){const P=tplAt(sub.tpl,b.x,b.y,tplRot),d=tplDept(P.t,sub.dept),bad=P.bad||(!d?'Unlock a department for it first':'')||(P.cost>S.money&&!S.test?'Not enough money':'');
+    ghost={tiles:P.cells.map(c=>c.i),bad:!!bad,text:bad?`${P.t.n}: ${bad}`:`${P.t.n}${d?' · '+DEPT[d].code:''} · ${money$(P.cost)}`,objs:bad?[]:P.cells.filter(c=>TPL_OBJ[c.ch]).map(c=>({i:c.i,o:OK[TPL_OBJ[c.ch]],r:0})),walls:P.cells.filter(c=>c.edge).map(c=>c.i),cx:(P.ox+P.w/2)*T,cy:P.oy*T};return}
+  if(tool==='door'||tool==='obj'){const ok=buildable(b.x,b.y),i=ok?I(b.x,b.y):0,price=tool==='door'?DOORS[sub.door].c:OBJ[sub.obj].c;
+    if(tool==='obj'&&ok&&A.objT[i]&&A.objT[i]!==OK.tree){ghost={tiles:[i],bad:false,text:`Tap to turn the ${OBJ[A.objT[i]].n.toLowerCase()}`};return}
+    ghost={tiles:ok?[i]:[],bad:!ok||(price>S.money&&!S.test),text:`${tool==='door'?DOORS[sub.door].n:OBJ[sub.obj].n} ${money$(price)}`,obj:tool==='obj'?sub.obj:0,rot:ok?rotFor(i):0};return}
+  const r=rectOf(a,b),tiles=tool==='wall'?outlineTiles(r):rectTiles(r);let cost=0,label=`${r.w}×${r.h}`;
+  if(tool==='found')cost=rectTiles(r).filter(i=>!A.floorT[i]).length*FLOORS[1].c+outlineTiles(r).filter(i=>!A.wallT[i]&&!A.doorT[i]).length*WALLS[1].c;
+  if(tool==='wall')cost=tiles.filter(i=>!A.wallT[i]&&!A.doorT[i]).length*WALLS[sub.wall].c;
+  if(tool==='floor')cost=tiles.filter(i=>A.floorT[i]!==sub.floor).length*FLOORS[sub.floor].c;
+  if(tool==='zone'){const d=zoneDept();label=`${sub.zone?RT[sub.zone].n+(d?' · '+DEPT[d].code:''):'Remove room'} · ${label}`}
+  else if(tool==='bulldoze')label=`Remove ${{obj:'equipment',struct:'walls and doors',floor:'floor'}[demolishLayer(r)]} · ${label}`;else label+=` · ${money$(cost)}`;
+  if(S.test)cost=0;const bad=cost>S.money||(tool==='found'&&(r.w<3||r.h<3))||(tool==='zone'&&sub.zone&&!zoneDept());
+  ghost={tiles,bad,text:cost>S.money?label+' · not enough money':tool==='found'&&(r.w<3||r.h<3)?'At least 3×3':tool==='zone'&&sub.zone&&!zoneDept()?'Unlock a department for this room first':label,cx:(r.x+r.w/2)*T,cy:r.y*T}}
+function act(a,b){const r=rectOf(a,b);
+  if(tool==='tpl'){const P=tplAt(sub.tpl,b.x,b.y,tplRot),d=tplDept(P.t,sub.dept);
+    if(P.bad){toast(P.bad+'.','warn');return}if(!d){toast('Unlock a department that uses this room first.','warn');return}
+    if(P.cost>S.money&&!S.test){toast(`Not enough money. The ${P.t.n.toLowerCase()} needs ${fmt$(P.cost)}.`,'warn');return}
+    if(change(()=>{stamp(P.t,P,deptIdx(d));return 1}))toast(`${P.t.n} built for ${DEPT[d].name}${S.test?'':` (${fmt$(P.cost)})`}.`,'good');return}
+  if(tool==='door'||tool==='obj'){if(!buildable(b.x,b.y))return;const i=I(b.x,b.y);
+    if(tool==='obj'&&A.objT[i]&&A.objT[i]!==OK.tree){change(()=>{A.objR[i]=((A.objR[i]||0)+1)%4});return}
+    if(tool==='door')change(()=>addDoor(i,sub.door));else change(()=>addObj(i,sub.obj,rotFor(i)));return}
+  if(tool==='found')change(()=>foundation(r));
+  else if(tool==='wall')change(()=>buildWalls(r,sub.wall));
+  else if(tool==='floor')change(()=>layFloor(r,sub.floor));
+  else if(tool==='zone'){const d=zoneDept();if(sub.zone&&!d){toast('Unlock a department that uses this room first.','warn');return}change(()=>paintZone(r,sub.zone,d?deptIdx(d):0))}
+  else if(tool==='bulldoze'){const L=demolishLayer(r);const back=change(()=>demolish(r,L)||0);if(back!==null)toast(`Removed ${{obj:'equipment',struct:'walls and doors',floor:'floor'}[L]}${back?` · ${fmt$(back)} back`:''}${L!=='floor'?'. Demolish again for the next layer':''}.`)}}
+
+/* ---------- details panel ---------- */
+function selectAt(p){if(pickObj!=null){const t=tileAt(p);return placeMoved(inb(t.x,t.y)?I(t.x,t.y):null)}
+  const t=tileAt(p);let best=null;if(inb(t.x,t.y)){const i=I(t.x,t.y);best=A.objT[i]&&A.objT[i]!==OK.tree?{objAt:i}:roomAtTile(i)}
+  selected=best;need=true;showInfo()}
+function showInfo(){const el=$m('#minfo');if(!el)return;if(!selected){el.classList.remove('show');return}const a=selected;let h,act='';
+  if(a.objAt!=null){const i=a.objAt;if(!A.objT[i]){selected=null;return showInfo()}const O=OBJ[A.objT[i]],r=roomAtTile(i);
+    h=`<h3>${esc(O.n)}</h3><div class="mmut">Facing ${FACE[A.objR[i]||0]}${r&&r.zone?' · in the '+esc(RT[r.zone].n.toLowerCase()):''}</div>`;
+    act=phone()?'':`<div class="mrow"><button class="btn sm" data-oturn="1">Turn</button><button class="btn sm" data-omove="1">Move</button><button class="btn sm danger" data-odel="1">Remove${S.test?'':' · '+fmt$(OBJ[A.objT[i]].c/2)+' back'}</button></div>`}
+  else{const Z=a.zone?RT[a.zone]:null,ok=Z&&roomOK(a);
+    h=`<h3>${Z?esc(Z.n):'Unmarked space'}</h3><div class="mmut">${a.tiles.length} tiles · ${a.enclosed?'walls all round':'not enclosed'}${a.doors.size?` · ${a.doors.size} door${a.doors.size>1?'s':''}`:''}${a.dept?' · '+esc(DEPT[a.dept].name):''}</div>`;
+    if(Z)h+=`<div class="mstat ${ok?'ok':'bad'}">${ok?`Working. Gives ${esc(DEPT[a.dept].name)} ${esc(capText(a))}.`:'Not working yet: '+esc(roomWhy(a))+(a.need.length>1?', '+esc(a.need.slice(1).join(', ')):'')+'.'}</div>`;
+    else h+=`<div class="mmut" style="margin-top:6px">Use Rooms to mark what this space is for, or Ready-made to drop in a finished room.</div>`;
+    const objs=Object.entries(a.obj);if(objs.length)h+=`<div class="mmut" style="margin-top:6px">${objs.map(([k,n])=>`${n} ${esc(OBJ[OK[k]].n.toLowerCase())}${n>1?'s':''}`).join(' · ')}</div>`;
+    if(Z&&!fixedDept(a.zone)&&!phone()){const ds=rtDepts(a.zone).filter(v=>S.depts[v].on);if(ds.length>1||(ds.length&&!ds.includes(a.dept)))act=`<div class="mrow"><span class="mlbl">Department</span>${ds.map(v=>`<button class="mchip${v===a.dept?' on':''}" data-rdept="${v}">${esc(DEPT[v].code)}</button>`).join('')}</div>`}}
+  $m('#minfoBody').innerHTML=h;$m('#minfoAct').innerHTML=act;el.classList.add('show')}
+function capText(r){const k=RT[r.zone].cap,n=roomCap(r);return {tri:'1 triage room',dx:'1 diagnostic room',beds:isObs(r.dept)?'1 observation room':`${n} bed${n===1?'':'s'}`,trauma:`${n} trauma bay${n===1?'':'s'}`,or:'1 operating room',icu:`${n} ICU bed${n===1?'':'s'}`,lab:'lab tests',xray:'X-rays',us:'ultrasounds',ct:'CT scans',mri:'MRI scans',pharm:'dispensing',path:'autopsies'}[k]}
+function placeMoved(to){const from=pickObj;pickObj=null;renderBar();if(from==null||!A.objT[from])return;if(to==null||to===from){toast('Move cancelled.');return}
+  const o=A.objT[from],O=OBJ[o],r0=A.objR[from];
+  if(A.wallT[to]||A.doorT[to]||A.objT[to]){toast('That tile is taken. Tap an empty tile.','warn');pickObj=from;return}
+  if(!O.out&&!(A.floorT[to]&&FLOORS[A.floorT[to]].indoor)){toast(`${O.n} goes on an indoor floor.`,'warn');pickObj=from;return}
+  if(!O.walk&&blocksDoor(to)){toast('That would block a doorway.','warn');pickObj=from;return}
+  if(change(()=>{A.objT[to]=o;A.objR[to]=rot<0?autoRot(to):r0;A.objT[from]=A.objR[from]=0;return 1})){selected={objAt:to};showInfo();toast(`Moved the ${O.n.toLowerCase()}.`)}}
+function bindInfo(){document.addEventListener('click',e=>{const b=e.target.closest('[data-oturn],[data-omove],[data-odel],[data-rdept],#minfoClose');if(!b||!A)return;
+  if(b.id==='minfoClose'){selected=null;showInfo();need=true;return}
+  if(b.dataset.rdept&&selected&&selected.tiles){const dk=deptIdx(b.dataset.rdept),tiles=selected.tiles;if(change(()=>{tiles.forEach(t=>{if(A.zone[t])A.zd[t]=dk});return 1})){selected=roomAtTile(tiles[0]);showInfo()}return}
+  if(!selected||selected.objAt==null)return;const i=selected.objAt;
+  if(b.dataset.oturn)change(()=>{A.objR[i]=((A.objR[i]||0)+1)%4});
+  if(b.dataset.omove){pickObj=i;$m('#mhint').textContent=`Tap where the ${OBJ[A.objT[i]].n.toLowerCase()} should go. Press Esc or tap the same spot to cancel.`}
+  if(b.dataset.odel){const x=i%COLS,y=(i-x)/COLS,n=OBJ[A.objT[i]].n,back=change(()=>demolish({x,y,w:1,h:1},'obj'));if(back!==null){selected=null;showInfo();toast(`Removed the ${n.toLowerCase()}${back?`. ${fmt$(back)} back`:''}.`)}}
+  need=true})}
+
+/* ---------- public ---------- */
+let ready=false,lastKey='';
+function init(){if(ready)return;ready=true;GRASS=makeGrass();cv=$m('#mcv');ctx=cv.getContext('2d');mini=$m('#mmini');mctx=mini.getContext('2d');makeIcons();bindDock();bindInput();bindInfo();
+  try{if(localStorage.getItem('tw-dockmin'))$m('#mdock').classList.add('min')}catch(e){}renderBar();requestAnimationFrame(frame)}
+function load(){if(S.world&&S.world.cols){unpack(S.world)}else return false;chunks=new Map();recomputeRooms();dirtyAll();cam.fresh=true;undoStack.length=0;return true}
+function show(on){shown=on;if(on){init();resize();need=true;renderBar()}}
+function startTpl(type,dept){init();const k=TEMPLATES.findIndex(t=>t.z===type);if(k<0)return;tool=phone()?'look':'tpl';sub.tpl=k;if(dept)sub.dept=dept;
+  const d=$m('#mdock');if(d)d.classList.remove('min');renderBar();if(!phone())toast(`Tap an empty spot on the map to build a ${TEMPLATES[k].n.toLowerCase()}.`)}
+return {_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(y+.5)*T*cam.s}),dbg:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r),why:roomWhy(r),need:r.need,n:r.tiles.length,x:r.tiles[0]%COLS,y:Math.floor(r.tiles[0]/COLS)})),init,load,show,fromSpecs,appendSpecs,computeCaps,startTpl,
+  stats:()=>{let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}return {ok,all}},
+  refresh:()=>{need=true;const k=DEPTS.filter(d=>S.depts[d.id].on).length+'|'+(S.test?1:0);if(k!==lastKey){lastKey=k;if(selected)showInfo();if(shown&&ready)renderBar()}},
+  get hasWorld(){return !!A}};
+})();
+
+/* ---------- hospital map ↔ game: working rooms set each department's capacity ---------- */
+const MOD=x=>/^us|^doppler|^vascus/.test(x)?'us':/^ct/.test(x)?'ct':/^mri/.test(x)?'mri':'xray';
+const MODN={xray:'X-ray room',us:'Ultrasound room',ct:'CT room',mri:'MRI room'};
+const RTN={triage:'triage room',office:"doctor's office",obs:'observation room',ward:'ward',trauma:'trauma room',or:'operating room',icu:'ICU',lab:'laboratory',xray:'X-ray room',us:'ultrasound room',ct:'CT room',mri:'MRI room',pharmacy:'pharmacy',morgue:'autopsy room'};
+function recalcCaps(){if(!S||!MAP.hasWorld)return;S.caps=MAP.computeCaps();
   DEPTS.forEach(d=>{const v=d.id,D=S.depts[v],c=S.caps[v];if(!D)return;
     if(isFlow(v)){D.triRooms=c.tri;D.dxRooms=c.dx;D.beds=c.beds;D.orRooms=c.or;if(v==='er')D.traumaBeds=c.trauma}
     else if(isICU(v))D.beds=c.icu})}
-
-/* scans need a room of their kind; lab tests need a working laboratory */
-const MOD=x=>/^us|^doppler|^vascus/.test(x)?'us':/^ct/.test(x)?'ct':/^mri/.test(x)?'mri':'xray';
-const MODN={xray:'X-ray room',us:'Ultrasound room',ct:'CT room',mri:'MRI room'};
-function lrHas(l,x){if(!S||!S.build||!S.caps)return true;const c=S.caps[l];if(!c)return false;return l==='lab'?c.lab>0:l==='rad'?c[MOD(x)]>0:true}
-const hasRoom=(d,k)=>!S||!S.build||!S.caps||!!(S.caps[d]&&S.caps[d][k]>0);
+function lrHas(l,x){if(!S||!S.caps)return true;const c=S.caps[l];if(!c)return false;return l==='lab'?c.lab>0:l==='rad'?c[MOD(x)]>0:true}
+const hasRoom=(d,k)=>!S||!S.caps||!!(S.caps[d]&&S.caps[d][k]>0);
 function radBusy(m,skip){let n=0;for(const k in S.P){const q=S.P[k];if(q!==skip&&q.busy&&q.busy.k==='exam'&&q.busy.d==='rad'&&MOD(q.busy.x)===m)n++}return n}
-function roomFree(p,x){if(!S.build||!S.caps)return true;
-  if(p.loc==='lab')return S.caps.lab.lab>0;
-  if(p.loc==='rad'){const m=MOD(x);return radBusy(m,p)<S.caps.rad[m]}
-  return true}
+function roomFree(p,x){if(!S.caps)return true;if(p.loc==='lab')return S.caps.lab.lab>0;if(p.loc==='rad'){const m=MOD(x);return radBusy(m,p)<S.caps.rad[m]}return true}
 /* would this change leave current patients without a room? */
 function usageMsg(z){
   for(const d of DEPTS){const v=d.id,D=S.depts[v],c=z[v];if(!D||!D.on)continue;
@@ -2657,45 +3087,8 @@ function usageMsg(z){
     else if(v==='lab'){if(busyCount('lab')&&!c.lab)return 'a test is running in the lab'}
     else if(v==='path'){if(busyCount('path')&&!c.path)return 'an autopsy is in progress'}
   }return null}
-function tryChange(mut){const copy=JSON.parse(JSON.stringify(S.build.rooms));mut(copy);const msg=usageMsg(computeCaps(copy));
-  if(msg){toast(`Not right now: ${msg}. Wait until they're done.`,'warn');return false}S.build.rooms=copy;return true}
-function pay(n){if(S.test)return true;if(S.money<n){toast(`Not enough money. That costs ${fmt$(n)}.`,'warn');return false}S.money-=n;return true}
-const paid=n=>S.test?0:n;
-const priceTxt=n=>S.test?'Free':fmt$(n);
-
-/* ready-made room layouts (door on the bottom wall) for new hospitals and older saves */
-function tpl(t,n){const I=[];let w,h,door;n=n||1;
-  switch(t){
-   case 'triage':w=3;h=3;I.push(['examtable',0,0],['sink',2,0],['cabinet',2,1]);door=1;break;
-   case 'office':w=4;h=3;I.push(['desk',0,0],['chair',0,1],['pchair',1,1],['sink',2,0],['examtable',3,0]);door=2;break;
-   case 'obs':w=3;h=3;I.push(['bed',0,0],['monitor',1,0],['sink',2,0]);door=1;break;
-   case 'ward':w=Math.max(4,2*n+1);h=4;for(let i=0;i<n;i++)I.push(['bed',2*i,0],['nightstand',2*i+1,0]);I.push(['sink',w-1,0]);door=w-1;break;
-   case 'trauma':w=Math.max(3,2*n+1);h=4;for(let i=0;i<n;i++)I.push(['traumabed',2*i,0],['monitor',2*i+1,0]);I.push(['defib',w-1,0],['sink',w-1,1]);door=w-1;break;
-   case 'icu':w=Math.max(4,2*n+1);h=4;for(let i=0;i<n;i++)I.push(['icubed',2*i,0],['monitor',2*i+1,0]);I.push(['vent',w-1,0],['sink',w-1,1]);door=w-1;break;
-   case 'or':w=5;h=5;I.push(['scrubsink',0,0],['surglight',1,1],['optable',2,1],['anesth',3,1],['instcart',3,2]);door=2;break;
-   case 'lab':w=4;h=4;I.push(['labbench',0,0],['analyzer',2,0],['centrifuge',3,0],['microscope',0,1],['sink',3,1]);door=1;break;
-   case 'xray':w=4;h=4;I.push(['xray',1,0],['ctrl',2,3]);door=1;break;
-   case 'us':w=3;h=3;I.push(['examtable',0,0],['usm',1,0]);door=1;break;
-   case 'ct':w=4;h=5;I.push(['ct',1,0],['ctrl',2,4]);door=0;break;
-   case 'mri':w=5;h=5;I.push(['mri',1,0],['ctrl',3,4]);door=0;break;
-   case 'pharmacy':w=4;h=3;I.push(['medshelf',0,0],['medshelf',2,0],['counter',1,2]);door=0;break;
-   case 'morgue':w=4;h=4;I.push(['sink',0,0],['autopsy',1,0],['cooler',2,0]);door=1;break;
-  }
-  return {w,h,I,door}}
-function tplCost(t){const T=tpl(t,1);return T.w*T.h*TILE_COST+DOOR_COST+T.I.reduce((s,[k])=>s+IT[k].p,0)}
-function makeRoom(t,d,x,y,n,flip){const T=tpl(t,n);const r={id:S.build.nid++,t,d,x,y,w:T.w,h:T.h,doors:[],items:[],paid:T.w*T.h*TILE_COST+DOOR_COST};
-  T.I.forEach(([k,ix,iy])=>{const ih=IT[k].h;r.items.push({t:k,x:x+ix,y:y+(flip?T.h-iy-ih:iy),r:0,paid:IT[k].p})});
-  r.doors.push({x:x+T.door,y:y+(flip?0:T.h-1),s:flip?'n':'s'});return r}
-/* rooms line both sides of corridors, one department after another */
-function autoLayout(specs,y0){const W=S.build.W;let band=0,side=0,cx=1,last=null,maxY=0;const out=[];
-  const ry=(b,s,h)=>{const top=y0+b*12;return s===0?top+5-h:top+7};
-  for(const sp of specs){const T=tpl(sp.t,sp.n);
-    if(last!==null&&sp.d!==last&&cx>1)cx+=1;last=sp.d;
-    if(cx+T.w>W-1){side++;if(side>1){side=0;band++}cx=1}
-    const r=makeRoom(sp.t,sp.d,cx,ry(band,side,T.h),sp.n,side===1);out.push(r);maxY=Math.max(maxY,r.y+r.h);cx+=T.w}
-  S.build.rooms.push(...out);S.build.H=Math.max(S.build.H,maxY+3);return out}
-function deptSpec(v,full,useCounts){const D=S.depts[v],sp=[],add=(t,n)=>sp.push({t,d:v,n}),chunks=(t,b,k)=>{while(b>0){const n=Math.min(k,b);add(t,n);b-=n}};
-  const num=(x,def)=>useCounts?(x||0):def;
+/* what to lay out for a department: its current counts (older saves, new games) or a sensible starter set (sandbox) */
+function deptSpec(v,full,useCounts){const D=S.depts[v],sp=[],add=(t,n)=>sp.push({t,d:v,n}),chunks=(t,b,k)=>{while(b>0){const n=Math.min(k,b);add(t,n);b-=n}},num=(x,def)=>useCounts?(x||0):def;
   if(isFlow(v)){for(let i=0;i<num(D.triRooms,2);i++)add('triage');for(let i=0;i<num(D.dxRooms,2);i++)add('office');
     if(isObs(v)){for(let i=0;i<num(D.beds,START_BEDS);i++)add('obs')}else if(v!=='clinic')chunks('ward',num(D.beds,START_BEDS),4);
     if(v==='er')chunks('trauma',num(D.traumaBeds,TRAUMA_START),3);
@@ -2707,195 +3100,15 @@ function deptSpec(v,full,useCounts){const D=S.depts[v],sp=[],add=(t,n)=>sp.push(
   else if(v==='path')add('morgue');
   return sp}
 const BUILD_ORDER=()=>['er','pharm','lab','rad','path','icu',...DEPTS.map(d=>d.id).filter(v=>!['er','pharm','lab','rad','path','icu'].includes(v))];
-function initBuild(full){S.build={W:LOT_W,H:LOT_H,rooms:[],nid:1};
-  const sp=[];BUILD_ORDER().forEach(v=>{if(S.depts[v]&&S.depts[v].on)sp.push(...deptSpec(v,full,true))});
-  autoLayout(sp,1);recalcCaps()}
-/* sandbox helper: furnish every open department that has no rooms yet */
-function autoFillBuild(){const sp=[];BUILD_ORDER().forEach(v=>{if(S.depts[v]&&S.depts[v].on&&!S.build.rooms.some(r=>r.d===v))sp.push(...deptSpec(v,true,false))});
-  if(!sp.length)return 0;const y0=S.build.rooms.reduce((m,r)=>Math.max(m,r.y+r.h),0)+2;autoLayout(sp,y0);recalcCaps();return sp.length}
-
-/* ---------- actions ---------- */
-let B={tool:'select',rt:null,rd:null,it:null,rot:0,sel:null,zoom:1,drag:null,hover:null};
-let buildV=0,bKeyS=null,bKeyP=null;
-const RO=()=>matchMedia('(max-width:600px)').matches;
-function bChanged(){buildV++;dirty=true;render()}
-function afterBuild(){recalcCaps();bChanged();save()}
-function canPlaceRoom(x,y,w,h){if(x<0||y<0||x+w>S.build.W||y+h>S.build.H)return 'It has to fit on the lot';
-  for(const r of S.build.rooms){if(x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y)return 'It overlaps another room';
-    for(const d of r.doors){const [ox,oy]=doorOut(d);if(ox>=x&&ox<x+w&&oy>=y&&oy<y+h)return "It would block another room's door"}}
-  return null}
-function finishRoom(g){const T=RT[B.rt];if(!T)return;const x=Math.min(g.x0,g.x1),y=Math.min(g.y0,g.y1),w=Math.abs(g.x1-g.x0)+1,h=Math.abs(g.y1-g.y0)+1;const [a,b]=T.min;
-  if(!((w>=a&&h>=b)||(w>=b&&h>=a))){toast(`A ${T.n.toLowerCase()} needs at least ${a}×${b} tiles. Drag out a bigger area.`,'warn');bChanged();return}
-  if(w*h>ROOM_MAX_AREA){toast('That room is too big. Keep it under 240 tiles.','warn');bChanged();return}
-  const bad=canPlaceRoom(x,y,w,h);if(bad){toast(bad+'.','warn');bChanged();return}
-  const cost=w*h*TILE_COST;if(!pay(cost)){bChanged();return}
-  const r={id:S.build.nid++,t:B.rt,d:B.rd,x,y,w,h,doors:[],items:[],paid:paid(cost)};S.build.rooms.push(r);
-  B.sel=r.id;B.tool='select';B.rt=null;toast(`${T.n} built. Now add a door and the items on its checklist.`,'good');afterBuild()}
-function itemSpot(r,t,tx,ty,rot){const it=IT[t],[w,h]=rot?[it.h,it.w]:[it.w,it.h];
-  return [Math.max(r.x,Math.min(r.x+r.w-w,tx-Math.floor((w-1)/2))),Math.max(r.y,Math.min(r.y+r.h-h,ty-Math.floor((h-1)/2))),w,h]}
-function canPlaceItem(r,t,x,y,w,h){const it=IT[t],T=RT[r.t];
-  if(!itemsFor(r.t).includes(t))return `A ${it.n.toLowerCase()} doesn't belong in a ${T.n.toLowerCase()}`;
-  if(w>r.w||h>r.h)return 'It doesn\'t fit in this room';
-  for(const i of r.items){const [iw,ih]=ifp(i);if(x<i.x+iw&&x+w>i.x&&y<i.y+ih&&y+h>i.y)return 'Something is already there'}
-  for(const d of r.doors)if(d.x>=x&&d.x<x+w&&d.y>=y&&d.y<y+h)return 'Keep the doorway clear';
-  const mx=(T.max||{})[t];if(mx!=null&&r.items.filter(i=>i.t===t).length>=mx)return `Only ${mx} per room`;
-  return null}
-function placeItem(r,t,tx,ty,rot){const [x,y,w,h]=itemSpot(r,t,tx,ty,rot);
-  if(tx<r.x||tx>=r.x+r.w||ty<r.y||ty>=r.y+r.h){toast('Tap inside the selected room to place it.','warn');return}
-  const bad=canPlaceItem(r,t,x,y,w,h);if(bad){toast(bad+'.','warn');return}
-  if(!pay(IT[t].p))return;r.items.push({t,x,y,r:rot?1:0,paid:paid(IT[t].p)});
-  const mx=(RT[r.t].max||{})[t];const e=roomEval(r);
-  if(mx!=null&&r.items.filter(i=>i.t===t).length>=mx){B.tool='select';B.it=null}
-  if(e.ok&&!roomWasOk.has(r.id))toast(`${RT[r.t].n} is working.`,'good');afterBuild()}
-const roomWasOk=new Set();
-function toggleDoor(r,t){const sides=[];if(t.y===r.y)sides.push(['n',t.fy]);if(t.y===r.y+r.h-1)sides.push(['s',1-t.fy]);if(t.x===r.x)sides.push(['w',t.fx]);if(t.x===r.x+r.w-1)sides.push(['e',1-t.fx]);
-  if(!sides.length){toast('Tap a tile along the edge of a room.','warn');return}
-  const s=sides.sort((a,b)=>a[1]-b[1])[0][0];const ex=r.doors.findIndex(d=>d.x===t.x&&d.y===t.y&&d.s===s);
-  if(ex>=0){if(tryChange(rooms=>{rooms.find(x=>x.id===r.id).doors.splice(ex,1)})){toast('Door removed.');afterBuild()}return}
-  const d={x:t.x,y:t.y,s},[ox,oy]=doorOut(d);
-  if(ox<0||oy<0||ox>=S.build.W||oy>=S.build.H){toast('A door has to open onto the lot, not off the edge.','warn');return}
-  if(roomAt(ox,oy)){toast('Doors need to open onto a corridor, not into another room.','warn');return}
-  if(itemAt(r,t.x,t.y)){toast('Move the item off that tile first. Doorways must stay clear.','warn');return}
-  if(r.doors.length>=3){toast('A room can have up to 3 doors.','warn');return}
-  if(!pay(DOOR_COST))return;r.doors.push(d);toast('Door added.','good');afterBuild()}
-function sellItem(r,it){const i=r.items.indexOf(it),back=Math.round((it.paid||0)*REFUND);
-  if(tryChange(rooms=>{rooms.find(x=>x.id===r.id).items.splice(i,1)})){S.money+=back;toast(`${IT[it.t].n} sold${back?` for ${fmt$(back)}`:''}.`);afterBuild()}}
-function roomRefund(r){return Math.round(((r.paid||0)+r.items.reduce((s,i)=>s+(i.paid||0),0))*REFUND)}
-function deleteRoom(r){const back=roomRefund(r);
-  if(tryChange(rooms=>{const i=rooms.findIndex(x=>x.id===r.id);rooms.splice(i,1)})){S.money+=back;B.sel=null;toast(`${RT[r.t].n} removed${back?`. Refunded ${fmt$(back)}`:''}.`);afterBuild()}}
-function bClick(t){const r=roomAt(t.x,t.y);
-  if(RO()||B.tool==='select'){B.sel=r?r.id:null;bChanged();return}
-  if(B.tool==='item'){const R=roomById(B.sel);if(R&&B.it)placeItem(R,B.it,t.x,t.y,B.rot);return}
-  if(B.tool==='door'){if(!r){toast('Tap the edge of a room to add a door.');return}toggleDoor(r,t);return}
-  if(B.tool==='sell'){if(!r)return;const it=itemAt(r,t.x,t.y);if(!it){toast('Tap an item to sell it. To remove a room, select it and choose Delete room.');return}sellItem(r,it);return}
-  if(B.tool==='room'&&!B.rt)toast('Pick a room type in the panel first.')}
-
-/* ---------- drawing ---------- */
-function itemSVG(t,x,y,rot,cls){const it=IT[t],[w,h]=rot?[it.h,it.w]:[it.w,it.h],P=2;
-  const X=x*TILE+P,Y=y*TILE+P,Wd=w*TILE-2*P,Hd=h*TILE-2*P,cx=X+Wd/2,cy=Y+Hd/2,m=Math.min(Wd,Hd),vert=Hd>Wd;let g='';
-  switch(it.s){
-    case 'bed':g=`<rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" rx="4" fill="${it.c}" stroke="#8fa3aa"/>`+(vert?`<rect x="${X+3}" y="${Y+3}" width="${Wd-6}" height="${Math.min(10,Hd/4)}" rx="3" fill="#cfdde6"/><rect x="${X+2}" y="${Y+Hd*.45}" width="${Wd-4}" height="${Hd*.5}" rx="3" fill="#bcd3e0" opacity=".6"/>`:`<rect x="${X+3}" y="${Y+3}" width="${Math.min(10,Wd/4)}" height="${Hd-6}" rx="3" fill="#cfdde6"/><rect x="${X+Wd*.45}" y="${Y+2}" width="${Wd*.5}" height="${Hd-4}" rx="3" fill="#bcd3e0" opacity=".6"/>`);break;
-    case 'desk':g=`<rect x="${X}" y="${Y+1}" width="${Wd}" height="${Hd-2}" rx="2" fill="${it.c}" stroke="rgba(0,0,0,.25)"/><rect x="${cx-7}" y="${cy-4}" width="14" height="8" rx="1" fill="#2c3a40"/>`;break;
-    case 'chair':g=`<rect x="${cx-m*.42}" y="${cy-m*.42}" width="${m*.84}" height="${m*.22}" rx="2" fill="${it.c}"/><circle cx="${cx}" cy="${cy+2}" r="${m*.32}" fill="${it.c}" opacity=".85"/>`;break;
-    case 'sink':g=`<rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" rx="3" fill="${it.c}" stroke="#9fb0b6"/><ellipse cx="${cx}" cy="${cy+1}" rx="${Wd*.32}" ry="${Hd*.28}" fill="#a9cbd8"/><circle cx="${cx}" cy="${Y+3}" r="1.6" fill="#7d8f94"/>`;break;
-    case 'shelf':{g=`<rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" rx="2" fill="${it.c}" stroke="rgba(0,0,0,.25)"/>`;const n=Math.max(2,Math.round(Math.max(Wd,Hd)/10));for(let i=1;i<n;i++)g+=Wd>=Hd?`<line x1="${X+Wd*i/n}" y1="${Y+2}" x2="${X+Wd*i/n}" y2="${Y+Hd-2}" stroke="rgba(0,0,0,.2)"/>`:`<line x1="${X+2}" y1="${Y+Hd*i/n}" x2="${X+Wd-2}" y2="${Y+Hd*i/n}" stroke="rgba(0,0,0,.2)"/>`;break}
-    case 'box':g=`<rect x="${X+1}" y="${Y+1}" width="${Wd-2}" height="${Hd-2}" rx="3" fill="${it.c}" stroke="rgba(0,0,0,.25)"/><rect x="${X+5}" y="${cy-1}" width="${Wd-10}" height="2" fill="rgba(0,0,0,.25)"/>`;break;
-    case 'machine':g=`<rect x="${X+1}" y="${Y+1}" width="${Wd-2}" height="${Hd-2}" rx="3" fill="${it.c}"/><rect x="${X+4}" y="${Y+4}" width="${Wd-8}" height="${Hd*.4}" rx="1" fill="#8de0c0"/>`;break;
-    case 'lamp':g=`<circle cx="${cx}" cy="${cy}" r="${m*.48}" fill="${it.c}" opacity=".9" stroke="#d6b54a"/><circle cx="${cx}" cy="${cy}" r="${m*.2}" fill="#fffdf2"/>`;break;
-    case 'cart':g=`<rect x="${X+1}" y="${Y+3}" width="${Wd-2}" height="${Hd-6}" rx="2" fill="${it.c}"/><rect x="${X+4}" y="${cy-2}" width="${Wd-8}" height="1.5" fill="#fff"/><rect x="${X+4}" y="${cy+2}" width="${Wd-8}" height="1.5" fill="#fff"/>`;break;
-    case 'round':g=`<circle cx="${cx}" cy="${cy}" r="${m*.44}" fill="${it.c}" stroke="rgba(0,0,0,.3)"/><circle cx="${cx}" cy="${cy}" r="${m*.15}" fill="#6d7c80"/>`;break;
-    case 'scope':g=`<rect x="${cx-m*.35}" y="${cy+m*.1}" width="${m*.7}" height="${m*.3}" rx="2" fill="${it.c}"/><rect x="${cx-2}" y="${cy-m*.4}" width="4" height="${m*.6}" rx="2" fill="#5d6a6e"/>`;break;
-    case 'xray':g=`<rect x="${X+Wd*.3}" y="${Y}" width="${Wd*.4}" height="${Hd}" rx="4" fill="#fff" stroke="#8fa889"/><circle cx="${cx}" cy="${cy}" r="${m*.33}" fill="none" stroke="#7f9a78" stroke-width="5"/>`;break;
-    case 'ring':g=`<rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" rx="6" fill="${it.c}" stroke="#90a3a9"/><rect x="${cx-Wd*.14}" y="${Y+4}" width="${Wd*.28}" height="${Hd-8}" rx="4" fill="#fff" stroke="#b5c3c8"/><circle cx="${cx}" cy="${Y+Hd*.35}" r="${m*.34}" fill="none" stroke="#7d8f99" stroke-width="${m*.14}"/>`;break;
-    case 'plant':g=`<circle cx="${cx}" cy="${cy}" r="${m*.32}" fill="#8b6a4a"/><circle cx="${cx-4}" cy="${cy-3}" r="${m*.25}" fill="${it.c}"/><circle cx="${cx+4}" cy="${cy-2}" r="${m*.25}" fill="#5fae6b"/><circle cx="${cx}" cy="${cy+4}" r="${m*.25}" fill="#3f8a4c"/>`;break;
-  }
-  return `<g class="${cls||'bitem'}"><title>${esc(it.n)}</title>${g}</g>`}
-function roomSVG(r){const d=DEPT[r.d],e=roomEval(r),T=TILE,x=r.x*T,y=r.y*T,w=r.w*T,h=r.h*T;
-  let s=`<g class="broom${B.sel===r.id?' sel':''}${e.ok?'':' bad'}" style="--h:${d?d.hue:200}"><rect class="b-floor" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-  if(!e.ok)s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#bhatch)"/>`;
-  r.items.forEach(i=>{s+=itemSVG(i.t,i.x,i.y,i.r)});
-  s+=`<rect class="b-wall" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-  r.doors.forEach(dr=>{const dx=dr.x*T,dy=dr.y*T;
-    if(dr.s==='n'||dr.s==='s'){const yy=dr.s==='n'?y:y+h;s+=`<rect class="b-gap" x="${dx+3}" y="${yy-3}" width="${T-6}" height="6"/><path class="b-swing" d="M${dx+3} ${yy} A${T-6} ${T-6} 0 0 ${dr.s==='n'?1:0} ${dx+T-3} ${dr.s==='n'?yy+T-6:yy-T+6}"/>`}
-    else{const xx=dr.s==='w'?x:x+w;s+=`<rect class="b-gap" x="${xx-3}" y="${dy+3}" width="6" height="${T-6}"/><path class="b-swing" d="M${xx} ${dy+3} A${T-6} ${T-6} 0 0 ${dr.s==='w'?0:1} ${dr.s==='w'?xx+T-6:xx-T+6} ${dy+T-3}"/>`}});
-  s+=`<text class="b-lbl" x="${x+5}" y="${y+12}"><tspan class="b-code">${d?d.code:''}</tspan> ${esc(RT[r.t].s)}</text>`;
-  s+=e.ok?`<circle cx="${x+w-8}" cy="${y+8}" r="5" class="b-ok"/><path d="M${x+w-10.4} ${y+8} l1.8 2 l3.2-3.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`
-         :`<circle cx="${x+w-8}" cy="${y+8}" r="5" class="b-warn"/><text x="${x+w-8}" y="${y+11}" text-anchor="middle" class="b-bang">!</text>`;
-  return s+'</g>'}
-function svgBuild(){const W=S.build.W,H=S.build.H,T=TILE;
-  let s=`<svg id="bsvg" class="tool-${RO()?'select':B.tool}" width="${Math.round(W*T*B.zoom)}" height="${Math.round(H*T*B.zoom)}" viewBox="0 0 ${W*T} ${H*T}" role="img" aria-label="Hospital floor plan">
-   <defs><pattern id="bgrid" width="${T}" height="${T}" patternUnits="userSpaceOnUse"><rect width="${T}" height="${T}" class="b-lot"/><path d="M${T} 0H0V${T}" class="b-line"/></pattern>
-   <pattern id="bhatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(178,106,0,.18)" stroke-width="3"/></pattern></defs>
-   <rect width="${W*T}" height="${H*T}" fill="url(#bgrid)"/>`;
-  S.build.rooms.forEach(r=>{s+=roomSVG(r)});
-  return s+`<g id="bghost"></g></svg>`}
-function ghost(){const g=document.getElementById('bghost');if(!g||!S.build)return;let s='';const T=TILE;
-  if(B.drag&&B.rt){const x=Math.min(B.drag.x0,B.drag.x1),y=Math.min(B.drag.y0,B.drag.y1),w=Math.abs(B.drag.x1-B.drag.x0)+1,h=Math.abs(B.drag.y1-B.drag.y0)+1,[a,b]=RT[B.rt].min;
-    const ok=!canPlaceRoom(x,y,w,h)&&((w>=a&&h>=b)||(w>=b&&h>=a))&&w*h<=ROOM_MAX_AREA;
-    s=`<rect class="${ok?'bg-ok':'bg-bad'}" x="${x*T}" y="${y*T}" width="${w*T}" height="${h*T}"/><text class="b-glbl" x="${x*T+6}" y="${y*T+h*T-8}">${w}×${h} · ${priceTxt(w*h*TILE_COST)}</text>`}
-  else if(B.tool==='item'&&B.it&&B.hover){const r=roomById(B.sel);if(r){const t=B.hover,inside=t.x>=r.x&&t.x<r.x+r.w&&t.y>=r.y&&t.y<r.y+r.h;
-    if(inside){const [x,y,w,h]=itemSpot(r,B.it,t.x,t.y,B.rot),ok=!canPlaceItem(r,B.it,x,y,w,h);s=`<g opacity=".75">${itemSVG(B.it,x,y,B.rot,'bitem')}</g><rect class="${ok?'bg-ok':'bg-bad'}" x="${x*T}" y="${y*T}" width="${w*T}" height="${h*T}"/>`}}}
-  else if((B.tool==='door'||B.tool==='sell')&&B.hover){const t=B.hover;s=`<rect class="bg-tile" x="${t.x*T}" y="${t.y*T}" width="${T}" height="${T}"/>`}
-  if(B.sel){const r=roomById(B.sel);if(r)s+=`<rect class="bg-sel" x="${r.x*T-3}" y="${r.y*T-3}" width="${r.w*T+6}" height="${r.h*T+6}" rx="4"/>`}
-  g.innerHTML=s}
-function tileOf(e){const svg=document.getElementById('bsvg'),b=svg.getBoundingClientRect(),k=TILE*B.zoom,X=(e.clientX-b.left)/k,Y=(e.clientY-b.top)/k;return {x:Math.floor(X),y:Math.floor(Y),fx:X%1,fy:Y%1}}
-
-/* ---------- screen ---------- */
-function buildShell(){return `<div class="dhead"><div class="dtitle"><span class="badge" style="--h:30">BLD</span><div><h1>Build</h1>
-   <p>Draw rooms on the lot, then furnish them. A room starts working once everything on its checklist is in place, and working rooms give their department its triage rooms, beds, scanners and more.</p></div></div></div>
-   <div class="bbar" id="bbar"></div><div class="bbody"><div class="bmap" id="bmap"></div><aside class="bpanel" id="bpanel"></aside></div>`}
-function buildBar(){const ro=RO(),tb=(v,l)=>`<button class="btn sm${B.tool===v?' on':''}" data-act="btool" data-v="${v}" aria-pressed="${B.tool===v}">${l}</button>`;
-  const all=S.build.rooms.length,ok=S.build.rooms.filter(r=>roomEval(r).ok).length;
-  return `${ro?'<span class="bro">Building works on a computer or iPad. You can look around here.</span>':`${tb('select','Select')}${tb('room','New room')}${tb('door','Doors')}${tb('sell','Sell items')}`}
-   ${ro?'':'<span class="bsep"></span>'}<button class="btn sm" data-act="bzoom" data-v="-1" aria-label="Zoom out">−</button><span class="mono bz">${Math.round(B.zoom*100)}%</span><button class="btn sm" data-act="bzoom" data-v="1" aria-label="Zoom in">+</button>
-   <span class="bsum mono">${ok}/${all} rooms working</span>`}
-function checklist(r,e,ro){return `<ul class="bchk">${e.rows.map(x=>{const st=x.ok?'ok':x.hard?'bad':'warn';
-    const btn=ro||x.ok?'':x.k==='door'?`<button class="btn xs" data-act="btool" data-v="door">Add door · ${priceTxt(DOOR_COST)}</button>`:x.it&&!x.ok?`<button class="btn xs" data-act="bplace" data-i="${x.it}" ${!S.test&&S.money<IT[x.it].p?'disabled':''}>Place · ${priceTxt(IT[x.it].p)}</button>`:'';
-    return `<li class="${st}"><span class="bic" aria-hidden="true">${x.ok?'✓':x.hard?'✗':'!'}</span><span class="bl">${esc(x.l)}${x.need!=null?` <span class="mono">${x.have}/${x.need}</span>`:''}</span>${btn}</li>`}).join('')}</ul>`}
-function buildPanel(){const ro=RO();
-  if(!ro&&B.tool==='room'&&!B.rt){
-    return `<h3 class="bh">New room</h3><p class="bp">Pick a room type and which department it's for, then drag on the lot to draw it. Floor costs ${priceTxt(TILE_COST)} per tile.</p>
-     <div class="btypes">${Object.keys(RT).map(t=>{const T=RT[t],ds=rtDepts(t),on=ds.filter(v=>S.depts[v].on);
-       return `<div class="btype"><div class="bth"><b>${esc(T.n)}</b><span class="mono">${T.min[0]}×${T.min[1]}+ · about ${priceTxt(tplCost(t))}</span></div>
-        <div class="bneeds">Needs ${Object.entries(T.req).map(([k,n])=>`${n>1?n+' ':''}${IT[k].n.toLowerCase()}${n>1?'s':''}`).join(', ')}${T.per?`, ${Object.keys(T.per).map(k=>`a ${IT[k].n.toLowerCase()} per ${IT[T.per[k]].n.toLowerCase()}`).join(', ')}`:''}. Gives ${T.count?GIVES[T.cap]:GIVES[T.cap]}.</div>
-        <div class="bdepts">${on.length?on.map(v=>`<button class="btn xs" data-act="brt" data-t="${t}" data-d="${v}">${esc(DEPT[v].name)}</button>`).join(''):`<span class="empty-note">Unlock ${esc(ds.map(v=>DEPT[v].name).slice(0,2).join(' or '))}${ds.length>2?' or another department':''} first.</span>`}</div></div>`}).join('')}</div>`}
-  if(!ro&&B.tool==='room'&&B.rt)return `<h3 class="bh">Drawing: ${esc(RT[B.rt].n)}</h3><p class="bp">For ${esc(DEPT[B.rd].name)}. Drag on an empty part of the lot. It needs at least ${RT[B.rt].min[0]}×${RT[B.rt].min[1]} tiles and costs ${priceTxt(TILE_COST)} per tile.</p><div class="line wrap"><button class="btn sm" data-act="btool" data-v="room">Pick another type</button><button class="btn sm" data-act="btool" data-v="select">Cancel</button></div>`;
-  if(!ro&&B.tool==='item'&&B.it){const it=IT[B.it];return `<h3 class="bh">Placing: ${esc(it.n)}</h3><p class="bp">${priceTxt(it.p)} each. Tap a spot inside the highlighted room. Green means it fits.</p><div class="line wrap">${it.w!==it.h?`<button class="btn sm" data-act="brot">Rotate (R)</button>`:''}<button class="btn sm primary" data-act="btool" data-v="select">Done</button></div>`+(B.sel?selPanel(roomById(B.sel),ro,true):'')}
-  if(!ro&&B.tool==='door')return `<h3 class="bh">Doors</h3><p class="bp">Tap a tile along the inside edge of a room to add a door there (${priceTxt(DOOR_COST)}). Tap an existing door to remove it. Doors must open onto the corridor.</p><div class="line wrap"><button class="btn sm primary" data-act="btool" data-v="select">Done</button></div>`+(B.sel?selPanel(roomById(B.sel),ro,true):'');
-  if(!ro&&B.tool==='sell')return `<h3 class="bh">Sell items</h3><p class="bp">Tap an item to sell it back for half what you paid. Items in use can't be sold.</p><div class="line wrap"><button class="btn sm primary" data-act="btool" data-v="select">Done</button></div>`;
-  const r=B.sel&&roomById(B.sel);if(r)return selPanel(r,ro);
-  /* overview: every department's rooms */
-  const by={};S.build.rooms.forEach(x=>{(by[x.d]=by[x.d]||[]).push(x)});
-  return `<h3 class="bh">Your hospital</h3><p class="bp">${ro?'Tap a room to see what it has.':'Tap a room to see its checklist, or choose New room to build more.'}</p>
-   ${BUILD_ORDER().filter(v=>S.depts[v].on||by[v]).map(v=>{const list=by[v]||[];
-     return `<div class="bdept"><div class="bdh"><span class="badge" style="--h:${DEPT[v].hue}">${DEPT[v].code}</span><b>${esc(DEPT[v].name)}</b></div>
-      ${list.length?`<div class="brooms">${list.map(x=>{const ok=roomEval(x).ok;return `<button class="bchip ${ok?'ok':'bad'}" data-act="bsel" data-id="${x.id}">${ok?'✓':'!'} ${esc(RT[x.t].n)}</button>`}).join('')}</div>`:`<span class="empty-note">No rooms yet.${ro?'':' Choose New room to build one.'}</span>`}</div>`}).join('')}`}
-function selPanel(r,ro,mini){if(!r)return '';const e=roomEval(r),T=RT[r.t],d=DEPT[r.d];
-  const opt=itemsFor(r.t).filter(k=>!(k in T.req)&&!((T.per||{})[k]));
-  const cnt=k=>r.items.filter(i=>i.t===k).length,mx=k=>(T.max||{})[k];
-  const more=T.count?[T.count,...Object.keys(T.per||{})]:[];
-  return `<div class="bsel"><h3 class="bh">${esc(T.n)} <span class="mono">${esc(d?d.code:'')} · ${r.w}×${r.h}</span></h3>
-   <div class="bstat ${e.ok?'ok':'bad'}">${e.ok?`Working. Gives ${esc(d.name)} ${esc(capWord(r,e.cap))}.`:!e.deptOK?`${esc(d?d.name:'This department')} is locked.`:'Not working yet. Finish the checklist.'}</div>
-   ${checklist(r,e,ro)}
-   ${!ro&&!mini&&T.count&&e.ok?`<h4 class="bh4">Add more beds</h4><div class="bitems">${more.map(k=>`<button class="btn xs" data-act="bplace" data-i="${k}" ${mx(k)!=null&&cnt(k)>=mx(k)||!S.test&&S.money<IT[k].p?'disabled':''}>${esc(IT[k].n)} · ${priceTxt(IT[k].p)}</button>`).join('')}</div>`:''}
-   ${!ro&&!mini&&opt.length?`<h4 class="bh4">Extras</h4><div class="bitems">${opt.map(k=>`<button class="btn xs" data-act="bplace" data-i="${k}" ${mx(k)!=null&&cnt(k)>=mx(k)||!S.test&&S.money<IT[k].p?'disabled':''}>${esc(IT[k].n)} · ${priceTxt(IT[k].p)}</button>`).join('')}</div>`:''}
-   ${!ro&&!mini?`<div class="line wrap bfoot"><button class="btn sm" data-act="btool" data-v="door">Doors</button><button class="btn sm danger" data-act="bdelroom">Delete room${roomRefund(r)?` · refund ${fmt$(roomRefund(r))}`:''}</button></div>`:''}</div>`}
-function renderBuild(m){
-  if(mainMode!=='build'){m.innerHTML=buildShell();mainMode='build';bKeyS=bKeyP=null}
-  if(B.sel&&!roomById(B.sel))B.sel=null;
-  const ks=[buildV,B.sel,RO()?'ro':B.tool,B.zoom,S.build.H].join('|');
-  if(ks!==bKeyS){bKeyS=ks;document.getElementById('bmap').innerHTML=svgBuild();ghost()}
-  const kp=[ks,B.rt,B.rd,B.it,B.rot,Math.floor(S.money),S.test?1:0,DEPTS.filter(d=>S.depts[d.id].on).length].join('|');
-  if(kp!==bKeyP){bKeyP=kp;document.getElementById('bpanel').innerHTML=buildPanel();document.getElementById('bbar').innerHTML=buildBar()}
-  S.build.rooms.forEach(r=>{if(roomEval(r).ok)roomWasOk.add(r.id);else roomWasOk.delete(r.id)})}
-function buildBtn(v,t,label){return `<button class="btn sm" data-act="buildgo" data-d="${v}" data-rt="${t}">${label||'Build '+RT[t].n.toLowerCase()}</button>`}
+function initWorld(full){const sp=[];BUILD_ORDER().forEach(v=>{if(S.depts[v]&&S.depts[v].on)sp.push(...deptSpec(v,full,true))});MAP.fromSpecs(sp);delete S.build;recalcCaps()}
+function autoFillWorld(){recalcCaps();const sp=[];BUILD_ORDER().forEach(v=>{const D=S.depts[v],c=S.caps&&S.caps[v];if(D&&D.on&&c&&!Object.values(c).some(n=>n>0))sp.push(...deptSpec(v,true,false))});return sp.length?MAP.appendSpecs(sp):0}
+function buildBtn(v,t,label){return `<button class="btn sm" data-act="buildgo" data-d="${v}" data-rt="${t}">${label||'Build '+RTN[t]}</button>`}
 /* status line for the Lab, Radiology, Pharmacy and Pathology pages */
-function svcBuildNote(v){if(!S.build)return '';const c=S.caps[v];
+function svcBuildNote(v){if(!S.caps)return '';const c=S.caps[v];
   if(v==='rad')return `<div class="bnote"><b>Scan rooms</b>${Object.keys(MODN).map(m=>`<span class="${c[m]?'':'warnnote'}">${MODN[m]}s ${c[m]}</span>`).join('<span class="sep">·</span>')}${Object.keys(MODN).filter(m=>!c[m]).map(m=>buildBtn('rad',m)).join('')}<span class="bnote-s">Each scan needs a free room of its kind. Doctors can only order scans you have a room for.</span></div>`;
   const map={lab:['lab','lab','laboratory','Lab tests'],pharm:['pharm','pharmacy','pharmacy','Dispensing'],path:['path','morgue','autopsy room','Autopsies']}[v];if(!map)return '';
-  return c[map[0]]?`<div class="bnote ok"><b>Rooms</b><span>${c[map[0]]} working ${map[2]}${c[map[0]]===1?'':'s'}</span></div>`
+  return c[map[0]]?`<div class="bnote ok"><b>Rooms</b><span>${c[map[0]]} working ${map[2]}${c[map[0]]===1?'':'s'} on the map</span></div>`
     :`<div class="bnote"><b>Rooms</b><span class="warnnote">No working ${map[2]}. ${map[3]} can't happen until you build one.</span>${buildBtn(v,map[1])}</div>`}
-
-/* pointer input on the floor plan: drag to draw a room, tap to place items, doors or select */
-(function(){let down=null;
-  document.addEventListener('pointerdown',e=>{const s=e.target.closest&&e.target.closest('#bsvg');if(!s||!S||!S.build)return;const t=tileOf(e);
-    down={x:t.x,y:t.y,sx:e.clientX,sy:e.clientY,moved:false};
-    if(!RO()&&B.tool==='room'&&B.rt){B.drag={x0:t.x,y0:t.y,x1:t.x,y1:t.y};try{s.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault();ghost()}
-    else if(!RO()&&B.tool!=='select'){B.hover=t;ghost()}});
-  document.addEventListener('pointermove',e=>{if(!S||S.view!=='build'||!document.getElementById('bsvg'))return;
-    if(down&&Math.hypot(e.clientX-down.sx,e.clientY-down.sy)>8)down.moved=true;
-    if(B.drag){const t=tileOf(e);B.drag.x1=Math.max(0,Math.min(S.build.W-1,t.x));B.drag.y1=Math.max(0,Math.min(S.build.H-1,t.y));ghost();return}
-    if(!RO()&&B.tool!=='select'&&e.target.closest&&e.target.closest('#bsvg')){B.hover=tileOf(e);ghost()}});
-  document.addEventListener('pointerup',e=>{if(!S||!S.build)return;const d0=down;down=null;
-    if(B.drag){const g=B.drag;B.drag=null;finishRoom(g);return}
-    if(!d0||!e.target.closest||!e.target.closest('#bsvg'))return;
-    if(d0.moved&&(B.tool==='select'||RO()))return;
-    bClick(tileOf(e))});
-  document.addEventListener('pointercancel',()=>{down=null;if(B.drag){B.drag=null;ghost()}});
-  document.addEventListener('keydown',e=>{if(!S||S.view!=='build'||(e.target.closest&&e.target.closest('input,textarea,select')))return;
-    if((e.key==='r'||e.key==='R')&&B.tool==='item'){B.rot^=1;ghost();bKeyP=null;renderBuild(document.getElementById('main'))}
-    if(e.key==='Escape'){B.tool='select';B.it=null;B.drag=null;B.rt=null;bChanged()}});
-})();
 
 function render(){
   if(!S){document.getElementById('app').hidden=true;document.getElementById('setup').hidden=false;cloudUI();return}
@@ -2925,14 +3138,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||!S||b.disabled)return;const a=b.dataset.act;const p=S.pid&&S.P[S.pid];
   switch(a){
     case 'view':if(S.view!==b.dataset.v&&matchMedia('(max-width:600px)').matches){const m=document.getElementById('main');requestAnimationFrame(()=>{const y=m.getBoundingClientRect().top+scrollY-document.querySelector('.dirwrap').offsetHeight;if(scrollY>y)scrollTo(0,Math.max(0,y))})}S.view=b.dataset.v;break;
-    case 'btool':{const v=b.dataset.v;B.tool=v;B.drag=null;B.hover=null;if(v==='room'){B.rt=null;B.rd=null}if(v!=='item')B.it=null;bChanged();return}
-    case 'brt':B.rt=b.dataset.t;B.rd=b.dataset.d;B.tool='room';B.sel=null;bChanged();return;
-    case 'bplace':if(!B.sel)return;B.it=b.dataset.i;B.rot=0;B.tool='item';B.hover=null;bChanged();return;
-    case 'brot':B.rot^=1;bKeyP=null;bChanged();return;
-    case 'bzoom':{const Z=[.4,.5,.6,.75,.9,1,1.25,1.5];let i=Z.indexOf(B.zoom);if(i<0)i=3;i=Math.max(0,Math.min(Z.length-1,i+(+b.dataset.v)));B.zoom=Z[i];bChanged();return}
-    case 'bdelroom':{const r=roomById(B.sel);if(r)deleteRoom(r);return}
-    case 'bsel':{const r=roomById(+b.dataset.id);if(!r)return;B.sel=r.id;B.tool='select';bChanged();const bm=document.getElementById('bmap');if(bm)bm.scrollTo({left:Math.max(0,r.x*TILE*B.zoom-40),top:Math.max(0,r.y*TILE*B.zoom-40),behavior:'smooth'});return}
-    case 'buildgo':S.view='build';B.sel=null;if(RO()){B.tool='select'}else{B.tool='room';B.rt=b.dataset.rt;B.rd=b.dataset.d;toast(`Drag on an empty part of the lot to draw a ${RT[b.dataset.rt].n.toLowerCase()}.`)}break;
+    case 'buildgo':S.view='map';S.pid=null;MAP.startTpl(b.dataset.rt,b.dataset.d);break;
     case 'pt':S.pid=b.dataset.pid;break;
     case 'close':S.pid=null;break;
     case 'addbed':{const d=b.dataset.d,D=S.depts[d];if(S.money<BED_COST||D.beds>=BEDMAX)return;S.money-=BED_COST;D.beds++;toast(`${isObs(d)?'Observation room':'Hospital bed'} added to ${DEPT[d].name}.`);break}
@@ -2946,7 +3152,7 @@ document.addEventListener('click',e=>{
     case 'setclose':document.getElementById('settingsDlg').close();return;
     case 'band':bandColor=b.dataset.c||null;try{if(bandColor)localStorage.setItem('hospital-band',bandColor);else localStorage.removeItem('hospital-band')}catch(e){}applyBand();settingsUI();return;
     case 'tmoney':S.money+=+b.dataset.n;toast(`Added ${fmt$(+b.dataset.n)}.`);break;
-    case 'tunlock':{DEPTS.forEach(d=>{S.depts[d.id].on=true});const n=autoFillBuild();log('Sandbox: every department unlocked.','warn');toast(`Every department unlocked${n?` and ${n} ready-made rooms added`:''}.`);break}
+    case 'tunlock':{DEPTS.forEach(d=>{S.depts[d.id].on=true});const n=autoFillWorld();log('Sandbox: every department unlocked.','warn');toast(`Every department unlocked${n?` and ${n} ready-made rooms added to the map`:''}.`);break}
     case 'tstaff':DEPTS.forEach(d=>{const D=S.depts[d.id];if(!D.on)return;if(hasNamedClin(d.id)){while(D.staff.filter(x=>x.role==='nurse').length<2)hireNamed('nurse',d.id);while(D.staff.filter(x=>x.role==='doctor').length<2)hireNamed('doctor',d.id);if(hasOR(d.id)){while(D.staff.filter(x=>x.role==='surgeon').length<1)hireNamed('surgeon',d.id);while(D.staff.filter(x=>x.role==='anes').length<1)hireNamed('anes',d.id);if(!D.orRooms)D.orRooms=1}return}if(NAMED_ROLE[d.id]){while((D.staff||[]).length<2)hireNamed(NAMED_ROLE[d.id],d.id);return}if(D.lead<2)D.lead=2;if(DEPT[d.id].kind==='clinic'&&D.nurse<2)D.nurse=2});toast('Open departments now have at least 2 staff.');break;
     case 'tskip':step(+b.dataset.n);toast(`Skipped ${b.dataset.n} minutes.`);break;
     case 'tfinish':Object.values(S.P).forEach(q=>{if(q.busy)q.busy.end=S.t;if(q.adm&&!q.adm.ready&&q.adm.until)q.adm.until=S.t});step(0.01);toast('All running tests, treatments and stays finished.');break;
@@ -2984,7 +3190,7 @@ document.addEventListener('click',e=>{
     case 'dx':{const v=document.getElementById('dxPick').value;if(v===''){toast('Choose a diagnosis first.');return}diagnose(p,+v);break}
     case 'dispense':{const ids=[...document.querySelectorAll('#chart .med input:checked')].map(i=>i.value);if(!ids.length){toast('Tick at least one medication.');return}dispense(p,ids);break}
     case 'paper':log(`${pname(p)} discharged with a paper prescription.`);gone(p);break;
-    case 'unlock':{const d=DEPT[b.dataset.d];if(S.money<d.cost)return;S.money-=d.cost;S.depts[d.id].on=true;S.view=d.id;log(`${d.name} unlocked for ${fmt$(d.cost)}. Build its rooms and hire staff to open it.`,'good');toast(`${d.name} unlocked. Build its rooms in Build, then hire ${leadRole(d.id)[0].toLowerCase()}.`,'good');break}
+    case 'unlock':{const d=DEPT[b.dataset.d];if(S.money<d.cost)return;S.money-=d.cost;S.depts[d.id].on=true;S.view=d.id;log(`${d.name} unlocked for ${fmt$(d.cost)}. Build its rooms on the hospital map and hire staff to open it.`,'good');toast(`${d.name} unlocked. Build its rooms on the hospital map, then hire ${leadRole(d.id)[0].toLowerCase()}.`,'good');break}
     case 'hire':{const d=b.dataset.d,r=b.dataset.r;const cost=r==='surgeon'?SURGEON_PAY:r==='anes'?ANES_PAY:r==='lead'?leadRole(d)[1]:NURSE_PAY;if(S.money<cost)return;S.money-=cost;if(hasNamedClin(d)){hireNamed(r==='surgeon'||r==='anes'?r:r==='lead'?'doctor':'nurse',d);const nx=S.depts[d].staff[S.depts[d].staff.length-1];toast(`${staffName(nx)} joined ${DEPT[d].name}.`)}else if(NAMED_ROLE[d]){hireNamed(NAMED_ROLE[d],d);const nx=S.depts[d].staff[S.depts[d].staff.length-1];toast(`${staffName(nx)} joined ${DEPT[d].name}.`)}else S.depts[d][r]++;break}
     case 'erfire':{const x=staffById(b.dataset.s);if(!x)return;if(staffBusyWith(x.id)){toast(`${staffName(x)} is with a patient.`);return}const dd=x.d||'er',D=S.depts[dd];D.staff=D.staff.filter(y=>y.id!==x.id);syncStaff(dd);toast(`${staffName(x)} let go.`);break}
     case 'ermove':p&&erMove(p,b.dataset.to);break;
@@ -3020,7 +3226,7 @@ function start(data){
     const I=S.depts.icu;if(!I.icuV){I.icuV=1;I.beds=Math.max(I.beds||0,ICU_START);I.dxr=I.dxr||[];const mv=[...(I.q||[]),...(I.w||[]),...(I.tri||[])];I.q=[];I.w=[];I.tri=[];
       mv.forEach(id=>{const p=S.P[id];if(!p)return;I.dxr.push(id);p.stage='icu';p.nurse=null;p.doc=p.doc||null;p.inW=false});(I.dxr||[]).forEach(id=>{if(S.P[id])S.P[id].stage='icu'})}}
   if(S)DEPTS.forEach(d=>{if(!S.depts[d.id])S.depts[d.id]={on:false,lead:0,nurse:0,q:[],w:[]};const D=S.depts[d.id];if(!D.adm)D.adm=[];if(D.beds==null)D.beds=d.kind==='clinic'?START_BEDS:0});
-  if(S&&!S.build)initBuild(true);if(S)recalcCaps();
+  if(S){if(!S.world||!S.world.cols){initWorld(true);S.view='map'}else{MAP.load();delete S.build}if(S.view==='build')S.view='map';recalcCaps()}
   if(S){if(S.view==='rec')S.view='er';(S.rec||[]).slice().forEach(id=>{const p=S.P[id];S.rec=S.rec.filter(x=>x!==id);if(!p)return;const d=routeDept(cond(p),p);if(d){p.loc='x';addTo(p,d)}else delete S.P[id]})}
   render();soundUI();cloudUI();setInterval(loop,200);
 }

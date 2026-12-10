@@ -19,16 +19,18 @@ Insurance plans and patient names are fictional. Medical content is simplified f
 ## Running locally
 It's a single file. Open `index.html` in any modern browser. Progress saves in the browser's local storage. The game runs on game time: 1 game minute is 15 real seconds at 1× (a 10-minute CT head takes 2½ real minutes), with a Speed button for 2× and 4×. It pauses while the page is closed.
 
-## Build mode
-Open **Build** under Administration to lay out the hospital on a tile grid (computer or iPad; phones can look but not build).
+## Hospital map
+The game opens on a top-down map of your hospital, and you build it the way you build in Prison Authority. Department, Patients, Staff and other screens open as panels over the map; **← Hospital map** takes you back. On phones you can look around and tap rooms; building works on a computer or iPad.
 
-- **New room**: pick a room type and its department, then drag on the lot. Floor costs $50 per tile.
-- Each room needs a minimum size, a door to the corridor, and specific items. For example, a triage room needs an exam table, a sink and a supply cabinet. Its checklist shows what's missing, with a Place button for each item.
-- A room counts only once it's complete. Working rooms set each department's triage rooms, doctor's offices, observation rooms, ward beds, trauma bays, operating rooms and ICU beds.
-- Lab tests need a working laboratory. Scans need a room of their kind (X-ray, Ultrasound, CT, MRI), and doctors can only order scans you have a room for. Dispensing needs a pharmacy room and autopsies need an autopsy room.
-- **Doors** adds or removes doors ($200 each). **Sell items** returns half the price. Deleting a room refunds half of what it cost. You can't remove a room while a patient is using it.
-- New hospitals start with a ready-made ER, Pharmacy, Laboratory, X-ray room and Ultrasound room. Older saves get a layout built automatically that matches everything already bought.
-- In Sandbox mode building is free, and Unlock all adds ready-made rooms for every department.
+**Build tools** (bottom bar): Look, Ready-made, Building (floor with walls around it), Walls, Floors, Doors, Objects, Rooms and Demolish, plus Undo. Building is instant and costs money; Sandbox mode makes it free.
+
+- **Ready-made** drops in a finished room: walls, floor, door, equipment and room type in one tap. The Door button turns which side the door faces, and the For chips pick the department.
+- **Rooms** marks the floor inside a walled space as a room type for a department. A room works once it has walls all round, a door and its equipment, for example a triage room needs an exam table, a sink and a supply cabinet. Orange labels show what a room still needs.
+- Working rooms set each department's triage rooms, doctor's offices, observation rooms, ward beds (one per hospital bed), trauma bays (one per trauma bed), operating rooms and ICU beds.
+- Lab tests need a working laboratory. Scans need a room of their kind (X-ray, Ultrasound, CT, MRI), and doctors can only order scans you have a room for. Dispensing needs a pharmacy and autopsies need an autopsy room.
+- **Demolish** removes one layer at a time (equipment, then walls and doors, then floor) and gives half the money back. Anything a patient is using can't be removed until they're done.
+- Tap a room with Look to see what it needs, or switch a clinic room to another department. Tap equipment to turn, move or remove it.
+- New hospitals start with a ready-made ER, Pharmacy, Laboratory, X-ray room and Ultrasound room. Older saves get a layout built automatically that matches everything already bought. In Sandbox mode, Unlock all adds ready-made rooms for every department.
 
 ## Settings and Sandbox mode
 Open **Settings** in the top bar to change the top bar color, turn the arrival sound on or off, start a **New game**, or switch on **Sandbox mode**, which adds tools to the sidebar: add money, unlock and staff every department, skip time, finish all running timers, clear reception, or add a patient with a specific condition. Click it again to hide the tools.
