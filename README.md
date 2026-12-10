@@ -74,3 +74,6 @@ One event happens each day you play, at a random moment 20 minutes to 2 hours in
 
 ## Outpatient Clinic
 Unlock the **Outpatient Clinic** ($8,000) for scheduled appointments: a random 1–4 booked patients per real hour (every 4 game hours) arrive on time, on top of the every-8-real-minutes walk-ins. Nurses do intake (interview, blood pressure, pulse oximetry, weight/BMI, immunization review); doctors do the annual physical, ear exam and skin check and can order labs. Visits include annual physicals, blood pressure and diabetes follow-ups, cholesterol, earwax, mole checks, warts, vitamin D, weight management, well-child visits and flu shots.
+
+## Hospital Authority (separate game)
+A second, separate game lives in [`hospital-authority/`](hospital-authority/): a top-down hospital-building game in the style of Prison Authority, with its own title screen, New game and save. It uses the same map engine as Triage Ward's Hospital map. Play it at the `/hospital-authority/` path of this site.

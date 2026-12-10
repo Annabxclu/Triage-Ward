@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hospital Authority</title>
+<meta name="claude:search" content="Hospital Authority, a top-down 2D hospital construction game in the style of Prison Authority. Lay out buildings, walls, floors and doors, place medical equipment, and mark rooms such as triage rooms, doctor's offices, wards, trauma rooms, operating rooms, ICUs, labs and scanner rooms for each department, or drop in ready-made rooms.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* VOICE: a tablet building game: the site fills the screen and the tools float on it
+   IDEA: a hospital construction site from above, built room by room
+   PICTURE: the live canvas map of the hospital
+   COLOUR and TYPE: Triage Ward's teal and slate on grass and clinic tiles; Barlow Condensed signage, Atkinson body
+   LAYOUT: full-screen map, pills on top, touch toolbar at the bottom, sheets for the title and menu */
+:root{
+  --bg:#edf1f0; --panel:#fbfcfc; --panel2:#e2e9e8; --ink:#13232a; --muted:#56686e; --line:#cdd8d7;
+  --accent:#0b7a72; --accent-ink:#ffffff; --accent-soft:#d7ecea;
+  --band:#13232a; --band-ink:#eaf3f2; --band-muted:#91a9aa; --band-line:#2a3d44;
+  --red:#c0262d; --red-bg:#fbe8e8; --amber:#985a00; --amber-bg:#fcf0da; --green:#2b7838; --green-bg:#e5f2e7; --idle:#6a46c4; --idle-bg:#efe9fb;
+  --shadow:0 10px 30px rgba(19,35,42,.18);
+  --f-sign:"Barlow Condensed","Arial Narrow",sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1417; --panel:#142025; --panel2:#1b2a30; --ink:#e2ecec; --muted:#8fa3a7; --line:#26383e;
+  --accent:#3dc0b3; --accent-ink:#06211e; --accent-soft:#163a38;
+  --band:#081013; --band-ink:#e2ecec; --band-muted:#7f9599; --band-line:#1f3036;
+  --red:#ff7372; --red-bg:#3a1719; --amber:#f2b64a; --amber-bg:#33260d; --green:#74d082; --green-bg:#16301b; --idle:#b9a3ff; --idle-bg:#2a2146;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1417; --panel:#142025; --panel2:#1b2a30; --ink:#e2ecec; --muted:#8fa3a7; --line:#26383e;
+  --accent:#3dc0b3; --accent-ink:#06211e; --accent-soft:#163a38;
+  --band:#081013; --band-ink:#e2ecec; --band-muted:#7f9599; --band-line:#1f3036;
+  --red:#ff7372; --red-bg:#3a1719; --amber:#f2b64a; --amber-bg:#33260d; --green:#74d082; --green-bg:#16301b; --idle:#b9a3ff; --idle-bg:#2a2146;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b3f22;color:var(--ink);font:15px/1.45 var(--f-body);-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font-weight:700}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#toasts{position:fixed;left:50%;top:70px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:60;pointer-events:none;width:min(560px,92vw)}
+.toast{background:var(--band);color:var(--band-ink);border-radius:10px;padding:8px 14px;font-size:14px;box-shadow:var(--shadow);text-align:center;animation:tin .2s ease-out}
+.toast.warn{border-left:4px solid var(--amber)}.toast.good{border-left:4px solid var(--accent)}
+@keyframes tin{from{transform:translateY(-6px);opacity:.3}to{transform:none;opacity:1}}
+.mpill.menu{cursor:pointer;font-weight:700}
+.mname{font-family:var(--f-sign);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.03em}
+.sheet{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,15,.55)}
+.sheet.show{display:flex}
+.title{background:radial-gradient(ellipse at top,#3f6a33 0%,#1b2a16 70%)}
+.card{position:relative;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:var(--shadow)}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.mark{width:52px;height:52px;border-radius:12px;background:var(--accent);flex:none;position:relative}
+.mark::before,.mark::after{content:"";position:absolute;background:#fff;border-radius:2px}
+.mark::before{left:22px;top:10px;width:8px;height:32px}.mark::after{left:10px;top:22px;width:32px;height:8px}
+.logo h1{margin:0;font-family:var(--f-sign);font-size:clamp(30px,7vw,40px);line-height:1;text-transform:uppercase;letter-spacing:.02em}
+.logo p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.card h2{margin:18px 0 8px;font-size:17px}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 14px;border:0;border-right:1px solid var(--line);background:var(--bg);cursor:pointer}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:1px;accent-color:var(--accent)}
+.big{width:100%;margin-top:16px;min-height:50px;font-size:16px}
+.cont{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cont b{font-size:16px}.mut{color:var(--muted);font-size:13px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.srow p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.tgl{width:46px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);position:relative;cursor:pointer;flex:none}
+.tgl span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.tgl[aria-checked=true]{background:var(--accent);border-color:var(--accent)}.tgl[aria-checked=true] span{left:21px}
+.x{position:absolute;right:8px;top:8px;border:0;background:none;font-size:24px;width:40px;height:40px;cursor:pointer;color:var(--muted)}
+.soon{margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:14px}
+/* Hospital map: the main screen. Department, patient and staff views open as panels over it */
+/* Hospital map: its own full screen, separate from the regular hospital screens */
+.stage{position:fixed;inset:0;z-index:1;display:block;overflow:hidden;background:#2b3f22;touch-action:none;user-select:none;-webkit-user-select:none}
+#toasts{z-index:60}
+.mtop{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:none;z-index:3}
+.mtop>*{pointer-events:auto}
+.mpill{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--panel) 95%,transparent);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:40px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px}
+.mpill b{font-family:var(--f-mono);font-weight:600}
+.mback{font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.mback:hover{border-color:var(--accent);color:var(--accent)}
+#mcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mmini{position:absolute;right:12px;top:calc(62px + env(safe-area-inset-top,0px));width:200px;height:150px;border-radius:10px;border:2px solid rgba(255,255,255,.55);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.minfo{position:absolute;left:12px;top:calc(62px + env(safe-area-inset-top,0px));width:min(320px,calc(100% - 24px));max-height:min(60%,520px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;display:none;box-shadow:var(--shadow);z-index:2}
+.minfo.show{display:block}.minfo h3{margin:0 30px 2px 0;font-size:17px}
+.mx{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;width:40px;height:40px}
+.mmut{color:var(--muted);font-size:13px}
+.mstat{margin-top:8px;font-weight:700;font-size:14px;padding:7px 10px;border-radius:6px}
+.mstat.ok{background:var(--green-bg);color:var(--green)}.mstat.bad{background:var(--amber-bg);color:var(--amber)}
+.mrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.mlbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:2px}
+.mchip{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;font-size:13px;font-weight:700}
+.mchip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mdock{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:2}
+.mdock>*{pointer-events:auto}
+.mbar,.msub,.mdepts{display:flex;gap:6px;overflow-x:auto;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.25);scrollbar-width:thin}
+.msub,.mdepts{display:none}.msub.show,.mdepts.show{display:flex}
+.mdepts{align-items:center;padding:6px 10px;align-self:flex-start;max-width:100%}
+.mbar button,.msub button{flex:none;min-width:64px;height:58px;border:1px solid transparent;border-radius:9px;background:var(--panel2);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:12px;padding:0 8px;white-space:nowrap}
+.mbar button img,.msub button img{width:28px;height:28px}
+.mbar button.on,.msub button.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.msub .turnb{border-color:var(--line)}
+.mgap{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.mhintrow{display:flex;gap:8px;align-items:flex-end;justify-content:space-between}
+.mhint{background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px;max-width:min(760px,100%)}
+.mtog{flex:none;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mtog .c{display:none}
+.mdock.min .mbar,.mdock.min .msub,.mdock.min .mdepts{display:none!important}
+.mdock.min .mtog .o{display:none}.mdock.min .mtog .c{display:inline}
+.mdock.min .mtog{border-color:var(--accent);color:var(--accent)}
+.mhint:empty{display:none}
+.bnote{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 12px}
+.bnote.ok{border-color:transparent;background:var(--green-bg)}
+.bnote .sep{color:var(--muted)}.bnote-s{flex-basis:100%;font-size:13px;color:var(--muted)}
+.chip.off{opacity:.45;text-decoration:line-through}
+@media (max-width:1100px){#mmini{display:none}}
+@media (max-width:600px){
+  .mtop .mpill.hide-s{display:none}
+  .mbar,.msub,.mdepts,.mtog{display:none!important}
+  .minfo{top:auto;bottom:60px}
+}
+
+</style>
+</head>
+<body>
+<section class="stage" id="stage" aria-label="Hospital map">
+  <canvas id="mcv" aria-label="Top-down map of your hospital"></canvas>
+  <div class="mtop"><button class="mpill menu" id="menuBtn" aria-haspopup="dialog">☰ Menu</button><div class="mpill"><b id="mMoney"></b><span class="mname" id="mClock"></span></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
+  <canvas id="mmini" width="200" height="150" aria-label="Map overview. Tap to jump there"></canvas>
+  <div class="minfo" id="minfo"><button class="mx" id="minfoClose" aria-label="Close">×</button><div id="minfoBody"></div><div id="minfoAct"></div></div>
+  <div class="mdock" id="mdock"><div class="mdepts" id="mdepts"></div><div class="msub" id="msub"></div><div class="mhintrow"><div class="mhint" id="mhint"></div><button class="mtog" id="mtog" aria-expanded="true"><span class="o">Hide tools ▾</span><span class="c">Build tools ▴</span></button></div><div class="mbar" id="mbar"></div></div>
+</section>
+<div class="sheet title" id="title" role="dialog" aria-label="Hospital Authority"><div class="card" id="titleCard"></div></div>
+<div class="sheet" id="menu" role="dialog" aria-label="Menu"><div class="card" id="menuCard"></div></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+'use strict';
+const DEPTS = [
+ ['er','Emergency Room','ER',0,'clinic'],
+ ['lab','Laboratory','LAB',5000,'diag'],
+ ['rad','Radiology','RAD',9000,'diag'],
+ ['pharm','Pharmacy','RX',4000,'pharm'],
+ ['im','Internal Medicine','IM',10000,'clinic'],
+ ['cardio','Cardiology','CARD',18000,'clinic'],
+ ['ortho','Orthopedics','ORTH',12000,'clinic'],
+ ['neuro','Neurology','NEUR',18000,'clinic'],
+ ['gs','General Surgery','SURG',20000,'clinic'],
+ ['trauma','Traumatology & Burn Unit','TRMA',22000,'clinic'],
+ ['icu','Intensive Care Unit','ICU',25000,'clinic'],
+ ['id','Infectious Diseases','ID',12000,'clinic'],
+ ['psych','Psychiatry','PSY',8000,'clinic'],
+ ['onc','Oncology & Hematology','ONC',24000,'clinic'],
+ ['ob','Obstetrician & Gynecologist','OBG',15000,'clinic'],
+ ['plastic','Plastic Surgery','PLAS',16000,'clinic'],
+ ['sh','Sexual Health','SXH',6000,'clinic'],
+ ['neph','Nephrology','NEPH',14000,'clinic'],
+ ['ent','ENT','ENT',9000,'clinic'],
+ ['omfs','Oral & Maxillofacial','OMFS',9000,'clinic'],
+ ['derm','Dermatology','DERM',10000,'clinic'],
+ ['clinic','Outpatient Clinic','CLIN',8000,'clinic'],
+ ['path','Pathology','PATH',6000,'path'],
+ ['uro','Urology','URO',14000,'clinic'],
+].map((d,i)=>({id:d[0],name:d[1],code:d[2],cost:d[3],kind:d[4],hue:Math.round((i*137.5+195)%360)}));
+const DEPT = Object.fromEntries(DEPTS.map(d=>[d.id,d]));
+
+const SURG_DEPTS=new Set(["ortho","trauma","gs","onc","ob","plastic","omfs","cardio","neuro","icu","ent","er","derm","uro","im"]);
+const isFlow=d=>!!(DEPT[d]&&DEPT[d].kind==='clinic'&&d!=='icu'),isICU=d=>d==='icu',isObs=d=>d==='er',hasOR=d=>isFlow(d)&&d!=='clinic'&&d!=='er'&&SURG_DEPTS.has(d);
+const START_BEDS=2,TRAUMA_START=2,ICU_START=10;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt$=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
+let S=null,dirty=false;
+function toast(msg,kind){const el=document.createElement('div');el.className='toast '+(kind||'');el.textContent=msg;const box=document.getElementById('toasts');box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),3200)}
+/* hooks the map engine asks for */
+function usageMsg(){return null}
+function recalcCaps(){}
+const gameDay=()=>1,gameClock=()=>'';
+function mapClockText(){return S?S.name:''}
+function mapEscape(){}
+/* ================= HOSPITAL MAP: build on a top-down grid. Engine adapted from Prison Authority 2D; building is instant ================= */
+const MAP=(()=>{
+'use strict';
+const T=32,CH=16;
+const sh=(hex,f)=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,m=v=>Math.max(0,Math.min(255,Math.round(v+v*f)));return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
+const FLOORS=[null,
+ {n:'Hospital tiles',c:60,col:'#e4eaed',indoor:true,grid:true},
+ {n:'Blue vinyl',c:55,col:'#bcd4e6',indoor:true},
+ {n:'Green vinyl',c:55,col:'#c3dcc8',indoor:true},
+ {n:'Sand vinyl',c:55,col:'#e6dac2',indoor:true},
+ {n:'Wood',c:60,col:'#b58b62',indoor:true,plank:true},
+ {n:'Grey carpet',c:50,col:'#7d858d',indoor:true,carpet:true},
+ {n:'Blue carpet',c:50,col:'#4a6fa5',indoor:true,carpet:true},
+ {n:'Checker tiles',c:70,col:'#e4e7ea',indoor:true,checker:'#3a3f45'},
+ {n:'Polished concrete',c:45,col:'#a3abb1',indoor:true},
+ {n:'Paving',c:25,col:'#948f86',indoor:false,grid:true},
+ {n:'Gravel path',c:10,col:'#b3a68c',indoor:false}
+].map(F=>F&&Object.assign(F,{alt:sh(F.col,-.05)}));
+const WALLS=[null,{n:'Wall',c:100},{n:'Fence',c:40}];
+const DOORS=[null,{n:'Door',c:200,d:'Anyone can use it'},{n:'Double door',c:350,d:'Wide doors for beds and stretchers'},{n:'Staff door',c:250,d:'For staff areas'},{n:'Gate',c:150,d:'For fences'}];
+const OBJ=[null,
+ {k:'bed',n:'Hospital bed',c:2000,walk:true},{k:'icubed',n:'ICU bed',c:3000,walk:true},{k:'traumabed',n:'Trauma bed',c:2500,walk:true},
+ {k:'examtable',n:'Exam table',c:1200,walk:true},{k:'optable',n:'Operating table',c:4000,walk:true},{k:'surglight',n:'Surgical light',c:1500},
+ {k:'anesth',n:'Anesthesia machine',c:3000},{k:'monitor',n:'Patient monitor',c:1200},{k:'defib',n:'Defibrillator',c:1500},
+ {k:'vent',n:'Ventilator',c:2500},{k:'sink',n:'Sink',c:400},{k:'scrubsink',n:'Scrub sink',c:600},
+ {k:'desk',n:'Desk',c:500},{k:'chair',n:'Office chair',c:150,walk:true},{k:'pchair',n:'Patient chair',c:120,walk:true},
+ {k:'wchair',n:'Waiting chairs',c:200,walk:true},{k:'cabinet',n:'Supply cabinet',c:300},{k:'nightstand',n:'Bedside cabinet',c:200},
+ {k:'instcart',n:'Instrument cart',c:400},{k:'xray',n:'X-ray machine',c:6000},{k:'usm',n:'Ultrasound machine',c:4000},
+ {k:'ct',n:'CT scanner',c:15000},{k:'mri',n:'MRI scanner',c:25000},{k:'ctrl',n:'Control desk',c:800},
+ {k:'labbench',n:'Lab bench',c:600},{k:'analyzer',n:'Blood analyzer',c:3000},{k:'microscope',n:'Microscope',c:800},
+ {k:'centrifuge',n:'Centrifuge',c:700},{k:'counter',n:'Pharmacy counter',c:800},{k:'medshelf',n:'Medicine shelf',c:500},
+ {k:'autopsy',n:'Autopsy table',c:2500},{k:'cooler',n:'Body cooler',c:2000},{k:'reception',n:'Reception desk',c:700},
+ {k:'plant',n:'Plant',c:60,out:true},{k:'bench',n:'Bench',c:90,walk:true,out:true},{k:'tree',n:'Tree',c:80,out:true}
+];
+const OK={};OBJ.forEach((o,i)=>{if(o)OK[o.k]=i});
+/* room types: what they need, which departments can own them, and what a working one gives */
+const RT=[null,
+ {id:'triage',s:'Triage',n:'Triage room',col:'#5aa9e6',need:[['examtable',1],['sink',1],['cabinet',1]],for:'flow',cap:'tri'},
+ {id:'office',s:'Office',n:"Doctor's office",col:'#4f8fd0',need:[['desk',1],['chair',1],['pchair',1],['examtable',1],['sink',1]],for:'flow',cap:'dx'},
+ {id:'obs',s:'Obs. room',n:'Observation room',col:'#7cc4a4',need:[['bed',1],['monitor',1],['sink',1]],for:'obs',cap:'beds'},
+ {id:'ward',s:'Ward',n:'Ward',col:'#8fc97a',need:[['bed',1],['sink',1]],for:'ward',cap:'beds',per:'bed'},
+ {id:'trauma',s:'Trauma',n:'Trauma room',col:'#e06c6c',need:[['traumabed',1],['defib',1],['monitor',1],['sink',1]],for:'er',cap:'trauma',per:'traumabed'},
+ {id:'or',s:'OR',n:'Operating room',col:'#45c4c4',need:[['optable',1],['surglight',1],['anesth',1],['scrubsink',1],['instcart',1]],for:'or',cap:'or'},
+ {id:'icu',s:'ICU',n:'ICU',col:'#c48ee0',need:[['icubed',1],['vent',1],['monitor',1],['sink',1]],for:'icu',cap:'icu',per:'icubed'},
+ {id:'lab',s:'Lab',n:'Laboratory',col:'#d77fa0',need:[['labbench',1],['analyzer',1],['microscope',1],['centrifuge',1],['sink',1]],for:'lab',cap:'lab'},
+ {id:'xray',s:'X-ray',n:'X-ray room',col:'#9fc28f',need:[['xray',1],['ctrl',1]],for:'rad',cap:'xray'},
+ {id:'us',s:'Ultrasound',n:'Ultrasound room',col:'#8fbfaa',need:[['usm',1],['examtable',1]],for:'rad',cap:'us'},
+ {id:'ct',s:'CT',n:'CT room',col:'#7fa9b8',need:[['ct',1],['ctrl',1]],for:'rad',cap:'ct'},
+ {id:'mri',s:'MRI',n:'MRI room',col:'#8f9fd8',need:[['mri',1],['ctrl',1]],for:'rad',cap:'mri'},
+ {id:'pharmacy',s:'Pharmacy',n:'Pharmacy',col:'#a58fd8',need:[['counter',1],['medshelf',2]],for:'pharm',cap:'pharm'},
+ {id:'morgue',s:'Autopsy',n:'Autopsy room',col:'#9aa5ad',need:[['autopsy',1],['cooler',1],['sink',1]],for:'path',cap:'path'},
+];
+const RZ={};RT.forEach((r,i)=>{if(r)RZ[r.id]=i});
+const deptIdx=d=>DEPTS.findIndex(x=>x.id===d)+1, deptOf=k=>k?DEPTS[k-1].id:null;
+function rtDepts(t){const f=RT[t].for;return DEPTS.filter(d=>{const v=d.id;return f==='flow'?isFlow(v):f==='obs'?isObs(v):f==='er'?v==='er':f==='ward'?isFlow(v)&&!isObs(v)&&v!=='clinic':f==='or'?hasOR(v):v===f}).map(d=>d.id)}
+const fixedDept=t=>{const f=RT[t].for;return ['icu','lab','rad','pharm','path','er'].includes(f)?(f==='er'?'er':f):f==='obs'?'er':null};
+const an=w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w;
+const money$=n=>S&&S.test?'Free':fmt$(n);
+
+/* ---------- world ---------- */
+let COLS=0,ROWS=0,N=0,BR=0,WW=0,WH=0,A=null,rooms=[],regionOf=null;
+const ARR=['floorT','wallT','doorT','objT','objR','zone','zd'];
+const I=(x,y)=>y*COLS+x, inb=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS, buildable=(x,y)=>inb(x,y)&&y<BR;
+function setDims(c,r){COLS=c;ROWS=r;N=c*r;BR=r-3;WW=c*T;WH=r*T;regionOf=new Int16Array(N).fill(-1)}
+function blank(c,r){setDims(c,r);A={};ARR.forEach(k=>A[k]=new Uint8Array(N));
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let k=0;k<N/70;k++){const x=Math.floor(rnd()*COLS),y=Math.floor(rnd()*(BR-1));const i=I(x,y);A.objT[i]=OK.tree;A.objR[i]=Math.floor(rnd()*4)}}
+function b64(a){let s='';for(let k=0;k<a.length;k+=8192)s+=String.fromCharCode.apply(null,a.subarray(k,k+8192));return btoa(s)}
+function unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return a}
+function pack(){if(!A)return;const o={v:1,cols:COLS,rows:ROWS};ARR.forEach(k=>o[k]=b64(A[k]));S.world=o}
+function unpack(o){setDims(o.cols,o.rows);A={};ARR.forEach(k=>{A[k]=o[k]?unb64(o[k]):new Uint8Array(N);if(A[k].length!==N)A[k]=new Uint8Array(N)})}
+function resizeWorld(rows){if(rows<=ROWS)return;const old=A,oc=COLS,orow=ROWS;setDims(oc,rows);A={};ARR.forEach(k=>{A[k]=new Uint8Array(N);
+  for(let y=0;y<orow-3;y++)A[k].set(old[k].subarray(y*oc,(y+1)*oc),y*oc)})}
+
+/* ---------- rooms ---------- */
+const isIndoor=i=>A.floorT[i]&&FLOORS[A.floorT[i]].indoor&&!A.wallT[i]&&!A.doorT[i];
+function recomputeRooms(){regionOf.fill(-1);rooms=[];
+  for(let s=0;s<N;s++){if(!isIndoor(s)||regionOf[s]>=0)continue;
+    const r={id:rooms.length,tiles:[],enclosed:true,doors:new Set(),obj:{},zc:{},dc:{}};const q=[s];regionOf[s]=r.id;
+    while(q.length){const c=q.pop();r.tiles.push(c);const cx=c%COLS,cy=(c-cx)/COLS;
+      if(A.objT[c]){const k=OBJ[A.objT[c]].k;r.obj[k]=(r.obj[k]||0)+1}
+      if(A.zone[c]){r.zc[A.zone[c]]=(r.zc[A.zone[c]]||0)+1;if(A.zd[c])r.dc[A.zd[c]]=(r.dc[A.zd[c]]||0)+1}
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(!inb(nx,ny)){r.enclosed=false;continue}const n=I(nx,ny);
+        if(isIndoor(n)){if(regionOf[n]<0){regionOf[n]=r.id;q.push(n)}}else if(A.doorT[n])r.doors.add(n);else if(!A.wallT[n])r.enclosed=false}}
+    let z=0,best=0;for(const k in r.zc)if(r.zc[k]>best){best=r.zc[k];z=+k}
+    let d=0;best=0;for(const k in r.dc)if(r.dc[k]>best){best=r.dc[k];d=+k}
+    r.zone=z;r.dept=z?(fixedDept(z)||deptOf(d)):null;finishRoom(r);rooms.push(r)}}
+function finishRoom(r){const need=[];
+  if(r.zone){const D=RT[r.zone];
+    if(!r.enclosed)need.push('walls all round');else if(!r.doors.size)need.push('a door');
+    for(const [k,n] of D.need)if((r.obj[k]||0)<n)need.push(n>1?`${n} ${OBJ[OK[k]].n.toLowerCase()}s`:an(OBJ[OK[k]].n.toLowerCase()))}
+  r.need=need;let sx=0,sy=0;r.tiles.forEach(t=>{sx+=t%COLS;sy+=Math.floor(t/COLS)});r.cx=(sx/r.tiles.length+.5)*T;r.cy=(sy/r.tiles.length+.5)*T}
+function roomOK(r){if(!r.zone||r.need.length||!r.dept)return false;const D=S.depts[r.dept];return !!(D&&D.on&&rtDepts(r.zone).includes(r.dept))}
+function roomCap(r){const D=RT[r.zone];return D.per?(r.obj[D.per]||0):1}
+function roomWhy(r){if(!r.zone)return '';if(r.need.length)return 'needs '+r.need[0];if(!r.dept)return 'pick a department';const D=S.depts[r.dept];if(!D||!D.on)return DEPT[r.dept].name+' is locked';if(!rtDepts(r.zone).includes(r.dept))return `${DEPT[r.dept].name} can't use a ${RT[r.zone].n.toLowerCase()}`;return ''}
+const CAPK=['tri','dx','beds','trauma','or','icu','lab','xray','us','ct','mri','pharm','path'];
+function computeCaps(){const z={};DEPTS.forEach(d=>{z[d.id]={};CAPK.forEach(k=>z[d.id][k]=0)});
+  rooms.forEach(r=>{if(roomOK(r))z[r.dept][RT[r.zone].cap]+=roomCap(r)});return z}
+const roomAtTile=i=>{const k=regionOf&&regionOf[i];return k>=0?rooms[k]:null};
+
+/* ---------- building (instant) ---------- */
+function rectTiles(r){const o=[];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(buildable(x,y))o.push(I(x,y));return o}
+function outlineTiles(r){if(r.w===1||r.h===1)return rectTiles(r);return rectTiles(r).filter(i=>{const x=i%COLS,y=(i-x)/COLS;return x===r.x||y===r.y||x===r.x+r.w-1||y===r.y+r.h-1})}
+function spend(c){if(S.test)return true;if(S.money<c){toast(`Not enough money. That needs ${fmt$(c)}.`,'warn');return false}S.money-=c;return true}
+const clearTree=i=>{if(A.objT[i]===OK.tree){A.objT[i]=0;A.objR[i]=0}};
+function layFloor(r,type){let n=0;for(const i of rectTiles(r)){if(A.floorT[i]===type)continue;if(A.objT[i]&&A.objT[i]!==OK.tree&&!FLOORS[type].indoor&&!OBJ[A.objT[i]].out)continue;if(!spend(FLOORS[type].c))break;clearTree(i);A.floorT[i]=type;n++}return n}
+function buildWalls(r,type){let n=0;for(const i of outlineTiles(r)){if(A.wallT[i]||A.doorT[i]||(A.objT[i]&&A.objT[i]!==OK.tree))continue;if(!spend(WALLS[type].c))break;clearTree(i);A.wallT[i]=type;A.zone[i]=0;if(!A.floorT[i]&&type===1)A.floorT[i]=1;n++}return n}
+function foundation(r){if(r.w<3||r.h<3){toast('A building needs to be at least 3×3.','warn');return 0}
+  const tiles=rectTiles(r),cost=tiles.filter(i=>!A.floorT[i]).length*FLOORS[1].c+outlineTiles(r).filter(i=>!A.wallT[i]&&!A.doorT[i]).length*WALLS[1].c;
+  if(cost>S.money&&!S.test){toast(`Not enough money. This needs ${fmt$(cost)}.`,'warn');return 0}
+  for(const i of tiles)if(!A.floorT[i]){clearTree(i);spend(FLOORS[1].c);A.floorT[i]=1}return buildWalls(r,1)+tiles.length}
+function blocksDoor(i){const x=i%COLS,y=(i-x)/COLS;for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]])if(inb(x+dx,y+dy)&&A.doorT[I(x+dx,y+dy)])return true;return false}
+function addDoor(i,type,quiet){if(A.doorT[i]){if(!quiet)toast('There is already a door here.');return false}
+  if(!A.wallT[i]){if(!quiet)toast('Doors go into a wall or fence. Tap one.','warn');return false}
+  {const x=i%COLS,y=(i-x)/COLS;for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){const n=I(x+dx,y+dy);if(inb(x+dx,y+dy)&&A.objT[n]&&A.objT[n]!==OK.tree&&!OBJ[A.objT[n]].walk){if(!quiet)toast('Something is in the way of that doorway. Move it first.','warn');return false}}}
+  if(!spend(DOORS[type].c))return false;{const x=i%COLS,y=(i-x)/COLS;for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]])if(inb(x+dx,y+dy))clearTree(I(x+dx,y+dy))}A.wallT[i]=0;A.doorT[i]=type;return true}
+function addObj(i,o,rot,quiet){const O=OBJ[o];
+  if(A.wallT[i]||A.doorT[i]||A.objT[i]){if(!quiet)toast('That tile is taken.','warn');return false}
+  if(!O.out&&!(A.floorT[i]&&FLOORS[A.floorT[i]].indoor)){if(!quiet)toast(`${O.n} goes on an indoor floor. Lay a building first.`,'warn');return false}
+  if(!O.walk&&blocksDoor(i)){if(!quiet)toast('That would block a doorway. Leave the tile in front of doors clear.','warn');return false}
+  if(!spend(O.c))return false;A.objT[i]=o;A.objR[i]=rot;return true}
+function paintZone(r,z,dk){for(const i of rectTiles(r)){if(A.wallT[i]||A.doorT[i])continue;if(!z){A.zone[i]=0;A.zd[i]=0;continue}if(!isIndoor(i))continue;A.zone[i]=z;A.zd[i]=dk||0}}
+function demolishLayer(r){const t=rectTiles(r);return t.some(i=>A.objT[i])?'obj':t.some(i=>A.wallT[i]||A.doorT[i])?'struct':'floor'}
+function demolish(r,layer){let back=0;const L=k=>!layer||layer===k,give=c=>S.test?0:c*.5;
+  for(const i of rectTiles(r)){
+    if(L('obj')&&A.objT[i]){back+=A.objT[i]===OK.tree?0:give(OBJ[A.objT[i]].c);A.objT[i]=A.objR[i]=0}
+    if(L('struct')&&A.doorT[i]){back+=give(DOORS[A.doorT[i]].c);A.doorT[i]=0}
+    if(L('struct')&&A.wallT[i]){back+=give(WALLS[A.wallT[i]].c);A.wallT[i]=0}
+    if(L('floor')&&A.floorT[i]){back+=give(FLOORS[A.floorT[i]].c);A.floorT[i]=0;A.zone[i]=0;A.zd[i]=0}}
+  back=Math.round(back);if(back)S.money+=back;return back}
+
+/* ---------- undo, and refusing changes that would strand patients ---------- */
+const undoStack=[];
+function snap(){return {arr:ARR.map(k=>A[k].slice()),money:S.money,rows:ROWS}}
+function restore(u){if(u.rows!==ROWS)setDims(COLS,u.rows);ARR.forEach((k,n)=>A[k]=u.arr[n]);S.money=u.money}
+function change(fn){const before=snap();const res=fn();recomputeRooms();
+  const msg=usageMsg(computeCaps());
+  if(msg){restore(before);recomputeRooms();toast(`Not right now: ${msg}. Wait until they're done.`,'warn');afterChange(true);return null}
+  undoStack.push(before);if(undoStack.length>25)undoStack.shift();afterChange();return res}
+function undo(){const u=undoStack.pop();if(!u){toast('Nothing to undo.');return}
+  const cur=snap();restore(u);recomputeRooms();const msg=usageMsg(computeCaps());
+  if(msg){restore(cur);recomputeRooms();toast(`Can't undo that now: ${msg}.`,'warn');return}afterChange()}
+function afterChange(noSave){dirtyAll();pack();if(typeof recalcCaps==='function')recalcCaps();need=true;if(!noSave){dirty=true}}
+
+/* ---------- ready-made rooms (door on the bottom wall; rotated to suit) ---------- */
+// # wall  . floor  D door  B double door  S staff door   objects: see TPL_OBJ
+const TPL_OBJ={b:'bed',i:'icubed',r:'traumabed',e:'examtable',O:'optable',L:'surglight',G:'anesth',m:'monitor',f:'defib',v:'vent',k:'sink',K:'scrubsink',d:'desk',o:'chair',p:'pchair',w:'wchair',c:'cabinet',n:'nightstand',I:'instcart',X:'xray',U:'usm',C:'ct',M:'mri',t:'ctrl',l:'labbench',a:'analyzer',s:'microscope',z:'centrifuge',R:'counter',h:'medshelf',Y:'autopsy',Q:'cooler',P:'plant'};
+const TPL_DOOR={D:1,B:2,S:3};
+function genMap(kind,n){const w=2*n+1;const a=kind==='ward'?'bn'.repeat(n)+'k':kind==='trauma'?'rm'.repeat(n)+'f':'im'.repeat(n)+'v',b='.'.repeat(w),c=kind==='ward'?b:'k'+'.'.repeat(w-1);
+  const W=w+2,dx=Math.floor(W/2);return ['#'.repeat(W),'#'+a+'#','#'+b+'#','#'+c+'#','#'.repeat(dx)+'B'+'#'.repeat(W-dx-1)]}
+const TEMPLATES=[
+ {n:'Triage room',z:'triage',floor:2,m:['#####','#e.k#','#..c#','##D##']},
+ {n:"Doctor's office",z:'office',floor:5,m:['######','#d.ek#','#o.p.#','##D###']},
+ {n:'Observation room',z:'obs',floor:3,m:['#####','#bmk#','#...#','##D##']},
+ {n:'Ward · 2 beds',z:'ward',floor:3,m:genMap('ward',2)},
+ {n:'Ward · 4 beds',z:'ward',floor:3,m:genMap('ward',4)},
+ {n:'Trauma room · 2 bays',z:'trauma',floor:4,m:genMap('trauma',2)},
+ {n:'Operating room',z:'or',floor:2,m:['#######','#K.L..#','#.GOI.#','#.....#','###S###']},
+ {n:'ICU · 4 beds',z:'icu',floor:2,m:genMap('icu',4)},
+ {n:'Laboratory',z:'lab',floor:1,m:['#######','#llaz.#','#s...k#','#.....#','###D###']},
+ {n:'X-ray room',z:'xray',floor:9,m:['######','#.X..#','#....#','#t...#','##D###']},
+ {n:'Ultrasound room',z:'us',floor:9,m:['#####','#eU.#','#...#','##D##']},
+ {n:'CT room',z:'ct',floor:9,m:['#######','#..C..#','#.....#','#t....#','###D###']},
+ {n:'MRI room',z:'mri',floor:9,m:['#######','#..M..#','#.....#','#t....#','###D###']},
+ {n:'Pharmacy',z:'pharmacy',floor:4,m:['######','#hhh.#','#....#','#RR..#','####B#']},
+ {n:'Autopsy room',z:'morgue',floor:9,m:['######','#kY.Q#','#....#','#....#','##S###']},
+];
+function tplRows(m,r){for(let k=0;k<r;k++){const H=m.length,W=m[0].length,out=[];for(let x=0;x<W;x++){let row='';for(let y=H-1;y>=0;y--)row+=m[y][x];out.push(row)}m=out}return m}
+function tplCheck(t,m,ox,oy){const h=m.length,w=m[0].length,cells=[];let bad='',cost=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=m[y][x],gx=ox+x,gy=oy+y;if(!buildable(gx,gy)){bad='Too close to the edge';continue}
+    const i=I(gx,gy),edge=x===0||y===0||x===w-1||y===h-1;cells.push({i,ch,edge});
+    if(A.objT[i]&&A.objT[i]!==OK.tree)bad=bad||'Something is already there';
+    if(!edge&&(A.wallT[i]||A.doorT[i]))bad=bad||'Walls are in the way';
+    if(edge&&A.doorT[i]&&!TPL_DOOR[ch])bad=bad||'A door is in the way';
+    if(!A.floorT[i])cost+=FLOORS[1].c;
+    if(ch==='#'&&!A.wallT[i]&&!A.doorT[i])cost+=WALLS[1].c;
+    if(TPL_DOOR[ch]&&!A.doorT[i])cost+=DOORS[TPL_DOOR[ch]].c+(A.wallT[i]?0:WALLS[1].c);
+    if(TPL_OBJ[ch])cost+=OBJ[OK[TPL_OBJ[ch]]].c+(t.floor&&t.floor!==1?FLOORS[t.floor].c:0);
+    else if(!edge&&t.floor&&t.floor!==1)cost+=FLOORS[t.floor].c}
+  return {cells,bad,cost,w,h}}
+function tplAt(k,cx,cy,rot){const t=TEMPLATES[k],m=tplRows(t.m,rot),h=m.length,w=m[0].length,ox=cx-Math.floor(w/2),oy=cy-Math.floor(h/2);return Object.assign(tplCheck(t,m,ox,oy),{t,m,ox,oy})}
+function stamp(t,P,dk){const r={x:P.ox,y:P.oy,w:P.w,h:P.h};
+  for(const c of P.cells){clearTree(c.i);if(!A.floorT[c.i]){spend(FLOORS[1].c);A.floorT[c.i]=1}}
+  buildWalls(r,1);
+  for(const c of P.cells)if(!c.edge&&t.floor&&t.floor!==1&&A.floorT[c.i]!==t.floor){spend(FLOORS[t.floor].c);A.floorT[c.i]=t.floor}
+  for(const c of P.cells)if(TPL_DOOR[c.ch]){if(!A.wallT[c.i]&&!A.doorT[c.i]){spend(WALLS[1].c);A.wallT[c.i]=1}if(!A.doorT[c.i])addDoor(c.i,TPL_DOOR[c.ch],true)}
+  for(const c of P.cells)if(TPL_OBJ[c.ch]){clearTree(c.i);addObj(c.i,OK[TPL_OBJ[c.ch]],autoRot(c.i),true)}
+  paintZone({x:P.ox+1,y:P.oy+1,w:P.w-2,h:P.h-2},RZ[t.z],dk)}
+function tplDept(t,want){const z=RZ[t.z],f=fixedDept(z);if(f)return f;const ok=rtDepts(z).filter(v=>S.depts[v].on);return ok.includes(want)?want:ok[0]||null}
+
+/* ---------- laying out a whole hospital: new games and older saves ---------- */
+function specTpl(sp){const k=TEMPLATES.findIndex(t=>t.z===sp.t);const t=TEMPLATES[k];
+  if(['ward','trauma','icu'].includes(sp.t))return Object.assign({},t,{m:genMap(sp.t,Math.max(1,sp.n||1))});return t}
+function generate(specs){blank(80,60);if(!specs.length){recomputeRooms();return}
+  const x0=6,xmax=COLS-2;const rows=[];let row=[],cx=x0;
+  for(const sp of specs){const t=specTpl(sp),w=t.m[0].length;if(cx+w>xmax&&row.length){rows.push(row);row=[];cx=x0}row.push({sp,t,w});cx+=w-1}
+  if(row.length)rows.push(row);
+  let y=2,bottomCorr=0;const place=[];
+  for(let k=0;k<rows.length;k+=2){const up=rows[k],dn=rows[k+1]||[];
+    const hU=Math.max(...up.map(e=>e.t.m.length)),hD=dn.length?Math.max(...dn.map(e=>e.t.m.length)):0;
+    let x=x0;for(const e of up){place.push({e,x,y:y+hU-e.t.m.length,rot:0});x+=e.w-1}const ux=x;
+    const cy=y+hU;x=x0;for(const e of dn){place.push({e,x,y:cy+3,rot:2});x+=e.w-1}
+    place.push({corr:{x:3,y:cy,w:Math.max(ux,x)-2,h:3}});bottomCorr=cy+2;y=cy+3+hD+1}
+  const needRows=y+8;if(needRows>ROWS)blank(80,needRows);
+  const keepMoney=S.money,keepTest=S.test;S.test=true; /* existing rooms were already paid for */
+  for(const p of place){if(p.corr){for(const i of rectTiles(p.corr)){clearTree(i);if(!A.floorT[i])A.floorT[i]=1}continue}
+    const m=tplRows(p.e.t.m,p.rot),P=Object.assign(tplCheck(p.e.t,m,p.x,p.y),{ox:p.x,oy:p.y});stamp(p.e.t,P,deptIdx(p.e.sp.d))}
+  /* a hallway down the left side, out to the road */
+  for(const i of rectTiles({x:3,y:2,w:3,h:bottomCorr-1})){clearTree(i);if(!A.floorT[i])A.floorT[i]=1}
+  for(const i of rectTiles({x:3,y:bottomCorr+1,w:3,h:BR-bottomCorr-1})){clearTree(i);if(!A.floorT[i])A.floorT[i]=10}
+  S.test=keepTest;S.money=keepMoney;recomputeRooms()}
+function fromSpecs(specs){generate(specs);pack();dirtyAll();need=true;cam.fresh=true}
+/* sandbox helper: add ready-made rooms below the hospital for open departments that have none */
+function appendSpecs(specs){if(!specs.length)return 0;let maxY=0;for(let i=0;i<N;i++)if(A.wallT[i]||A.doorT[i])maxY=Math.max(maxY,Math.floor(i/COLS));
+  let y=maxY+3,x=6,rowH=0,count=0;const keepMoney=S.money,keepTest=S.test;S.test=true;
+  for(const sp of specs){const t=specTpl(sp),m=t.m,w=m[0].length,h=m.length;if(x+w>COLS-2){x=6;y+=rowH+3;rowH=0}
+    if(y+h+5>ROWS)resizeWorld(y+h+12);
+    const P=Object.assign(tplCheck(t,m,x,y),{ox:x,oy:y});if(!P.bad){stamp(t,P,deptIdx(sp.d));count++}
+    for(const i of rectTiles({x:x,y:y+h,w:w,h:2}))if(!A.floorT[i])A.floorT[i]=1;x+=w-1;rowH=Math.max(rowH,h)}
+  S.test=keepTest;S.money=keepMoney;recomputeRooms();undoStack.length=0;afterChange();return count}
+
+/* ================= art (drawn in code) ================= */
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
+function makeGrass(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#5b8a44';g.fillRect(0,0,128,128);
+  for(let k=0;k<900;k++){g.fillStyle=Math.random()<.5?'rgba(30,60,20,.22)':'rgba(150,200,100,.16)';g.fillRect(Math.random()*128,Math.random()*128,2,2)}return c}
+let GRASS=null;
+function drawFloor(c,i,x,y){const F=FLOORS[A.floorT[i]];c.fillStyle=(i*7%5)?F.col:F.alt;c.fillRect(x,y,T,T);
+  if(F.grid){c.strokeStyle='rgba(0,0,0,.08)';c.lineWidth=1;c.beginPath();c.moveTo(x+16,y);c.lineTo(x+16,y+T);c.moveTo(x,y+16);c.lineTo(x+T,y+16);c.stroke()}
+  if(F.checker){c.fillStyle=F.checker;c.fillRect(x,y,16,16);c.fillRect(x+16,y+16,16,16)}
+  if(F.carpet){c.fillStyle='rgba(255,255,255,.07)';for(let k=0;k<6;k++){const h=(i*31+k*17)%97;c.fillRect(x+(h*7)%30,y+(h*13)%30,2,2)}}
+  if(F.plank){c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=1;for(let k=8;k<T;k+=8){c.beginPath();c.moveTo(x,y+k);c.lineTo(x+T,y+k);c.stroke()}}
+  c.strokeStyle='rgba(0,0,0,.07)';c.lineWidth=1;c.strokeRect(x+.5,y+.5,T-1,T-1)}
+const isWallish=(x,y)=>inb(x,y)&&(A.wallT[I(x,y)]||A.doorT[I(x,y)]);
+function drawWall(c,i,x,y){const t=A.wallT[i],cx=i%COLS,cy=(i-cx)/COLS;
+  if(t===1){const n=(dx,dy)=>isWallish(cx+dx,cy+dy),a=10,b=22;
+    const shape=(col,k)=>{c.fillStyle=col;c.fillRect(x+a-k,y+a-k,b-a+2*k,b-a+2*k);if(n(0,-1))c.fillRect(x+a-k,y,b-a+2*k,a);if(n(0,1))c.fillRect(x+a-k,y+b,b-a+2*k,T-b);if(n(-1,0))c.fillRect(x,y+a-k,a,b-a+2*k);if(n(1,0))c.fillRect(x+b,y+a-k,T-b,b-a+2*k)};
+    c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x+a+2,y+a+3,b-a,b-a);shape('#56636b',1.5);shape('#eef2f4',-1);
+    c.fillStyle='#5aa9c8';if(n(-1,0)||n(1,0))c.fillRect(x+(n(-1,0)?0:a),y+15,(n(1,0)?T:b)-(n(-1,0)?0:a),2);else c.fillRect(x+15,y+(n(0,-1)?0:a),2,(n(0,1)?T:b)-(n(0,-1)?0:a))}
+  else{c.strokeStyle='#c9d0d6';c.lineWidth=1.2;const mx=x+16,my=y+16;let any=false;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(isWallish(cx+dx,cy+dy)){c.save();c.setLineDash([2,2]);c.beginPath();c.moveTo(mx,my);c.lineTo(mx+dx*16,my+dy*16);c.stroke();c.restore();any=true}
+    if(!any){c.save();c.setLineDash([2,2]);c.beginPath();c.moveTo(x,my);c.lineTo(x+T,my);c.stroke();c.restore()}
+    c.fillStyle='#6b737a';c.beginPath();c.arc(mx,my,3,0,7);c.fill()}}
+function doorHoriz(i){const cx=i%COLS,cy=(i-cx)/COLS;return isWallish(cx-1,cy)||isWallish(cx+1,cy)}
+function drawDoor(c,i,x,y){const t=A.doorT[i];c.save();c.translate(x+16,y+16);if(!doorHoriz(i))c.rotate(Math.PI/2);
+  if(t===4){c.fillStyle='#6b737a';c.fillRect(-16,-3,4,6);c.fillRect(12,-3,4,6);c.strokeStyle='#c9d0d6';c.lineWidth=1.2;c.strokeRect(-12,-3,24,6);c.restore();return}
+  c.fillStyle='#6f7c84';c.fillRect(-16,-7,4,14);c.fillRect(12,-7,4,14);
+  if(t===2){c.fillStyle='#7fc4d8';c.fillRect(-12,-4,11.5,8);c.fillRect(.5,-4,11.5,8);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-10,-2,7,2);c.fillRect(3,-2,7,2)}
+  else{c.fillStyle=t===3?'#4f6f96':'#a87b50';c.fillRect(-12,-4,24,8);if(t===3){c.fillStyle='#f2c230';c.fillRect(-12,-1,24,2)}else{c.fillStyle='#e0c28a';c.beginPath();c.arc(8,0,1.6,0,7);c.fill()}}
+  c.restore()}
+/* objects: drawn in a 32×32 box, back against the top edge, turned in quarter turns */
+function drawObj(c,o,x,y,rot){c.save();c.translate(x+16,y+16);c.rotate((rot||0)*Math.PI/2);c.translate(-16,-16);
+  const bed=(frame,blanket,extra)=>{c.fillStyle=frame;rr(c,6,2,20,28,3);c.fill();c.fillStyle='#f6f8f9';rr(c,8,4,16,24,2);c.fill();c.fillStyle='#dfe8ee';rr(c,9,5,14,6,3);c.fill();if(blanket){c.fillStyle=blanket;rr(c,8,14,16,14,2);c.fill()}c.fillStyle='rgba(0,0,0,.18)';c.fillRect(6,12,2,12);c.fillRect(24,12,2,12);if(extra)extra()};
+  const screen=(x,y,w,h,col)=>{c.fillStyle='#1d262b';rr(c,x,y,w,h,2);c.fill();c.fillStyle=col||'#7de0b5';c.fillRect(x+2,y+2,w-4,h-4)};
+  switch(OBJ[o].k){
+    case 'bed':bed('#8f9ca4','#7fb2d9');break;
+    case 'icubed':bed('#5f6b73','#b7a3e0',()=>{c.fillStyle='#2b3338';c.fillRect(26,4,4,8)});break;
+    case 'traumabed':bed('#7a848c',null,()=>{c.fillStyle='#c0392b';c.fillRect(8,4,16,3);c.strokeStyle='#c0392b';c.lineWidth=1;c.strokeRect(8.5,14.5,15,13)});break;
+    case 'examtable':c.fillStyle='#5f7f88';rr(c,7,2,18,28,3);c.fill();c.fillStyle='#d8e8ee';rr(c,8,3,16,26,2);c.fill();c.fillStyle='#ffffff';c.fillRect(12,3,8,26);c.fillStyle='#b9d0d9';rr(c,9,3,14,6,2);c.fill();break;
+    case 'optable':c.fillStyle='#7f939c';c.fillRect(13,6,6,20);c.fillStyle='#4aa3c4';rr(c,9,2,14,28,3);c.fill();c.fillStyle='#78c0da';rr(c,11,3,10,5,2);c.fill();break;
+    case 'surglight':c.fillStyle='rgba(255,236,150,.45)';c.beginPath();c.arc(16,16,14,0,7);c.fill();c.fillStyle='#e8eef1';c.beginPath();c.arc(16,16,9,0,7);c.fill();c.strokeStyle='#9aa7ae';c.lineWidth=1.5;c.stroke();c.fillStyle='#fff7c2';for(const [a,b] of [[16,12],[12,18],[20,18]]){c.beginPath();c.arc(a,b,2.6,0,7);c.fill()}break;
+    case 'anesth':c.fillStyle='#3b6ea8';rr(c,5,3,22,24,3);c.fill();screen(9,6,14,8);c.fillStyle='#e8eef1';c.beginPath();c.arc(10,21,3.5,0,7);c.fill();c.fillStyle='#4cae4c';c.beginPath();c.arc(20,21,3.5,0,7);c.fill();break;
+    case 'monitor':c.fillStyle='#2f3e45';rr(c,5,4,22,18,3);c.fill();screen(7,6,18,13,'#123');c.strokeStyle='#5fe0b0';c.lineWidth=1.3;c.beginPath();c.moveTo(9,13);c.lineTo(13,13);c.lineTo(15,9);c.lineTo(17,17);c.lineTo(19,13);c.lineTo(23,13);c.stroke();c.fillStyle='#55636a';c.fillRect(14,22,4,6);break;
+    case 'defib':c.fillStyle='#c0392b';rr(c,5,6,22,20,3);c.fill();screen(8,9,10,7,'#ffd36b');c.fillStyle='#f4f4f4';rr(c,20,9,5,6,2);c.fill();rr(c,20,17,5,6,2);c.fill();c.fillStyle='#fff';c.fillRect(9,19,8,2);c.fillRect(12,16,2,8);break;
+    case 'vent':c.fillStyle='#4b7f8c';rr(c,6,3,20,22,3);c.fill();screen(9,6,14,8,'#9fe8ff');c.strokeStyle='#cfdde2';c.lineWidth=2;c.beginPath();c.moveTo(16,25);c.bezierCurveTo(16,30,26,28,26,22);c.stroke();break;
+    case 'sink':c.fillStyle='#c7ced4';rr(c,3,6,26,20,3);c.fill();c.fillStyle='#f4f7f9';c.beginPath();c.ellipse(16,17,9,6,0,0,7);c.fill();c.fillStyle='#8a949c';c.fillRect(15,6,2,6);c.beginPath();c.arc(16,17,1.5,0,7);c.fill();break;
+    case 'scrubsink':c.fillStyle='#b8c2c8';rr(c,1,5,30,20,3);c.fill();c.fillStyle='#eef3f6';rr(c,3,9,12,12,3);c.fill();rr(c,17,9,12,12,3);c.fill();c.fillStyle='#8a949c';c.fillRect(8,5,2,6);c.fillRect(22,5,2,6);break;
+    case 'desk':c.fillStyle='#9a7552';rr(c,2,8,28,18,2);c.fill();c.fillStyle='#2d3136';c.fillRect(11,10,10,6);c.fillStyle='#fff';c.fillRect(5,18,7,5);c.fillRect(20,18,6,4);break;
+    case 'chair':c.fillStyle='#3f4a56';rr(c,9,9,14,14,3);c.fill();c.fillStyle='#2c343c';c.fillRect(9,7,14,4);break;
+    case 'pchair':c.fillStyle='#4f9a90';rr(c,8,8,16,16,4);c.fill();c.fillStyle='#3a7a72';c.fillRect(8,6,16,5);c.fillRect(6,10,3,12);c.fillRect(23,10,3,12);break;
+    case 'wchair':c.fillStyle='#55636a';c.fillRect(2,24,28,3);c.fillStyle='#5a8fc8';for(const x of [3,13,23]){rr(c,x,9,7,13,2);c.fill()}c.fillStyle='#3f6fa0';for(const x of [3,13,23])c.fillRect(x,7,7,3);break;
+    case 'cabinet':c.fillStyle='#cfd8dc';rr(c,5,3,22,26,2);c.fill();c.strokeStyle='#9aa7ae';c.lineWidth=1.2;c.stroke();for(let k=0;k<3;k++){c.fillStyle='#b4c0c6';c.fillRect(8,6+k*8,16,6);c.fillStyle='#7d8a91';c.fillRect(14,8+k*8,4,1.5)}c.fillStyle='#c0392b';c.fillRect(20,4,4,4);break;
+    case 'nightstand':c.fillStyle='#c9a87e';rr(c,7,6,18,18,2);c.fill();c.fillStyle='#a9875e';c.fillRect(9,15,14,2);c.fillStyle='#fff';c.beginPath();c.arc(12,11,2.5,0,7);c.fill();break;
+    case 'instcart':c.fillStyle='#9fb0b6';rr(c,5,6,22,20,2);c.fill();c.fillStyle='#e8eef1';c.fillRect(7,8,18,16);c.strokeStyle='#7d8a91';c.lineWidth=1.4;c.beginPath();c.moveTo(10,11);c.lineTo(10,21);c.moveTo(14,11);c.lineTo(14,21);c.moveTo(18,11);c.lineTo(22,21);c.stroke();break;
+    case 'xray':c.fillStyle='#e8ecef';rr(c,9,2,14,28,3);c.fill();c.strokeStyle='#9aa7ae';c.lineWidth=1;c.stroke();c.strokeStyle='#7f9a78';c.lineWidth=5;c.beginPath();c.arc(16,16,11,Math.PI*.15,Math.PI*.85,true);c.stroke();c.fillStyle='#5d7a56';c.fillRect(13,2,6,6);break;
+    case 'usm':c.fillStyle='#5f7f88';rr(c,7,8,18,18,3);c.fill();screen(9,4,14,10,'#334');c.fillStyle='#9fe8ff';c.beginPath();c.moveTo(12,12);c.lineTo(16,6);c.lineTo(20,12);c.fill();c.fillStyle='#e8eef1';rr(c,20,18,6,4,2);c.fill();break;
+    case 'ct':case 'mri':{const mri=OBJ[o].k==='mri';c.fillStyle=mri?'#d6deef':'#e6ebee';rr(c,1,1,30,30,6);c.fill();c.strokeStyle='#90a3a9';c.lineWidth=1;c.stroke();c.strokeStyle=mri?'#6a7fb8':'#7d8f99';c.lineWidth=mri?6:4;c.beginPath();c.arc(16,11,8,0,7);c.stroke();c.fillStyle='#fff';rr(c,12,8,8,22,3);c.fill();c.strokeStyle='#b5c3c8';c.lineWidth=1;c.stroke();break}
+    case 'ctrl':c.fillStyle='#8fa1a7';rr(c,2,10,28,16,2);c.fill();screen(5,4,10,8,'#9fe8ff');screen(17,4,10,8,'#c7f0d8');c.fillStyle='#2d3136';c.fillRect(10,18,12,4);break;
+    case 'labbench':c.fillStyle='#e6dde1';rr(c,1,6,30,20,2);c.fill();c.strokeStyle='#bfaeb5';c.lineWidth=1;c.stroke();for(const [x,col] of [[5,'#e5484d'],[9,'#f2c230'],[13,'#4f9fd8'],[17,'#4cae4c']]){c.fillStyle='#fff';c.fillRect(x,9,3,10);c.fillStyle=col;c.fillRect(x,14,3,5)}c.fillStyle='#9aa7ae';rr(c,22,10,6,8,2);c.fill();break;
+    case 'analyzer':c.fillStyle='#7b4a63';rr(c,4,4,24,24,3);c.fill();screen(7,7,18,8,'#ffd1e6');c.fillStyle='#e8dde3';for(let k=0;k<4;k++){c.beginPath();c.arc(9+k*5,22,1.8,0,7);c.fill()}break;
+    case 'microscope':c.fillStyle='#8f9ca0';rr(c,8,20,16,7,2);c.fill();c.fillStyle='#5d6a6e';c.fillRect(14,6,4,16);c.fillStyle='#2d3136';c.beginPath();c.arc(16,6,3.5,0,7);c.fill();c.fillStyle='#cfd8dc';c.fillRect(10,16,12,3);break;
+    case 'centrifuge':c.fillStyle='#a9b8bd';c.beginPath();c.arc(16,16,12,0,7);c.fill();c.strokeStyle='#6d7c80';c.lineWidth=1.2;c.stroke();c.fillStyle='#dfe8ec';c.beginPath();c.arc(16,16,8,0,7);c.fill();c.fillStyle='#6d7c80';c.beginPath();c.arc(16,16,2.5,0,7);c.fill();break;
+    case 'counter':c.fillStyle='#b8aedb';rr(c,1,8,30,16,2);c.fill();c.fillStyle='#958bbd';c.fillRect(1,20,30,4);c.fillStyle='#2d3136';c.fillRect(20,10,8,6);c.fillStyle='#fff';c.fillRect(5,11,9,6);break;
+    case 'medshelf':c.fillStyle='#d9d3ee';rr(c,2,4,28,22,2);c.fill();c.strokeStyle='#a99fcf';c.lineWidth=1;c.stroke();const cols=['#e5484d','#f2c230','#4f9fd8','#4cae4c','#c48ee0','#ff9b3d'];for(let k=0;k<6;k++){c.fillStyle=cols[k];c.fillRect(4+(k%3)*9,7+Math.floor(k/3)*9,7,6)}break;
+    case 'autopsy':c.fillStyle='#9aa5ad';rr(c,7,2,18,28,2);c.fill();c.fillStyle='#cfd6d8';rr(c,8,3,16,26,2);c.fill();c.strokeStyle='#9aa5ad';c.lineWidth=1;for(let k=7;k<29;k+=4){c.beginPath();c.moveTo(9,k);c.lineTo(23,k);c.stroke()}c.fillStyle='#6d7c80';c.beginPath();c.arc(16,26,1.8,0,7);c.fill();break;
+    case 'cooler':c.fillStyle='#aeb9bc';rr(c,1,3,30,24,2);c.fill();c.strokeStyle='#7d8a91';c.lineWidth=1.2;for(const x of [11,21]){c.beginPath();c.moveTo(x,4);c.lineTo(x,26);c.stroke()}c.fillStyle='#e8eef1';for(const x of [4,14,24])c.fillRect(x,13,4,3);break;
+    case 'reception':c.fillStyle='#5aa9c8';rr(c,1,10,30,14,3);c.fill();c.fillStyle='#e8eef1';c.fillRect(3,12,26,5);c.fillStyle='#2d3136';c.fillRect(13,4,8,7);break;
+    case 'plant':c.fillStyle='#9a6a44';c.beginPath();c.arc(16,16,9,0,7);c.fill();c.fillStyle='#3f8f45';for(const [a,r] of [[0,6],[2,6],[4,6],[1,4],[3,4],[5,4]]){c.beginPath();c.arc(16+Math.cos(a)*r,16+Math.sin(a)*r,4.5,0,7);c.fill()}break;
+    case 'bench':c.fillStyle='#4b4f55';c.fillRect(4,10,3,12);c.fillRect(25,10,3,12);c.fillStyle='#a07850';for(let k=0;k<3;k++)c.fillRect(2,9+k*5,28,4);break;
+    case 'tree':c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.arc(19,19,13,0,7);c.fill();c.fillStyle='#2f6b2a';c.beginPath();c.arc(16,15,14,0,7);c.fill();c.fillStyle='#3f8a36';c.beginPath();c.arc(13,12,9,0,7);c.fill();break;
+  }
+  c.restore()}
+function thumb(fn){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.scale(2,2);fn(g);return c.toDataURL()}
+
+/* ================= drawing ================= */
+let chunks=new Map(),doorTiles=new Set(),cv,ctx,mini,mctx,miniDirty=true,dpr=1,cam={s:1,x:0,y:0,fresh:true},fitS=.5,ghost=null,selected=null,need=true,shown=false;
+function dirtyAll(){chunks.forEach(c=>c.dirty=true);doorTiles=new Set();for(let i=0;i<N;i++)if(A.doorT[i])doorTiles.add(i);miniDirty=true;need=true}
+function chunk(cx,cy){const k=cx+','+cy;let c=chunks.get(k);if(!c){const cvs=document.createElement('canvas');cvs.width=cvs.height=CH*T;c={cv:cvs,g:cvs.getContext('2d'),dirty:true};chunks.set(k,c)}if(c.dirty){drawChunk(c,cx,cy);c.dirty=false}return c}
+function drawChunk(c,cx,cy){const g=c.g,x0=cx*CH,y0=cy*CH;g.setTransform(1,0,0,1,-x0*T,-y0*T);
+  g.fillStyle=g.createPattern(GRASS,'repeat');g.fillRect(x0*T,y0*T,CH*T,CH*T);
+  for(let y=y0;y<y0+CH&&y<ROWS;y++)for(let x=x0;x<x0+CH&&x<COLS;x++){const i=I(x,y),px=x*T,py=y*T;
+    if(y===BR){g.fillStyle='#b3b9be';g.fillRect(px,py,T,T);g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1;g.strokeRect(px+.5,py+.5,T-1,T-1);continue}
+    if(y>BR){g.fillStyle='#3a3d42';g.fillRect(px,py,T,T);if(y===BR+2&&x%2===0){g.fillStyle='#f2f2f2';g.fillRect(px+4,py-2,22,3)}continue}
+    if(A.floorT[i])drawFloor(g,i,px,py);
+    if(A.zone[i]&&RT[A.zone[i]]){const Z=RT[A.zone[i]];g.fillStyle=Z.col+'2e';g.fillRect(px,py,T,T);g.strokeStyle=Z.col;g.lineWidth=2;const e=(dx,dy)=>!inb(x+dx,y+dy)||A.zone[I(x+dx,y+dy)]!==A.zone[i]||A.zd[I(x+dx,y+dy)]!==A.zd[i];g.beginPath();if(e(0,-1)){g.moveTo(px,py+1);g.lineTo(px+T,py+1)}if(e(0,1)){g.moveTo(px,py+T-1);g.lineTo(px+T,py+T-1)}if(e(-1,0)){g.moveTo(px+1,py);g.lineTo(px+1,py+T)}if(e(1,0)){g.moveTo(px+T-1,py);g.lineTo(px+T-1,py+T)}g.stroke()}}
+  for(let y=y0;y<y0+CH&&y<BR;y++)for(let x=x0;x<x0+CH&&x<COLS;x++){const i=I(x,y);if(A.objT[i])drawObj(g,A.objT[i],x*T,y*T,A.objR[i])}
+  for(let y=y0;y<y0+CH&&y<BR;y++)for(let x=x0;x<x0+CH&&x<COLS;x++){const i=I(x,y);if(A.wallT[i])drawWall(g,i,x*T,y*T)}}
+function vsize(){const r=cv.getBoundingClientRect();return {w:r.width,h:r.height}}
+function resize(){if(!cv||!A)return;dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();if(!r.width)return;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);fitS=Math.max(.25,Math.min(r.width/WW,r.height/WH));
+  if(cam.fresh){cam.fresh=false;cam.s=Math.max(fitS,Math.min(1,r.width/((r.width<600?22:50)*T)));cam.x=-2*T*cam.s;cam.y=60-1*T*cam.s}clampCam();need=true}
+function clampCam(){const v=vsize();cam.s=Math.max(fitS*.9,Math.min(2.4,cam.s));const mx=v.w*.45,my=v.h*.45;cam.x=Math.min(mx,Math.max(v.w-WW*cam.s-mx,cam.x));cam.y=Math.min(my,Math.max(v.h-WH*cam.s-my,cam.y));need=true}
+function lookAt(wx,wy){const v=vsize();cam.x=v.w/2-wx*cam.s;cam.y=v.h/2-wy*cam.s;clampCam()}
+function zoomAt(f,sx,sy){const ns=Math.max(fitS*.9,Math.min(2.4,cam.s*f)),wx=(sx-cam.x)/cam.s,wy=(sy-cam.y)/cam.s;cam.s=ns;cam.x=sx-wx*ns;cam.y=sy-wy*ns;clampCam()}
+let topKey='';
+function topInfo(){let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}const k=S.money+'|'+Math.floor(S.t)+'|'+ok+'/'+all+'|'+S.test;if(k===topKey)return;topKey=k;
+  const m=$m('#mMoney');if(m)m.textContent=S.test?'Sandbox':fmt$(S.money);const c=$m('#mClock');if(c)c.textContent=typeof mapClockText==='function'?mapClockText():`Day ${gameDay(S.t)} · ${gameClock(S.t)}`;const r=$m('#mRooms');if(r)r.textContent=`${ok}/${all} rooms working`}
+function frame(){requestAnimationFrame(frame);if(!shown||!A||!cv)return;topInfo();if(need){need=false;draw();if(miniOn())drawMini()}}
+function miniOn(){return mini&&mini.offsetParent!==null}
+function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)||cv.height!==Math.round(v.h*dpr))resize();
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#2b3f22';ctx.fillRect(0,0,v.w,v.h);
+  ctx.setTransform(dpr*cam.s,0,0,dpr*cam.s,dpr*cam.x,dpr*cam.y);
+  const wx0=-cam.x/cam.s,wy0=-cam.y/cam.s,wx1=wx0+v.w/cam.s,wy1=wy0+v.h/cam.s;
+  const cx0=Math.max(0,Math.floor(wx0/(CH*T))),cy0=Math.max(0,Math.floor(wy0/(CH*T))),cx1=Math.min(Math.ceil(COLS/CH)-1,Math.floor(wx1/(CH*T))),cy1=Math.min(Math.ceil(ROWS/CH)-1,Math.floor(wy1/(CH*T)));
+  ctx.imageSmoothingEnabled=cam.s<1;
+  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++)ctx.drawImage(chunk(cx,cy).cv,cx*CH*T,cy*CH*T);
+  const c=ctx;for(const i of doorTiles){const x=i%COLS,y=(i-x)/COLS;drawDoor(c,i,x*T,y*T)}
+  if(selected&&selected.tiles){c.strokeStyle='#ff9b3d';c.lineWidth=3;c.setLineDash([6,4]);const set=new Set(selected.tiles);for(const t of selected.tiles){const x=t%COLS,y=(t-x)/COLS,e=(dx,dy)=>!set.has(I(x+dx,y+dy));c.beginPath();if(e(0,-1)){c.moveTo(x*T,y*T);c.lineTo(x*T+T,y*T)}if(e(0,1)){c.moveTo(x*T,y*T+T);c.lineTo(x*T+T,y*T+T)}if(e(-1,0)){c.moveTo(x*T,y*T);c.lineTo(x*T,y*T+T)}if(e(1,0)){c.moveTo(x*T+T,y*T);c.lineTo(x*T+T,y*T+T)}c.stroke()}c.setLineDash([])}
+  if(selected&&selected.objAt!=null){const x=selected.objAt%COLS,y=Math.floor(selected.objAt/COLS);c.strokeStyle='#ff9b3d';c.lineWidth=2.5;c.strokeRect(x*T+1,y*T+1,T-2,T-2)}
+  if(ghost){c.fillStyle=ghost.bad?'rgba(239,91,91,.35)':'rgba(120,200,255,.35)';for(const t of ghost.tiles)c.fillRect((t%COLS)*T+1,Math.floor(t/COLS)*T+1,T-2,T-2);
+    if(ghost.walls){c.fillStyle=ghost.bad?'rgba(239,91,91,.35)':'rgba(60,110,170,.55)';for(const t of ghost.walls)c.fillRect((t%COLS)*T+3,Math.floor(t/COLS)*T+3,T-6,T-6)}
+    if(ghost.objs)for(const g of ghost.objs)drawObj(c,g.o,(g.i%COLS)*T,Math.floor(g.i/COLS)*T,g.r||0);
+    if(ghost.obj&&!ghost.bad){const t=ghost.tiles[0];drawObj(c,ghost.obj,(t%COLS)*T,Math.floor(t/COLS)*T,ghost.rot)}}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.font="700 12px 'Atkinson Hyperlegible',system-ui,sans-serif";ctx.textBaseline='middle';ctx.textAlign='center';
+  if(cam.s>.38)for(const r of rooms){if(!r.zone)continue;const sx=cam.x+r.cx*cam.s,sy=cam.y+r.cy*cam.s;if(sx<-140||sy<-30||sx>v.w+140||sy>v.h+30)continue;
+    const ok=roomOK(r),why=roomWhy(r),dc=r.dept&&!fixedDept(r.zone)?DEPT[r.dept].code+' ':r.dept==='er'?'ER ':'',nm=dc+RT[r.zone].s+(ok&&RT[r.zone].per?` · ${roomCap(r)}`:'');let t=nm+(ok?' ✓':' · '+why);
+    if(cam.s<.7)t=nm+(ok?' ✓':' !');
+    const tw=ctx.measureText(t).width;ctx.fillStyle=ok?'rgba(18,60,30,.86)':'rgba(110,40,10,.9)';rr(ctx,sx-tw/2-7,sy-10,tw+14,20,6);ctx.fill();ctx.fillStyle=ok?'#c6f5cf':'#ffd9b8';ctx.fillText(t,sx,sy)}
+  if(ghost&&ghost.text){const t=ghost.tiles[0]??0,gx=ghost.cx??((t%COLS)+.5)*T,gy=ghost.cy??Math.floor(t/COLS)*T;const sx=cam.x+gx*cam.s,sy=cam.y+gy*cam.s-16;const tw=ctx.measureText(ghost.text).width;ctx.fillStyle=ghost.bad?'#b8322f':'#1f5f8f';rr(ctx,sx-tw/2-7,sy-10,tw+14,20,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(ghost.text,sx,sy)}
+  ctx.textAlign='start';ctx.textBaseline='alphabetic'}
+function drawMini(){if(!mini)return;const w=mini.width,h=mini.height,sx=w/COLS,sy=h/ROWS;
+  if(miniDirty){miniDirty=false;mctx.fillStyle='#5b8a44';mctx.fillRect(0,0,w,h);
+    for(let i=0;i<N;i++){const x=i%COLS,y=(i-x)/COLS;let col=null;
+      if(y>=BR)col=y===BR?'#b3b9be':'#3a3d42';else if(A.wallT[i]||A.doorT[i])col=A.wallT[i]===2?'#c9d0d6':'#55626a';else if(A.zone[i])col=RT[A.zone[i]].col;else if(A.floorT[i])col=FLOORS[A.floorT[i]].col;else if(A.objT[i]===OK.tree)col='#2f6b2a';
+      if(col){mctx.fillStyle=col;mctx.fillRect(x*sx,y*sy,Math.ceil(sx),Math.ceil(sy))}}
+    mini._base=mctx.getImageData(0,0,w,h)}else mctx.putImageData(mini._base,0,0);
+  const v=vsize();mctx.strokeStyle='#fff';mctx.lineWidth=1.5;mctx.strokeRect(-cam.x/cam.s/T*sx,-cam.y/cam.s/T*sy,v.w/cam.s/T*sx,v.h/cam.s/T*sy)}
+
+/* ================= tools, toolbar and input ================= */
+const $m=s=>document.querySelector(s);
+let tool='look',sub={wall:1,floor:1,door:1,obj:OK.bed,zone:1,tpl:0,dept:'er'},rot=-1,tplRot=0,pickObj=null,ICONS=null;
+const FACE=['↑','→','↓','←'];
+function autoRot(i){const x=i%COLS,y=(i-x)/COLS,w=(dx,dy)=>inb(x+dx,y+dy)&&A.wallT[I(x+dx,y+dy)];return w(0,-1)?0:w(1,0)?1:w(0,1)?2:w(-1,0)?3:0}
+const rotFor=i=>rot<0?autoRot(i):rot;
+const TOOLS=[['look','Look'],['tpl','Ready-made'],['found','Building'],['wall','Walls'],['floor','Floors'],['door','Doors'],['obj','Objects'],['zone','Rooms'],['bulldoze','Demolish']];
+function makeIcons(){ICONS={
+  look:thumb(g=>{g.strokeStyle='#3a4a52';g.lineWidth=3;g.beginPath();g.arc(13,13,8,0,7);g.stroke();g.beginPath();g.moveTo(19,19);g.lineTo(27,27);g.stroke()}),
+  found:thumb(g=>{g.fillStyle='#e4eaed';g.fillRect(4,4,24,24);g.strokeStyle='#6f7c84';g.lineWidth=4;g.strokeRect(4,4,24,24)}),
+  wall:thumb(g=>{g.fillStyle='#6f7c84';g.fillRect(2,9,28,14);g.fillStyle='#e9eef1';g.fillRect(3,10,26,10);g.fillStyle='#5aa9c8';g.fillRect(3,17,26,2)}),
+  fence:thumb(g=>{g.strokeStyle='#8c959d';g.setLineDash([2,2]);g.lineWidth=1.5;g.beginPath();g.moveTo(2,16);g.lineTo(30,16);g.stroke();g.setLineDash([]);g.fillStyle='#6b737a';[6,16,26].forEach(x=>{g.beginPath();g.arc(x,16,3,0,7);g.fill()})}),
+  bulldoze:thumb(g=>{g.fillStyle='#f2c230';g.fillRect(6,12,16,10);g.fillStyle='#3a3e43';g.fillRect(4,22,20,5);g.fillStyle='#8f9aa5';g.fillRect(22,10,6,14)}),
+  rotate:thumb(g=>{g.strokeStyle='#3a4a52';g.lineWidth=3;g.beginPath();g.arc(16,16,9,-1.2,4);g.stroke();g.fillStyle='#3a4a52';g.beginPath();g.moveTo(20,2);g.lineTo(26,8);g.lineTo(18,10);g.fill()}),
+  erase:thumb(g=>{g.strokeStyle='#e5484d';g.lineWidth=4;g.beginPath();g.moveTo(8,8);g.lineTo(24,24);g.moveTo(24,8);g.lineTo(8,24);g.stroke()})};
+  ICONS.floor=FLOORS.map(F=>F&&thumb(g=>{g.fillStyle=F.col;g.fillRect(3,3,26,26);g.strokeStyle='rgba(0,0,0,.2)';g.strokeRect(3.5,3.5,25,25);if(F.grid){g.beginPath();g.moveTo(16,3);g.lineTo(16,29);g.moveTo(3,16);g.lineTo(29,16);g.stroke()}if(F.checker){g.fillStyle=F.checker;g.fillRect(3,3,13,13);g.fillRect(16,16,13,13)}if(F.plank){g.beginPath();for(let y=9;y<29;y+=6){g.moveTo(3,y);g.lineTo(29,y)}g.stroke()}}));
+  ICONS.door=DOORS.map((D,k)=>D&&thumb(g=>drawDoorThumb(g,k)));
+  ICONS.obj=OBJ.map((O,k)=>O&&thumb(g=>drawObj(g,k,0,0,0)));
+  ICONS.zone=RT.map(Z=>Z&&thumb(g=>{g.fillStyle=Z.col+'66';g.fillRect(3,3,26,26);g.strokeStyle=Z.col;g.lineWidth=2.5;g.strokeRect(3,3,26,26)}));
+  ICONS.tpl=TEMPLATES.map(t=>{const m=t.m,h=m.length,w=m[0].length,s=Math.min(26/w,26/h);return thumb(g=>{const ox=16-w*s/2,oy=16-h*s/2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=m[y][x];g.fillStyle=ch==='#'?'#6f7c84':TPL_DOOR[ch]?'#c9a46a':TPL_OBJ[ch]?'#2b3036':RT[RZ[t.z]].col;g.fillRect(ox+x*s,oy+y*s,s+.3,s+.3)}})})}
+function drawDoorThumb(g,k){g.save();g.translate(16,16);if(k===4){g.fillStyle='#6b737a';g.fillRect(-16,-3,4,6);g.fillRect(12,-3,4,6);g.strokeStyle='#8c959d';g.strokeRect(-12,-3,24,6)}else{g.fillStyle='#6f7c84';g.fillRect(-16,-7,4,14);g.fillRect(12,-7,4,14);if(k===2){g.fillStyle='#7fc4d8';g.fillRect(-12,-4,11.5,8);g.fillRect(.5,-4,11.5,8)}else{g.fillStyle=k===3?'#4f6f96':'#a87b50';g.fillRect(-12,-4,24,8);if(k===3){g.fillStyle='#f2c230';g.fillRect(-12,-1,24,2)}}}g.restore()}
+function toolIcon(t){if(t==='tpl')return ICONS.tpl[sub.tpl];if(t==='wall')return sub.wall===2?ICONS.fence:ICONS.wall;if(t==='floor')return ICONS.floor[sub.floor];if(t==='door')return ICONS.door[sub.door];if(t==='obj')return ICONS.obj[sub.obj];if(t==='zone')return sub.zone?ICONS.zone[sub.zone]:ICONS.erase;return ICONS[t]}
+const phone=()=>matchMedia('(max-width:600px)').matches;
+function needText(z){const D=RT[z];return 'Needs walls, a door, '+D.need.map(([k,c])=>(c>1?c+' '+OBJ[OK[k]].n.toLowerCase()+'s':an(OBJ[OK[k]].n.toLowerCase()))).join(', ')+'.'+(D.per?` Each ${OBJ[OK[D.per]].n.toLowerCase()} adds one to its capacity.`:'')}
+function hintText(){const two=' Right-drag or two fingers move the map.';
+  if(phone())return 'Drag to look around, pinch to zoom, tap a room to see what it needs. Building works on a computer or iPad.';
+  switch(tool){
+    case 'look':return 'Look: tap a room or object for details. Orange labels show rooms that still need something. Drag to move around, scroll or pinch to zoom.';
+    case 'tpl':{const t=TEMPLATES[sub.tpl],d=tplDept(t,sub.dept);return `${t.n}${d?' for '+DEPT[d].name:''}: tap where it should go. It builds the walls, floor, door, equipment and room type in one go. Use the Door button to choose which side the door faces.`+two}
+    case 'found':return `Building: drag a rectangle to lay hospital tiles with walls around it (${money$(FLOORS[1].c)} a tile + ${money$(WALLS[1].c)} a wall).`+two;
+    case 'wall':return `${WALLS[sub.wall].n}: drag a rectangle for its outline, or a straight line. ${money$(WALLS[sub.wall].c)} a tile.`+two;
+    case 'floor':return `${FLOORS[sub.floor].n}: drag to lay or replace floor. ${money$(FLOORS[sub.floor].c)} a tile.`+two;
+    case 'door':return `${DOORS[sub.door].n} (${DOORS[sub.door].d}): tap a wall. ${money$(DOORS[sub.door].c)}.`+two;
+    case 'obj':return `${OBJ[sub.obj].n}: tap to place, ${money$(OBJ[sub.obj].c)}. ${OBJ[sub.obj].out?'Goes indoors or out.':'Needs an indoor floor.'} It turns its back to the nearest wall. Tap a placed object to turn it again.`+two;
+    case 'zone':return sub.zone?`${RT[sub.zone].n}${(()=>{const d=zoneDept();return d?' for '+DEPT[d].name:''})()}: drag over the floor inside a room to mark it. ${needText(sub.zone)}`:'Remove room: drag over a room to take its room type off. Walls, floors and equipment stay.';
+    case 'bulldoze':return 'Demolish: drag over an area to remove one layer at a time: equipment first, then walls and doors, then the floor. You get half the money back.'+two}return ''}
+function zoneDept(){const z=sub.zone;if(!z)return null;const f=fixedDept(z);if(f)return f;const ok=rtDepts(z).filter(v=>S.depts[v].on);return ok.includes(sub.dept)?sub.dept:ok[0]||null}
+function deptChips(z){if(!z||fixedDept(z))return '';const ok=rtDepts(z).filter(v=>S.depts[v].on),cur=tool==='tpl'?tplDept(TEMPLATES[sub.tpl],sub.dept):zoneDept();
+  if(!ok.length)return `<span class="mhint">Unlock a department that uses this room first.</span>`;
+  return `<span class="mlbl">For</span>`+ok.map(v=>`<button data-mdept="${v}" class="mchip${v===cur?' on':''}">${esc(DEPT[v].code)}</button>`).join('')}
+function renderBar(){const bar=$m('#mbar');if(!bar)return;
+  bar.innerHTML=TOOLS.map(([t,l])=>`<button data-mtool="${t}" class="${tool===t?'on':''}"><img src="${toolIcon(t)}" alt="">${l}</button>`).join('')+`<span class="mgap"></span><button data-mundo="1"><img src="${ICONS.rotate}" alt="">Undo</button>`;
+  const items={wall:[1,2].map(k=>[k,WALLS[k].n,k===2?ICONS.fence:ICONS.wall]),tpl:TEMPLATES.map((t,k)=>[k,t.n,ICONS.tpl[k]]),floor:FLOORS.map((F,k)=>F&&[k,F.n,ICONS.floor[k]]).filter(Boolean),door:DOORS.map((D,k)=>D&&[k,D.n,ICONS.door[k]]).filter(Boolean),obj:OBJ.map((O,k)=>O&&O.k!=='tree'&&[k,`${O.n} ${money$(O.c)}`,ICONS.obj[k]]).filter(Boolean),zone:[[0,'Remove room',ICONS.erase]].concat(RT.map((Z,k)=>Z&&[k,Z.n,ICONS.zone[k]]).filter(Boolean))}[tool];
+  const sb=$m('#msub'),dc=$m('#mdepts');
+  if(items){sb.innerHTML=(tool==='tpl'?`<button data-trot="1" class="turnb"><img src="${ICONS.rotate}" alt="">Door: ${['bottom','left','top','right'][tplRot]}</button><span class="mgap"></span>`:'')+(tool==='obj'?`<button data-rot="1" class="turnb"><img src="${ICONS.rotate}" alt="">${rot<0?'Turn: auto':'Turn: '+FACE[rot]}</button><span class="mgap"></span>`:'')+items.map(([k,l,ic])=>`<button data-sub="${k}" class="${sub[tool]===k?'on':''}"><img src="${ic}" alt="">${esc(l)}</button>`).join('');sb.classList.add('show')}else sb.classList.remove('show');
+  const z=tool==='tpl'?RZ[TEMPLATES[sub.tpl].z]:tool==='zone'?sub.zone:0,chips=z?deptChips(z):'';dc.innerHTML=chips;dc.classList.toggle('show',!!chips);
+  $m('#mhint').textContent=hintText()}
+function bindDock(){$m('#mdock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mundo){undo();return}
+  if(b.dataset.mtool){tool=b.dataset.mtool;ghost=null;need=true}
+  if(b.dataset.sub!=null)sub[tool]=+b.dataset.sub;
+  if(b.dataset.rot)rot=rot>=3?-1:rot+1;
+  if(b.dataset.trot)tplRot=(tplRot+1)%4;
+  if(b.dataset.mdept)sub.dept=b.dataset.mdept;
+  renderBar()});
+  $m('#mtog').addEventListener('click',()=>{const d=$m('#mdock');const min=!d.classList.contains('min');d.classList.toggle('min',min);$m('#mtog').setAttribute('aria-expanded',String(!min));if(min&&tool!=='look'){tool='look';ghost=null;renderBar()}try{localStorage.setItem('tw-dockmin',min?'1':'')}catch(err){}})}
+
+const pointers=new Map();let drag=null,pinch=null;
+const local=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+const toWorld=p=>({x:(p.x-cam.x)/cam.s,y:(p.y-cam.y)/cam.s});
+const tileAt=p=>{const w=toWorld(p);return {x:Math.floor(w.x/T),y:Math.floor(w.y/T)}};
+const rectOf=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.y-b.y)+1});
+function bindInput(){
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=local(e);pointers.set(e.pointerId,p);
+    if(pointers.size===2){drag=null;ghost=null;const [a,b]=[...pointers.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:cam.s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:cam.x,cy:cam.y};return}
+    const look=tool==='look'||phone();drag={p0:p,t0:tileAt(p),cx:cam.x,cy:cam.y,moved:false,pan:look||e.button===1||e.button===2};
+    if(!drag.pan)updateGhost(drag.t0,drag.t0)});
+  cv.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)){if(e.pointerType==='mouse'&&tool!=='look'&&!drag)hover(local(e));return}
+    const p=local(e);pointers.set(e.pointerId,p);
+    if(pinch&&pointers.size===2){const [a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const ns=Math.max(fitS*.9,Math.min(2.4,pinch.s*d/pinch.d));const wx=(pinch.mx-pinch.cx)/pinch.s,wy=(pinch.my-pinch.cy)/pinch.s;cam.s=ns;cam.x=mx-wx*ns;cam.y=my-wy*ns;clampCam();return}
+    if(!drag)return;if(Math.hypot(p.x-drag.p0.x,p.y-drag.p0.y)>8)drag.moved=true;
+    if(drag.pan){if(drag.moved){cam.x=drag.cx+p.x-drag.p0.x;cam.y=drag.cy+p.y-drag.p0.y;clampCam()}return}
+    updateGhost(drag.t0,tileAt(p))});
+  const end=e=>{pointers.delete(e.pointerId);if(pinch){if(pointers.size<2)pinch=null;drag=null;ghost=null;need=true;return}
+    const d=drag;drag=null;if(!d)return;const p=local(e);if(d.pan){if(!d.moved)selectAt(p);return}ghost=null;act(d.t0,tileAt(p));need=true};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(e.deltaY<0?1.12:1/1.12,p.x,p.y)},{passive:false});
+  window.addEventListener('keydown',e=>{if(!shown||!S||(e.target.closest&&e.target.closest('input,select,textarea,dialog[open]')))return;const k=e.key.toLowerCase(),st=60;
+    if(k==='arrowleft')cam.x+=st;else if(k==='arrowright')cam.x-=st;else if(k==='arrowup')cam.y+=st;else if(k==='arrowdown')cam.y-=st;
+    else if(k==='r'){if(tool==='tpl')tplRot=(tplRot+1)%4;else rot=rot>=3?-1:rot+1;renderBar()}else if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();undo()}
+    else if(k==='escape'){if(pickObj!=null){pickObj=null;toast('Move cancelled.')}else if(tool==='look'){if(typeof mapEscape==='function')mapEscape();return}tool='look';ghost=null;renderBar()}else return;clampCam()});
+  new ResizeObserver(()=>{if(A)resize()}).observe(cv);
+  mini.addEventListener('click',e=>{const r=mini.getBoundingClientRect();lookAt((e.clientX-r.left)/r.width*WW,(e.clientY-r.top)/r.height*WH)})}
+function hover(p){const t=tileAt(p);if(tool==='door'||tool==='obj'||tool==='tpl')updateGhost(t,t);else ghost=null;need=true}
+function updateGhost(a,b){need=true;
+  if(tool==='tpl'){const P=tplAt(sub.tpl,b.x,b.y,tplRot),d=tplDept(P.t,sub.dept),bad=P.bad||(!d?'Unlock a department for it first':'')||(P.cost>S.money&&!S.test?'Not enough money':'');
+    ghost={tiles:P.cells.map(c=>c.i),bad:!!bad,text:bad?`${P.t.n}: ${bad}`:`${P.t.n}${d?' · '+DEPT[d].code:''} · ${money$(P.cost)}`,objs:bad?[]:P.cells.filter(c=>TPL_OBJ[c.ch]).map(c=>({i:c.i,o:OK[TPL_OBJ[c.ch]],r:0})),walls:P.cells.filter(c=>c.edge).map(c=>c.i),cx:(P.ox+P.w/2)*T,cy:P.oy*T};return}
+  if(tool==='door'||tool==='obj'){const ok=buildable(b.x,b.y),i=ok?I(b.x,b.y):0,price=tool==='door'?DOORS[sub.door].c:OBJ[sub.obj].c;
+    if(tool==='obj'&&ok&&A.objT[i]&&A.objT[i]!==OK.tree){ghost={tiles:[i],bad:false,text:`Tap to turn the ${OBJ[A.objT[i]].n.toLowerCase()}`};return}
+    ghost={tiles:ok?[i]:[],bad:!ok||(price>S.money&&!S.test),text:`${tool==='door'?DOORS[sub.door].n:OBJ[sub.obj].n} ${money$(price)}`,obj:tool==='obj'?sub.obj:0,rot:ok?rotFor(i):0};return}
+  const r=rectOf(a,b),tiles=tool==='wall'?outlineTiles(r):rectTiles(r);let cost=0,label=`${r.w}×${r.h}`;
+  if(tool==='found')cost=rectTiles(r).filter(i=>!A.floorT[i]).length*FLOORS[1].c+outlineTiles(r).filter(i=>!A.wallT[i]&&!A.doorT[i]).length*WALLS[1].c;
+  if(tool==='wall')cost=tiles.filter(i=>!A.wallT[i]&&!A.doorT[i]).length*WALLS[sub.wall].c;
+  if(tool==='floor')cost=tiles.filter(i=>A.floorT[i]!==sub.floor).length*FLOORS[sub.floor].c;
+  if(tool==='zone'){const d=zoneDept();label=`${sub.zone?RT[sub.zone].n+(d?' · '+DEPT[d].code:''):'Remove room'} · ${label}`}
+  else if(tool==='bulldoze')label=`Remove ${{obj:'equipment',struct:'walls and doors',floor:'floor'}[demolishLayer(r)]} · ${label}`;else label+=` · ${money$(cost)}`;
+  if(S.test)cost=0;const bad=cost>S.money||(tool==='found'&&(r.w<3||r.h<3))||(tool==='zone'&&sub.zone&&!zoneDept());
+  ghost={tiles,bad,text:cost>S.money?label+' · not enough money':tool==='found'&&(r.w<3||r.h<3)?'At least 3×3':tool==='zone'&&sub.zone&&!zoneDept()?'Unlock a department for this room first':label,cx:(r.x+r.w/2)*T,cy:r.y*T}}
+function act(a,b){const r=rectOf(a,b);
+  if(tool==='tpl'){const P=tplAt(sub.tpl,b.x,b.y,tplRot),d=tplDept(P.t,sub.dept);
+    if(P.bad){toast(P.bad+'.','warn');return}if(!d){toast('Unlock a department that uses this room first.','warn');return}
+    if(P.cost>S.money&&!S.test){toast(`Not enough money. The ${P.t.n.toLowerCase()} needs ${fmt$(P.cost)}.`,'warn');return}
+    if(change(()=>{stamp(P.t,P,deptIdx(d));return 1}))toast(`${P.t.n} built for ${DEPT[d].name}${S.test?'':` (${fmt$(P.cost)})`}.`,'good');return}
+  if(tool==='door'||tool==='obj'){if(!buildable(b.x,b.y))return;const i=I(b.x,b.y);
+    if(tool==='obj'&&A.objT[i]&&A.objT[i]!==OK.tree){change(()=>{A.objR[i]=((A.objR[i]||0)+1)%4});return}
+    if(tool==='door')change(()=>addDoor(i,sub.door));else change(()=>addObj(i,sub.obj,rotFor(i)));return}
+  if(tool==='found')change(()=>foundation(r));
+  else if(tool==='wall')change(()=>buildWalls(r,sub.wall));
+  else if(tool==='floor')change(()=>layFloor(r,sub.floor));
+  else if(tool==='zone'){const d=zoneDept();if(sub.zone&&!d){toast('Unlock a department that uses this room first.','warn');return}change(()=>paintZone(r,sub.zone,d?deptIdx(d):0))}
+  else if(tool==='bulldoze'){const L=demolishLayer(r);const back=change(()=>demolish(r,L)||0);if(back!==null)toast(`Removed ${{obj:'equipment',struct:'walls and doors',floor:'floor'}[L]}${back?` · ${fmt$(back)} back`:''}${L!=='floor'?'. Demolish again for the next layer':''}.`)}}
+
+/* ---------- details panel ---------- */
+function selectAt(p){if(pickObj!=null){const t=tileAt(p);return placeMoved(inb(t.x,t.y)?I(t.x,t.y):null)}
+  const t=tileAt(p);let best=null;if(inb(t.x,t.y)){const i=I(t.x,t.y);best=A.objT[i]&&A.objT[i]!==OK.tree?{objAt:i}:roomAtTile(i)}
+  selected=best;need=true;showInfo()}
+function showInfo(){const el=$m('#minfo');if(!el)return;if(!selected){el.classList.remove('show');return}const a=selected;let h,act='';
+  if(a.objAt!=null){const i=a.objAt;if(!A.objT[i]){selected=null;return showInfo()}const O=OBJ[A.objT[i]],r=roomAtTile(i);
+    h=`<h3>${esc(O.n)}</h3><div class="mmut">Facing ${FACE[A.objR[i]||0]}${r&&r.zone?' · in the '+esc(RT[r.zone].n.toLowerCase()):''}</div>`;
+    act=phone()?'':`<div class="mrow"><button class="btn sm" data-oturn="1">Turn</button><button class="btn sm" data-omove="1">Move</button><button class="btn sm danger" data-odel="1">Remove${S.test?'':' · '+fmt$(OBJ[A.objT[i]].c/2)+' back'}</button></div>`}
+  else{const Z=a.zone?RT[a.zone]:null,ok=Z&&roomOK(a);
+    h=`<h3>${Z?esc(Z.n):'Unmarked space'}</h3><div class="mmut">${a.tiles.length} tiles · ${a.enclosed?'walls all round':'not enclosed'}${a.doors.size?` · ${a.doors.size} door${a.doors.size>1?'s':''}`:''}${a.dept?' · '+esc(DEPT[a.dept].name):''}</div>`;
+    if(Z)h+=`<div class="mstat ${ok?'ok':'bad'}">${ok?`Working. Gives ${esc(DEPT[a.dept].name)} ${esc(capText(a))}.`:'Not working yet: '+esc(roomWhy(a))+(a.need.length>1?', '+esc(a.need.slice(1).join(', ')):'')+'.'}</div>`;
+    else h+=`<div class="mmut" style="margin-top:6px">Use Rooms to mark what this space is for, or Ready-made to drop in a finished room.</div>`;
+    const objs=Object.entries(a.obj);if(objs.length)h+=`<div class="mmut" style="margin-top:6px">${objs.map(([k,n])=>`${n} ${esc(OBJ[OK[k]].n.toLowerCase())}${n>1?'s':''}`).join(' · ')}</div>`;
+    if(Z&&!fixedDept(a.zone)&&!phone()){const ds=rtDepts(a.zone).filter(v=>S.depts[v].on);if(ds.length>1||(ds.length&&!ds.includes(a.dept)))act=`<div class="mrow"><span class="mlbl">Department</span>${ds.map(v=>`<button class="mchip${v===a.dept?' on':''}" data-rdept="${v}">${esc(DEPT[v].code)}</button>`).join('')}</div>`}}
+  $m('#minfoBody').innerHTML=h;$m('#minfoAct').innerHTML=act;el.classList.add('show')}
+function capText(r){const k=RT[r.zone].cap,n=roomCap(r);return {tri:'1 triage room',dx:'1 diagnostic room',beds:isObs(r.dept)?'1 observation room':`${n} bed${n===1?'':'s'}`,trauma:`${n} trauma bay${n===1?'':'s'}`,or:'1 operating room',icu:`${n} ICU bed${n===1?'':'s'}`,lab:'lab tests',xray:'X-rays',us:'ultrasounds',ct:'CT scans',mri:'MRI scans',pharm:'dispensing',path:'autopsies'}[k]}
+function placeMoved(to){const from=pickObj;pickObj=null;renderBar();if(from==null||!A.objT[from])return;if(to==null||to===from){toast('Move cancelled.');return}
+  const o=A.objT[from],O=OBJ[o],r0=A.objR[from];
+  if(A.wallT[to]||A.doorT[to]||A.objT[to]){toast('That tile is taken. Tap an empty tile.','warn');pickObj=from;return}
+  if(!O.out&&!(A.floorT[to]&&FLOORS[A.floorT[to]].indoor)){toast(`${O.n} goes on an indoor floor.`,'warn');pickObj=from;return}
+  if(!O.walk&&blocksDoor(to)){toast('That would block a doorway.','warn');pickObj=from;return}
+  if(change(()=>{A.objT[to]=o;A.objR[to]=rot<0?autoRot(to):r0;A.objT[from]=A.objR[from]=0;return 1})){selected={objAt:to};showInfo();toast(`Moved the ${O.n.toLowerCase()}.`)}}
+function bindInfo(){document.addEventListener('click',e=>{const b=e.target.closest('[data-oturn],[data-omove],[data-odel],[data-rdept],#minfoClose');if(!b||!A)return;
+  if(b.id==='minfoClose'){selected=null;showInfo();need=true;return}
+  if(b.dataset.rdept&&selected&&selected.tiles){const dk=deptIdx(b.dataset.rdept),tiles=selected.tiles;if(change(()=>{tiles.forEach(t=>{if(A.zone[t])A.zd[t]=dk});return 1})){selected=roomAtTile(tiles[0]);showInfo()}return}
+  if(!selected||selected.objAt==null)return;const i=selected.objAt;
+  if(b.dataset.oturn)change(()=>{A.objR[i]=((A.objR[i]||0)+1)%4});
+  if(b.dataset.omove){pickObj=i;$m('#mhint').textContent=`Tap where the ${OBJ[A.objT[i]].n.toLowerCase()} should go. Press Esc or tap the same spot to cancel.`}
+  if(b.dataset.odel){const x=i%COLS,y=(i-x)/COLS,n=OBJ[A.objT[i]].n,back=change(()=>demolish({x,y,w:1,h:1},'obj'));if(back!==null){selected=null;showInfo();toast(`Removed the ${n.toLowerCase()}${back?`. ${fmt$(back)} back`:''}.`)}}
+  need=true})}
+
+/* ---------- public ---------- */
+let ready=false,lastKey='';
+function init(){if(ready)return;ready=true;GRASS=makeGrass();cv=$m('#mcv');ctx=cv.getContext('2d');mini=$m('#mmini');mctx=mini.getContext('2d');makeIcons();bindDock();bindInput();bindInfo();
+  try{if(localStorage.getItem('tw-dockmin'))$m('#mdock').classList.add('min')}catch(e){}renderBar();requestAnimationFrame(frame)}
+function load(){if(S.world&&S.world.cols){unpack(S.world)}else return false;chunks=new Map();recomputeRooms();dirtyAll();cam.fresh=true;undoStack.length=0;return true}
+function show(on){shown=on;if(on){init();resize();need=true;renderBar()}}
+function startTpl(type,dept){init();const k=TEMPLATES.findIndex(t=>t.z===type);if(k<0)return;tool=phone()?'look':'tpl';sub.tpl=k;if(dept)sub.dept=dept;
+  const d=$m('#mdock');if(d)d.classList.remove('min');renderBar();if(!phone())toast(`Tap an empty spot on the map to build a ${TEMPLATES[k].n.toLowerCase()}.`)}
+return {_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(y+.5)*T*cam.s}),dbg:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r),why:roomWhy(r),need:r.need,n:r.tiles.length,x:r.tiles[0]%COLS,y:Math.floor(r.tiles[0]/COLS)})),init,load,show,fromSpecs,appendSpecs,computeCaps,startTpl,
+  stats:()=>{let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}return {ok,all}},
+  refresh:()=>{need=true;const k=DEPTS.filter(d=>S.depts[d.id].on).length+'|'+(S.test?1:0);if(k!==lastKey){lastKey=k;if(selected)showInfo();if(shown&&ready)renderBar()}},
+  get hasWorld(){return !!A}};
+})();
+
+/* ================= game shell: title screen, saving, menu ================= */
+const KEY='hospital-authority-v1';
+const $=s=>document.querySelector(s);
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function save(){if(!S)return;try{S.savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+setInterval(()=>{if(dirty){dirty=false;save()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+let NG={name:'Riverside General',money:250000,starter:true,test:false},confirmNew=0;
+function starterSpecs(){return [['triage','er'],['triage','er'],['office','er'],['office','er'],['obs','er'],['obs','er'],['trauma','er',2],['pharmacy','pharm'],['lab','lab'],['xray','rad'],['us','rad']].map(([t,d,n])=>({t,d,n}))}
+function renderTitle(){const prev=load(),seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-ng="${k}" data-v="${v}" class="${String(NG[k])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+  $('#titleCard').innerHTML=`<div class="logo"><div class="mark"></div><div><h1>Hospital Authority</h1><p>Build a hospital, room by room</p></div></div>
+   ${prev&&prev.world?`<div class="cont"><div><b>${esc(prev.name)}</b><div class="mut">Saved ${new Date(prev.savedAt||Date.now()).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${prev.test?' · Sandbox':''}</div></div><button class="btn primary" data-go="continue">Continue</button></div>`:''}
+   <h2>New hospital</h2>
+   <label class="f" for="ngName">Name</label><input id="ngName" type="text" maxlength="40" value="${esc(NG.name)}" autocomplete="off">
+   <label class="f">Starting money</label>${seg('money',[[100000,'$100k'],[250000,'$250k'],[1000000,'$1M']])}
+   <label class="chk"><input type="checkbox" id="ngStarter" ${NG.starter?'checked':''}> Start with a ready-made Emergency Room, Pharmacy, Laboratory, X-ray and Ultrasound rooms</label>
+   <label class="chk"><input type="checkbox" id="ngTest" ${NG.test?'checked':''}> Sandbox mode: building is free</label>
+   ${prev&&prev.world?'<p class="mut">Starting a new hospital replaces your saved one.</p>':''}
+   <button class="btn primary big" data-go="new">Open the site</button>`;
+  $('#title').classList.add('show')}
+function startGame(){$('#title').classList.remove('show');$('#menu').classList.remove('show');MAP.show(true);MAP.refresh();toast(matchMedia('(max-width:600px)').matches?`Welcome to ${S.name}. Building works on a computer or iPad; here you can look around.`:`Welcome to ${S.name}. Pick a tool at the bottom to start building.`,'good')}
+function newGame(){const name=($('#ngName').value||'').trim().slice(0,40)||'Riverside General';NG.name=name;NG.starter=$('#ngStarter').checked;NG.test=$('#ngTest').checked;
+  S={v:1,name,money:NG.money,test:NG.test,t:0,depts:Object.fromEntries(DEPTS.map(d=>[d.id,{on:true}])),created:Date.now()};
+  MAP.fromSpecs(NG.starter?starterSpecs():[]);save();startGame()}
+function cont(){const o=load();if(!o||!o.world)return;S=o;S.depts=Object.fromEntries(DEPTS.map(d=>[d.id,{on:true}]));MAP.load();startGame()}
+function renderMenu(){$('#menuCard').innerHTML=`<button class="x" data-go="close" aria-label="Close">×</button><div class="logo"><div class="mark"></div><div><h1>${esc(S.name)}</h1><p>Hospital Authority</p></div></div>
+   <div class="srow"><div><b>Sandbox mode</b><p>Building is free while this is on.</p></div><button class="tgl" role="switch" aria-checked="${S.test?'true':'false'}" data-go="sandbox"><span></span></button></div>
+   <div class="srow"><div><b>New hospital</b><p>Go back to the title screen to start over. Your current hospital is replaced when you start a new one.</p></div><button class="btn" data-go="title">Title screen</button></div>
+   <div class="soon"><b>Coming next:</b> patients and staff walking around your hospital.</div>`;$('#menu').classList.add('show')}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-ng]');if(g){NG[g.dataset.ng]=g.dataset.ng==='money'?+g.dataset.v:g.dataset.v;NG.name=$('#ngName').value;NG.starter=$('#ngStarter').checked;NG.test=$('#ngTest').checked;renderTitle();return}
+  const b=e.target.closest('[data-go]');if(!b)return;const a=b.dataset.go;
+  if(a==='new')newGame();else if(a==='continue')cont();else if(a==='close')$('#menu').classList.remove('show');
+  else if(a==='sandbox'){S.test=!S.test;save();renderMenu();MAP.refresh()}
+  else if(a==='title'){save();$('#menu').classList.remove('show');renderTitle()}});
+$('#menuBtn').addEventListener('click',renderMenu);
+$('#menu').addEventListener('click',e=>{if(e.target.id==='menu')$('#menu').classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#menu').classList.contains('show'))$('#menu').classList.remove('show')});
+MAP.init();renderTitle();
+</script>
+</body>
+</html>
