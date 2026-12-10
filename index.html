@@ -2868,7 +2868,7 @@ function lookAt(wx,wy){const v=vsize();cam.x=v.w/2-wx*cam.s;cam.y=v.h/2-wy*cam.s
 function zoomAt(f,sx,sy){const ns=Math.max(fitS*.9,Math.min(2.4,cam.s*f)),wx=(sx-cam.x)/cam.s,wy=(sy-cam.y)/cam.s;cam.s=ns;cam.x=sx-wx*ns;cam.y=sy-wy*ns;clampCam()}
 let topKey='';
 function topInfo(){let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}const k=S.money+'|'+Math.floor(S.t)+'|'+ok+'/'+all+'|'+S.test;if(k===topKey)return;topKey=k;
-  const m=$m('#mMoney');if(m)m.textContent=S.test?'Sandbox':fmt$(S.money);const c=$m('#mClock');if(c)c.textContent=`Day ${gameDay(S.t)} · ${gameClock(S.t)}`;const r=$m('#mRooms');if(r)r.textContent=`${ok}/${all} rooms working`}
+  const m=$m('#mMoney');if(m)m.textContent=S.test?'Sandbox':fmt$(S.money);const c=$m('#mClock');if(c)c.textContent=typeof mapClockText==='function'?mapClockText():`Day ${gameDay(S.t)} · ${gameClock(S.t)}`;const r=$m('#mRooms');if(r)r.textContent=`${ok}/${all} rooms working`}
 function frame(){requestAnimationFrame(frame);if(!shown||!A||!cv)return;topInfo();if(need){need=false;draw();if(miniOn())drawMini()}}
 function miniOn(){return mini&&mini.offsetParent!==null}
 function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)||cv.height!==Math.round(v.h*dpr))resize();
@@ -2982,7 +2982,7 @@ function bindInput(){
   window.addEventListener('keydown',e=>{if(!shown||!S||(e.target.closest&&e.target.closest('input,select,textarea,dialog[open]')))return;const k=e.key.toLowerCase(),st=60;
     if(k==='arrowleft')cam.x+=st;else if(k==='arrowright')cam.x-=st;else if(k==='arrowup')cam.y+=st;else if(k==='arrowdown')cam.y-=st;
     else if(k==='r'){if(tool==='tpl')tplRot=(tplRot+1)%4;else rot=rot>=3?-1:rot+1;renderBar()}else if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();undo()}
-    else if(k==='escape'){if(pickObj!=null){pickObj=null;toast('Move cancelled.')}else if(tool==='look'){S.view=S.lastView&&S.lastView!=='map'?S.lastView:'er';dirty=true;render();return}tool='look';ghost=null;renderBar()}else return;clampCam()});
+    else if(k==='escape'){if(pickObj!=null){pickObj=null;toast('Move cancelled.')}else if(tool==='look'){if(typeof mapEscape==='function')mapEscape();return}tool='look';ghost=null;renderBar()}else return;clampCam()});
   new ResizeObserver(()=>{if(A)resize()}).observe(cv);
   mini.addEventListener('click',e=>{const r=mini.getBoundingClientRect();lookAt((e.clientX-r.left)/r.width*WW,(e.clientY-r.top)/r.height*WH)})}
 function hover(p){const t=tileAt(p);if(tool==='door'||tool==='obj'||tool==='tpl')updateGhost(t,t);else ghost=null;need=true}
@@ -3107,6 +3107,7 @@ function svcBuildNote(v){if(!S.caps)return '';const c=S.caps[v];
   const map={lab:['lab','lab','laboratory','Lab tests'],pharm:['pharm','pharmacy','pharmacy','Dispensing'],path:['path','morgue','autopsy room','Autopsies']}[v];if(!map)return '';
   return c[map[0]]?`<div class="bnote ok"><b>Rooms</b><span>${c[map[0]]} working ${map[2]}${c[map[0]]===1?'':'s'} on the map</span></div>`
     :`<div class="bnote"><b>Rooms</b><span class="warnnote">No working ${map[2]}. ${map[3]} can't happen until you build one.</span>${buildBtn(v,map[1])}</div>`}
+function mapEscape(){S.view=S.lastView&&S.lastView!=='map'?S.lastView:'er';dirty=true;render()}
 
 function render(){
   if(!S){document.getElementById('app').hidden=true;document.getElementById('setup').hidden=false;cloudUI();return}
