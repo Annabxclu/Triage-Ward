@@ -489,6 +489,62 @@ details.help ol{padding-left:18px;margin:8px 0 0;display:grid;gap:4px}
   .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pt{min-width:0}
 }
+/* Build mode: floor plan, tools and room checklist */
+:root{--b-lot:#e8eded;--b-line:#dbe3e2;--b-wall:#33454c;--b-fl:93%;--b-fs:40%;--b-cl:36%}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--b-lot:#16232a;--b-line:#1e3037;--b-wall:#a9bfc4;--b-fl:21%;--b-fs:24%;--b-cl:72%}}
+:root[data-theme="dark"]{--b-lot:#16232a;--b-line:#1e3037;--b-wall:#a9bfc4;--b-fl:21%;--b-fs:24%;--b-cl:72%}
+.bbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
+.bbar .btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bsep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.bz{font-size:12px;min-width:40px;text-align:center}
+.bsum{margin-left:auto;font-size:12px;color:var(--muted)}
+.bro{font-size:13px;color:var(--muted)}
+.bbody{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.bmap{flex:1 1 380px;min-width:0;height:calc(100vh - 250px);min-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--b-lot);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.bpanel{flex:1 1 260px;max-width:380px;min-width:250px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;max-height:calc(100vh - 250px);overflow:auto}
+#bsvg{display:block;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
+#bsvg.tool-room,#bsvg.tool-item,#bsvg.tool-door,#bsvg.tool-sell{touch-action:none;cursor:crosshair}
+.b-lot{fill:var(--b-lot)}.b-line{fill:none;stroke:var(--b-line);stroke-width:1}
+.b-floor,.b-gap{fill:hsl(var(--h) var(--b-fs) var(--b-fl))}
+.b-wall{fill:none;stroke:var(--b-wall);stroke-width:3}
+.b-swing{fill:none;stroke:var(--b-wall);stroke-width:1;stroke-dasharray:2 2;opacity:.6}
+.b-tag{fill:var(--panel);opacity:.92}
+.b-lbl{font:700 9px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:hsl(var(--h) var(--b-fs) var(--b-fl));stroke-width:3px;stroke-linejoin:round;pointer-events:none}.b-code{font-family:var(--f-sign);font-size:10px;letter-spacing:.04em;fill:hsl(var(--h) 45% var(--b-cl))}
+.b-ok{fill:var(--green)}.b-warn{fill:var(--amber)}
+.b-bang{font:700 9px var(--f-body);fill:#fff}
+.broom{cursor:pointer}
+.bg-ok{fill:rgba(43,120,56,.14);stroke:var(--green);stroke-width:2;stroke-dasharray:6 4}
+.bg-bad{fill:rgba(192,38,45,.14);stroke:var(--red);stroke-width:2;stroke-dasharray:6 4}
+.bg-tile{fill:rgba(11,122,114,.18);stroke:var(--accent);stroke-width:2}
+.bg-sel{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:8 5;pointer-events:none}
+.b-glbl{font:600 12px var(--f-mono);fill:var(--ink)}
+.bh{font-family:var(--f-sign);font-size:20px;text-transform:uppercase;letter-spacing:.03em;margin:0 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bh .mono{font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;font-family:var(--f-mono)}
+.bh4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.bp{font-size:14px;line-height:1.45;margin:0 0 10px}
+.bstat{font-size:14px;font-weight:700;padding:7px 10px;border-radius:6px;margin:6px 0 8px}
+.bstat.ok{background:var(--green-bg);color:var(--green)}.bstat.bad{background:var(--amber-bg);color:var(--amber)}
+.bchk{list-style:none;margin:0;padding:0;display:grid}
+.bchk li{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.bchk .bic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;color:#fff}
+.bchk li.ok .bic{background:var(--green)}.bchk li.bad .bic{background:var(--red)}.bchk li.warn .bic{background:var(--amber)}
+.bchk .bl{flex:1;min-width:0}.bchk .mono{font-size:12px;color:var(--muted)}
+.btn.xs{font-size:12px;padding:4px 8px}
+.bitems,.bdepts,.brooms{display:flex;flex-wrap:wrap;gap:6px}
+.bfoot{margin-top:14px}
+.btypes{display:grid;gap:10px}
+.btype{border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.bth{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}.bth .mono{font-size:11px;color:var(--muted)}
+.bneeds{font-size:13px;color:var(--muted);margin:4px 0 6px;line-height:1.4}
+.bdept{margin:12px 0}.bdh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+.bchip{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+.bchip.ok{border-color:transparent;background:var(--green-bg);color:var(--green)}.bchip.bad{border-color:transparent;background:var(--amber-bg);color:var(--amber)}
+.bnote{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 12px}
+.bnote.ok{border-color:transparent;background:var(--green-bg)}
+.bnote .sep{color:var(--muted)}.bnote-s{flex-basis:100%;font-size:13px;color:var(--muted)}
+.chip.off{opacity:.45;text-decoration:line-through}
+@media (max-width:900px){.bmap{height:60vh}.bpanel{max-width:none;max-height:none}}
+@media (max-width:600px){.bmap{height:55vh;min-height:300px}}
 </style>
 
 </head>
@@ -1575,6 +1631,7 @@ function fresh(name){
   erInit();insInit();S.next=nextGap();
   /* Pharmacy, Laboratory and Radiology are open from the start with one staff member each */
   S.depts.pharm.on=true;S.depts.pharm.lead=1;S.depts.lab.on=true;S.depts.rad.on=true;hireNamed('labtech','lab');hireNamed('radtech','rad');
+  initBuild(false);
   arrive();
   log(`${name} opened its doors. The ER, Pharmacy, Laboratory and Radiology are staffed and ready.`,'good');
 }
@@ -1805,16 +1862,16 @@ function busyCount(d){let n=0;for(const k in S.P){const p=S.P[k];if(p.busy&&p.bu
 function bedsUsed(d){const D=S.depts[d];let n=(D.adm||[]).length;for(const k in S.P){const p=S.P[k];if(p.busy&&p.busy.k==='treat'&&p.busy.d===d&&cond(p).los&&!p.adm)n++}return n}
 function canWork(d){const D=S.depts[d];return D&&D.on&&D.lead>0&&busyCount(d)<D.lead}
 function dur(min,d){const D=S.depts[d];const cut=evtActive('students')&&DEPT[d]&&DEPT[d].kind==='clinic'?.25:0;return Math.max(1,Math.round(min*(1-cut)))}
-function examOK(p,x){if(examHere(x,p.loc))return true;if(isHosp(p)){const l=lrOf(x);return !!(l&&S.depts[l].on)}return false}
+function examOK(p,x){if(examHere(x,p.loc))return true;if(isHosp(p)){const l=lrOf(x);return !!(l&&S.depts[l].on&&lrHas(l,x))}return false}
 function examHere(x,d){const e=EXAMS[x];if(!d||!DEPT[d])return false;if(e.depts==='basic')return DEPT[d].kind==='clinic';if(e.depts.includes(d))return true;
-  if(d==='icu')return ['lab','rad'].some(l=>e.depts.includes(l)&&S.depts[l]&&S.depts[l].on); /* ICU samples and portable scans at the bedside */
+  if(d==='icu')return ['lab','rad'].some(l=>e.depts.includes(l)&&S.depts[l]&&S.depts[l].on&&lrHas(l,x)); /* ICU samples and portable scans at the bedside */
   return false}
 const lrOf=x=>{const e=EXAMS[x];return Array.isArray(e.depts)?['lab','rad'].find(l=>e.depts.includes(l)):null};
 
 /* ---------- actions ---------- */
 function stopExam(p){const x=p.busy.x;p.busy=null;p.tq=p.tq||[];if(!p.tq.includes(x)&&!(x in p.res))p.tq.unshift(x);p.v++;dirty=true;log(`${EXAMS[x].name} stopped: ${pname(p)} collapsed. It will rerun once they're stable.`,'warn')}
 function startExam(p,x){
-  const e=EXAMS[x];if(p.busy||p.inW||(x in p.res)||!examOK(p,x)||!erExamOK(p,x)||!canRun(p))return;
+  const e=EXAMS[x];if(p.busy||p.inW||(x in p.res)||!examOK(p,x)||!erExamOK(p,x)||!roomFree(p,x)||!canRun(p))return;
   p.busy={k:'exam',x,d:p.loc,start:S.t,end:S.t+dur(e.min,p.loc)};p.v++;dirty=true;
 }
 function queueExam(p,x){
@@ -1823,7 +1880,7 @@ function queueExam(p,x){
 }
 function tryNext(p){
   if(!p.tq||!p.tq.length||p.busy||p.inW||!DEPT[p.loc])return;
-  p.tq=p.tq.filter(x=>examOK(p,x)&&!(x in p.res));const nx=p.tq.find(x=>erExamOK(p,x));if(!nx||!canRun(p))return;
+  p.tq=p.tq.filter(x=>examOK(p,x)&&!(x in p.res));const nx=p.tq.find(x=>erExamOK(p,x)&&roomFree(p,x));if(!nx||!canRun(p))return;
   p.tq.splice(p.tq.indexOf(nx),1);startExam(p,nx);
 }
 function startTreat(p){
@@ -1876,14 +1933,14 @@ function startStab(p){
   p.busy={k:'stab',d:p.loc,start:S.t,end:S.t+4};p.v++;dirty=true;
 }
 function startAutopsy(p){
-  if(p.busy||p.autopsy||!canWork('path'))return;
+  if(p.busy||p.autopsy||!canWork('path')||!hasRoom('path','path'))return;
   p.busy={k:'autopsy',d:'path',start:S.t,end:S.t+dur(30,'path')};p.v++;dirty=true;
 }
 /* a diagnosis needs evidence: half the case's findings, at least one from an exam or test, plus a lab or imaging result if the case has one */
 const isLR=x=>{const d=EXAMS[x]&&EXAMS[x].depts;return Array.isArray(d)&&(d.includes('lab')||d.includes('rad'))};
 function evidence(p){const c=cond(p),L=p.loc;
   /* only findings the tests available here (plus the Lab and Radiology) can reveal count, so every case can be confirmed where it is treated */
-  const reach=i=>{const f=c.F[i];if(f.pres||p.rev.includes(i))return true;if(examOK(p,f.x))return true;const l=lrOf(f.x);return !!(l&&isFlow(L)&&S.depts[l]&&S.depts[l].on)};
+  const reach=i=>{const f=c.F[i];if(f.pres||p.rev.includes(i))return true;if(examOK(p,f.x))return true;const l=lrOf(f.x);return !!(l&&isFlow(L)&&S.depts[l]&&S.depts[l].on&&lrHas(l,f.x))};
   const R=c.F.map((f,i)=>i).filter(reach);const tot=R.length,need=Math.ceil(tot/2),got=p.rev.length;
   const hasLR=R.some(i=>!!lrOf(c.F[i].x)),gotLR=p.rev.some(i=>!!lrOf(c.F[i].x));
   const hasT=R.some(i=>!c.F[i].pres),gotT=p.rev.some(i=>!c.F[i].pres);
@@ -1896,9 +1953,9 @@ function relevantExams(p){const L=p.loc,c0=cond(p);const LK=likely(p);
   Object.keys(p.res).forEach(x=>want.add(x));(p.tq||[]).forEach(x=>want.add(x));(p.orders||[]).forEach(x=>want.add(x));
   const here=[],lab=[],rad=[];const docOK=isHosp(p)?true:isFlow(L)?p.stage==='dx'&&!!p.doc:isICU(L)?!!p.doc:false;
   EXAM_ORDER.forEach(x=>{if(!want.has(x))return;if(examOK(p,x)&&erExamOK(p,x)){here.push(x);return}
-    const l=lrOf(x);if(l&&docOK&&isFlow(L)){(l==='lab'?lab:rad).push(x)}});
+    const l=lrOf(x);if(l&&docOK&&isFlow(L)&&lrHas(l,x)){(l==='lab'?lab:rad).push(x)}});
   return {here,lab,rad,docOK}}
-function nextLR(p){return ['lab','rad'].find(d=>S.depts[d].on&&ordersHere(p,d).length)}
+function nextLR(p){return ['lab','rad'].find(d=>S.depts[d].on&&ordersHere(p,d).some(x=>lrHas(d,x)))}
 /* after the doctor's exams, patients with Lab/Radiology orders go there automatically and come back when done */
 function autoRoute(){Object.values(S.P).forEach(p=>{if(p.busy||p.inW||(p.tq&&p.tq.length)||p.adm||p.treated)return;
   if(isFlow(p.loc)&&p.stage==='dx'&&p.dx!==p.c){const d=nextLR(p);if(d&&space(d,p)){const from=p.loc;sendTo(p,d);if(p.loc===d){p.from=from;log(`${pname(p)} went to ${DEPT[d].name} for ordered tests.`)}}}
@@ -1945,7 +2002,7 @@ function toPharmOrHome(p){
   else{log(`${pname(p)} went home with a paper prescription${P.on?' (pharmacy full)':''}.`);gone(p)}
 }
 function dispense(p,ids){
-  if(!S.depts.pharm.lead)return;const c=cond(p);const need=new Set(c.rx);
+  if(!S.depts.pharm.lead)return;if(!hasRoom('pharm','pharm')){toast('Build a working pharmacy room first.','warn');return}const c=cond(p);const need=new Set(c.rx);
   let good=0,bad=0,rev=0;ids.forEach(id=>{if(need.has(id)){good++;rev+=MEDS[id].price}else bad++});
   const missed=c.rx.length-good;rev=Math.round(rev*p.cov);S.money+=rev;S.st.revenue+=rev;
   if(!missed&&!bad){S.st.rx=(S.st.rx||0)+1;rep(2);log(`Pharmacy: perfect prescription for ${pname(p)}. +${fmt$(rev)}`,'good');toast(`Perfect prescription · +${fmt$(rev)}`,'good')}
@@ -2048,13 +2105,14 @@ function renderSide(){
       <button class="btn sm" data-act="tfinish">Finish all timers</button><button class="btn sm" data-act="tclear">Clear all queues</button><button class="btn sm" data-act="tevent">Random event</button><button class="btn sm" data-act="tevtend">End event</button></div>
       <label for="testCond">Add a patient</label><div class="tline"><select id="testCond"><option value="">Random</option>${DEPTS.filter(d=>groups[d.id]).map(d=>`<optgroup label="${esc(d.name)}">${groups[d.id].sort((a,b)=>a[0].localeCompare(b[0])).map(([n,i])=>`<option value="${i}" ${String(i)===testCond?'selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn sm primary" data-act="tspawn">Add</button></div></div>`}
   let opts=`<optgroup label="Administration"><option value="book" ${S.view==='book'?'selected':''}>Casebook (${CONDS.filter(c=>BOOK[c.n]).length}/${CONDS.length})</option>`,needAll=0;
-  h+=`<div class="dirwrap"><h3>Floor directory</h3><details class="lockgrp navgrp" id="officeGrp" ${officeOpen?'open':''}><summary><span>Administration</span><span class="mono">4</span></summary><div class="nav open-list">`;
+  h+=`<div class="dirwrap"><h3>Floor directory</h3><details class="lockgrp navgrp" id="officeGrp" ${officeOpen?'open':''}><summary><span>Administration</span><span class="mono">5</span></summary><div class="nav open-list">`;
   h+=item('book','BOOK','Casebook',`${CONDS.filter(c=>BOOK[c.n]).length}/${CONDS.length}`,280,0);
   const ptAll=Object.values(S.P).filter(p=>p.loc!=='morgue'),ptIdle=ptAll.filter(p=>needsAction(p)).length;
   h+=item('pts','PTS','Patients',`<span class="${ptIdle?'idle':''}" title="${ptIdle} need${ptIdle===1?'s':''} you · ${ptAll.length} total">${ptIdle}/${ptAll.length}</span>`,200,0,0);opts+=`<option value="pts" ${S.view==='pts'?'selected':''}>Patients (${ptIdle}/${ptAll.length})</option>`;
   {const stN=allStaff().length+DEPTS.filter(d=>S.depts[d.id].on&&!hasNamedClin(d.id)&&!NAMED_ROLE[d.id]).reduce((n,d)=>n+(S.depts[d.id].lead||0),0);
    h+=item('staff','STAF','Staff',`<span title="${stN} on staff">${stN}</span>`,150,0,0);opts+=`<option value="staff" ${S.view==='staff'?'selected':''}>Staff (${stN})</option>`}
-  {const a=insOn().length;h+=item('ins','INS','Insurance',`<span title="${perDay()} patients per day">${a}/${INS.length}</span>`,45,0,0);opts+=`<option value="ins" ${S.view==='ins'?'selected':''}>Insurance (${a}/${INS.length})</option></optgroup><optgroup label="Open departments">`}
+  {const a=insOn().length;h+=item('ins','INS','Insurance',`<span title="${perDay()} patients per day">${a}/${INS.length}</span>`,45,0,0);if(S.build){const bt=S.build.rooms.length,bo=S.build.rooms.filter(r=>roomEval(r).ok).length;h+=item('build','BLD','Build',`<span title="${bo} of ${bt} rooms working">${bo}/${bt}</span>`,30,0,0);opts+=`<option value="build" ${S.view==='build'?'selected':''}>Build (${bo}/${bt})</option>`}
+   opts+=`<option value="ins" ${S.view==='ins'?'selected':''}>Insurance (${a}/${INS.length})</option></optgroup><optgroup label="Open departments">`}
   h+=`</div></details><details class="lockgrp navgrp" id="openGrp" ${openOpen?'open':''}><summary><span>Open departments</span><span class="mono">${on.length}</span></summary><div class="nav open-list">`;
   on.forEach(d=>{const D=S.depts[d.id];const all=d.kind==='path'?[...S.morgue]:[...D.q,...D.w,...(D.tri||[]),...(D.dxr||[]),...(D.adm||[])];const idle=all.filter(i=>S.P[i]&&needsAction(S.P[i])).length;needAll+=idle;{const r=redIn(all),cl=colIn(all);opts+=`<option value="${d.id}" ${S.view===d.id?'selected':''}>${cl?'⚠ ':r?'❗':''}${esc(d.name)} (${idle}/${all.length})</option>`}h+=item(d.id,d.code,d.name,`<span class="${idle?'idle':''}" title="${idle} need${idle===1?'s':''} you · ${all.length} total">${idle}/${all.length}</span>`,d.hue,redIn(all),colIn(all))});
   h+=`</div></details><div class="wardpick"><label for="wardSel">Go to</label><select id="wardSel">${opts}</optgroup>${S.depts[S.view]&&!S.depts[S.view].on?`<option value="${S.view}" selected>${esc(DEPT[S.view].name)} (locked)</option>`:''}</select>${needAll?`<span class="wneed">${needAll} need${needAll===1?'s':''} you</span>`:''}</div></div><details class="lockgrp" id="lockGrp" ${lockedOpen?'open':''}><summary><span>Locked departments</span><span class="mono">${off.length}</span></summary><div class="nav">`;
@@ -2130,7 +2188,7 @@ function recoveryZone(v){const D=S.depts[v],nb=D.beds||0,o=isObs(v);
   const need=wardNeed(v),have=staffN(v,'nurse'),short=wardShort(v);
   return `<section class="zone"><div class="zone-h"><h2>${o?'Observation rooms':'Hospital beds'}</h2><span class="cap">${D.adm.length}/${nb} · ${fmt$(roomRate(v))} per ${fmtDur(DAY)}</span>
     <span class="note">${o?'Patients who need monitoring stay here after treatment, then you discharge them.':'Hospitalize patients for tests, or keep them here after treatment or surgery, then discharge them.'} <span class="${short?'warnnote':''}">Nurses on ward: ${have}/${need||0} needed${short?' · short, patients may collapse':''}.</span></span>
-    <button class="btn sm" data-act="addbed" data-d="${v}" ${nb>=BEDMAX||S.money<BED_COST?'disabled':''}>${nb>=BEDMAX?(o?'Max rooms':'Max beds'):`${o?'Add room':'Add bed'} · ${fmt$(BED_COST)}`}</button></div>
+    ${buildBtn(v,o?'obs':'ward',o?'Build observation room':'Build ward or add beds')}</div>
     ${slots(D.adm,nb,o?'Observation':'Recovery')}</section>`}
 function staffRowHTML(v){const d=DEPT[v],D=S.depts[v],role=leadRole(v);
   return `<div class="staffrow">
@@ -2148,7 +2206,7 @@ function icuView(){const d=DEPT.icu,D=S.depts.icu,used=D.dxr.length+D.adm.length
    ${staffLink('icu')}
    <section class="zone"><div class="zone-h"><h2>ICU beds</h2><span class="cap">${used}/${D.beds} · ${fmt$(roomRate('icu'))} per ${fmtDur(DAY)} of recovery</span>
      <span class="note">Patients stay in the same bed through treatment and recovery.</span>
-     <button class="btn sm" data-act="addicubed" ${D.beds>=ICU_MAX||S.money<ICU_BED_COST?'disabled':''}>${D.beds>=ICU_MAX?'Max beds':`Add bed · ${fmt$(ICU_BED_COST)}`}</button></div>
+     ${buildBtn('icu','icu','Build ICU ward or add beds')}</div>
      ${slots([...D.dxr,...D.adm],D.beds,'ICU bed')}</section>`}
 function icuFlowHTML(p){const D=S.depts.icu;const b=p.busy?'disabled':'';
   const btns=role=>{const fr=freeStaff(role,'icu');return fr.length?fr.map(x=>`<button class="btn sm" data-act="assign" data-s="${x.id}" ${b}>Assign ${esc(staffName(x))}</button>`).join(''):`<span class="empty-note">All ICU ${role}s are busy.</span>`};
@@ -2163,17 +2221,17 @@ function apptZone(){const up=(S.appts||[]).filter(a=>a.at>S.t&&a.at<=S.t+APPT_BL
 function erView(v='er'){const d=DEPT[v],D=S.depts[v],er=v==='er';
   const roster=role=>D.staff.filter(x=>x.role===role).map(x=>{const w=staffBusyWith(x.id);
     return `<div class="person ${w?'busy':''} ${isSick(x)?'sick':''}"><span class="pdot"></span><span class="pn">${esc(staffName(x))}</span><span class="ps">${w?`with ${esc(pname(w))}`:isSick(x)?'Out sick':'Free'}</span>${w?'':`<button class="xs" data-act="erfire" data-s="${x.id}" aria-label="Let ${esc(staffName(x))} go" title="Let go">×</button>`}</div>`}).join('')||'<span class="empty-note">Nobody on staff.</span>';
-  const addRoom=(k,n)=>`<button class="btn sm" data-act="addroom" data-d="${v}" data-k="${k}" ${n>=ROOMMAX||S.money<ROOM_COST?'disabled':''}>${n>=ROOMMAX?'Max rooms':`Add room · ${fmt$(ROOM_COST)}`}</button>`;
+  const addRoom=(k,n)=>buildBtn(v,k==='tri'?'triage':'office');
   return `<div class="dhead"><div class="dtitle"><span class="badge" style="--h:${d.hue}">${d.code}</span><div><h1>${esc(d.name)}</h1>
      <p>Queue, then a triage room with a nurse, then the waiting room or a diagnostic room with a doctor.</p></div></div></div>
    ${staffLink(v)}
    ${v==='clinic'?apptZone():''}
-   ${er?`<section class="zone trauma"><div class="zone-h"><h2>🚑 Trauma bays</h2><span class="cap">${D.trauma.length}/${D.traumaBeds}</span><span class="note">Ambulance patients arrive here collapsing. A free ER doctor stabilizes them, then works them up like a diagnostic room.</span><button class="btn sm" data-act="addbay" ${D.traumaBeds>=TRAUMA_MAX||S.money<TRAUMA_COST?'disabled':''}>${D.traumaBeds>=TRAUMA_MAX?'Max bays':`Add bay · ${fmt$(TRAUMA_COST)}`}</button></div>${slots(D.trauma,D.traumaBeds,'Bay')}</section>`:''}
+   ${er?`<section class="zone trauma"><div class="zone-h"><h2>🚑 Trauma bays</h2><span class="cap">${D.trauma.length}/${D.traumaBeds}</span><span class="note">Ambulance patients arrive here collapsing. A free ER doctor stabilizes them, then works them up like a diagnostic room.</span>${buildBtn('er','trauma')}</div>${slots(D.trauma,D.traumaBeds,'Bay')}</section>`:''}
    <section class="zone"><div class="zone-h"><h2>${er?'ER queue':'Queue'}</h2><span class="cap">${D.q.length}/${QMAX}</span><span class="note">Waiting for a triage room.</span></div>${slots(D.q,QMAX,'Spot','No one waiting')}</section>
    <section class="zone"><div class="zone-h"><h2>Triage rooms</h2><span class="cap">${D.tri.length}/${D.triRooms}</span><span class="note">Assign a nurse to run the first tests.</span>${addRoom('tri',D.triRooms)}</div>${slots(D.tri,D.triRooms,'Triage')}</section>
    <section class="zone"><div class="zone-h"><h2>Waiting room</h2><span class="cap">${D.w.length}/${WMAX}</span><span class="note">Triaged, waiting for a doctor.</span></div>${slots(D.w,WMAX,'Seat','Empty')}</section>
    <section class="zone"><div class="zone-h"><h2>Diagnostic rooms</h2><span class="cap">${D.dxr.length}/${D.dxRooms}</span><span class="note">Assign a doctor to examine, diagnose and treat.</span>${addRoom('dx',D.dxRooms)}</div>${slots(D.dxr,D.dxRooms,'Room')}</section>
-   ${hasOR(v)?`<section class="zone"><div class="zone-h"><h2>Operating rooms</h2><span class="cap">${orIds(v).length}/${D.orRooms||0}</span><span class="note">Surgery needs a surgeon, anesthesiologist and nurse.${preopIds(v).length?` ${preopIds(v).length} waiting for surgery.`:''}</span><button class="btn sm" data-act="addor" data-d="${v}" ${(D.orRooms||0)>=ORMAX||S.money<OR_COST?'disabled':''}>${(D.orRooms||0)>=ORMAX?'Max ORs':`Add OR · ${fmt$(OR_COST)}`}</button></div>${(D.orRooms||0)?slots(orIds(v),D.orRooms,'OR'):'<div class="slots"><div class="slot-empty">No operating room yet</div></div>'}</section>`:''}
+   ${hasOR(v)?`<section class="zone"><div class="zone-h"><h2>Operating rooms</h2><span class="cap">${orIds(v).length}/${D.orRooms||0}</span><span class="note">Surgery needs a surgeon, anesthesiologist and nurse.${preopIds(v).length?` ${preopIds(v).length} waiting for surgery.`:''}</span>${buildBtn(v,'or')}</div>${(D.orRooms||0)?slots(orIds(v),D.orRooms,'OR'):'<div class="slots"><div class="slot-empty">No operating room yet</div></div>'}</section>`:''}
    ${v==='clinic'?'':recoveryZone(v)}`}
 function erFlowHTML(p){const D=S.depts[p.loc];let h='';const b=p.busy?'disabled':'';const qn=qName(p.loc);
   const pickBtns=(role)=>{const fr=freeStaff(role,p.loc);return fr.length?fr.map(x=>`<button class="btn sm" data-act="assign" data-s="${x.id}" ${b}>Assign ${esc(staffName(x))}</button>`).join(''):`<span class="empty-note">All ${role}s are busy${role==='doctor'?'. The patient keeps the room until one is free.':'.'}</span>`};
@@ -2268,6 +2326,7 @@ function renderMain(){
   if(v==='pts'){mainMode='pts';m.innerHTML=patientsHTML()+logHTML();return}
   if(v==='staff'){mainMode='staff';m.innerHTML=staffHTML();return}
   if(v==='ins'){mainMode='ins';m.innerHTML=insHTML();return}
+  if(v==='build'&&S.build){renderBuild(m);return}
   if(v==='book'){
     if(mainMode!=='book'){m.innerHTML=`<div class="dhead"><div class="dtitle"><span class="badge" style="--h:280">BOOK</span><div><h1>Casebook</h1>
       <p>Every condition you confirm, misdiagnose or autopsy is recorded here with its findings, tests and standard prescription. Starting a new game clears it.</p></div></div></div>
@@ -2297,9 +2356,9 @@ function renderMain(){
       const role=leadRole(v);
       h+=`<div class="dhead"><div class="dtitle"><span class="badge" style="--h:${d.hue}">${d.code}</span><div><h1>${esc(d.name)}</h1>
         <p>${D.lead?`${busyCount(v)} of ${D.lead} ${role[0].toLowerCase()} busy`:`<span class="pr-r">No ${role[0].toLowerCase()} on staff. Hire one to start work.</span>`}</p></div></div>
-        </div>${staffLink(v)}`;
+        </div>${staffLink(v)}${svcBuildNote(v)}`;
       const ex=EXAM_ORDER.filter(x=>Array.isArray(EXAMS[x].depts)&&EXAMS[x].depts.includes(v));
-      if(d.kind!=='pharm'&&d.kind!=='path')h+=`<div class="tests"><span>Tests here:</span>${d.kind==='clinic'?'<span class="chip">Basic exams</span>':''}${ex.map(x=>`<span class="chip">${esc(EXAMS[x].name)}</span>`).join('')}</div>`;
+      if(d.kind!=='pharm'&&d.kind!=='path')h+=`<div class="tests"><span>Tests here:</span>${d.kind==='clinic'?'<span class="chip">Basic exams</span>':''}${ex.map(x=>`<span class="chip${lrHas(v,x)?'':' off'}" ${lrHas(v,x)?'':`title="Needs a ${v==='rad'?MODN[MOD(x)].toLowerCase():'working laboratory'}"`}>${esc(EXAMS[x].name)}</span>`).join('')}</div>`;
       if(d.kind==='path'){
         h+=`<section class="zone"><div class="zone-h"><h2>Morgue</h2><span class="cap">${S.morgue.length}/${QMAX}</span><span class="note">Patients who die here end up in the morgue. Coroners, families and the police also send bodies for autopsy, about ${AUT_PER_DAY} a day, paying ${fmt$(AUT_FEE)} each if you finish before the request expires.</span></div>${slots(S.morgue,QMAX,'Drawer')}</section>`;
       } else {
@@ -2343,14 +2402,14 @@ function chartHTML(p){
     else if(p.autopsy)h+=`<div class="sec"><div class="callout"><b>Cause of death:</b> ${esc(c.n)}. Treated in ${esc(c.t.map(t=>DEPT[t].name).join(' or '))}.</div>
       <ul class="findings">${c.F.map(f=>`<li>${esc(f.l)}<span class="src">${esc(EXAMS[f.x].name)}</span></li>`).join('')}</ul>
       <button class="btn" data-act="release">Release body</button></div>`;
-    else h+=`<div class="sec"><button class="btn primary" data-act="autopsy" ${canWork('path')?'':'disabled'}>Perform autopsy · 30 minutes</button>
-      ${S.depts.path.lead?'':'<span class="empty-note">Hire a pathologist first.</span>'}</div>`;
+    else h+=`<div class="sec"><button class="btn primary" data-act="autopsy" ${canWork('path')&&hasRoom('path','path')?'':'disabled'}>Perform autopsy · 30 minutes</button>
+      ${S.depts.path.lead?'':'<span class="empty-note">Hire a pathologist first.</span>'}${hasRoom('path','path')?'':'<span class="empty-note">Build a working autopsy room first.</span>'}</div>`;
     return h;
   }
 
   if(L==='pharm'){
     h+=`<div class="sec rxpin"><div class="callout good"><b>Diagnosis:</b> ${esc(c.n)}<br>Treated: ${esc(c.tx[0])}<div class="rxlist"><b>Medication to dispense:</b><ul>${c.rx.map(r=>`<li>${esc(MEDS[r].name)} <span class="mt">${MEDS[r].type}</span></li>`).join('')}</ul></div></div>
-      <div class="rxgo"><span class="mono" id="rxSel">0 selected</span><button class="btn primary" data-act="dispense" ${S.depts.pharm.lead?'':'disabled'}>Dispense</button></div>${S.depts.pharm.lead?'':'<span class="empty-note">Hire a pharmacist to dispense.</span>'}</div>
+      <div class="rxgo"><span class="mono" id="rxSel">0 selected</span><button class="btn primary" data-act="dispense" ${S.depts.pharm.lead&&hasRoom('pharm','pharm')?'':'disabled'}>Dispense</button></div>${S.depts.pharm.lead?'':'<span class="empty-note">Hire a pharmacist to dispense.</span>'}${hasRoom('pharm','pharm')?'':'<span class="empty-note">Build a working pharmacy room to dispense.</span>'}</div>
      <div class="sec"><h3>Dispense medication <span>pick what they need</span></h3><div class="medsearch"><label for="medQ" class="sr">Search medicines</label><input id="medQ" type="search" placeholder="Search OTC and Rx medicines…" value="${esc(medQ)}" autocomplete="off"><span class="cap mono" id="medCount"></span></div><p class="empty-note" id="medNone" hidden>No medicines match.</p><div class="meds">`;
     ['OTC','Rx'].forEach(t=>{const n=Object.values(MEDS).filter(m=>m.type===t).length;h+=`<details class="medgrp" data-g="${t}" ${medOpen.has(t)?'open':''}><summary>${t==='OTC'?'Over the counter':'Prescription'}<span class="mono">${n} items</span></summary><div class="meds">`;
       Object.values(MEDS).filter(m=>m.type===t).sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{
@@ -2492,10 +2551,356 @@ function renderAlerts(){const el=document.getElementById('alerts');const ps=Obje
   if(!ps.length&&!ev){el.hidden=true;el.innerHTML='';return}el.hidden=false;
   el.innerHTML=(ev?`<div class="alert evt"><span class="edot">📣</span><span><b>${esc(ev.name)}</b> · ${esc(ev.desc)}${ev.rate?` <span class="mono">(${ev.rate>0?'+':''}${Math.round(ev.rate*100)}% patients)</span>`:''}</span><span class="mono evleft" data-evt="1"></span></div>`:'')+ps.map(p=>{const where=p.loc==='rec'?'Reception':`${DEPT[p.loc].name}${p.stage?' · '+(stageName(p)||''):''}`;
     return `<div class="alert"><span class="adot"></span><span><b>${esc(pname(p))}</b> collapsed in ${esc(where)} · <span class="mono" data-dlt="${p.id}"></span> left</span><button class="btn sm" data-act="goto" data-pid="${p.id}">Open</button></div>`}).join('')}
+/* ================= BUILD MODE: draw rooms on a grid, furnish them, and they give each department its capacity ================= */
+const TILE=24,LOT_W=80,LOT_H=50,TILE_COST=50,DOOR_COST=200,REFUND=0.5,ROOM_MAX_AREA=240;
+const IT={
+ examtable:['Exam table',1,2,1200,'bed','#e3edf3'],
+ desk:['Desk',2,1,500,'desk','#c9a878'],
+ chair:['Office chair',1,1,150,'chair','#4a5a63'],
+ pchair:['Patient chair',1,1,120,'chair','#6fa59d'],
+ sink:['Sink',1,1,400,'sink','#e8eff2'],
+ cabinet:['Supply cabinet',1,1,300,'shelf','#b9c6ca'],
+ bed:['Hospital bed',1,2,2000,'bed','#ffffff'],
+ nightstand:['Bedside cabinet',1,1,200,'box','#d8c6a6'],
+ monitor:['Patient monitor',1,1,1200,'machine','#2f3e45'],
+ traumabed:['Trauma bed',1,2,2500,'bed','#fff1f1'],
+ defib:['Defibrillator',1,1,1500,'machine','#b3262d'],
+ optable:['Operating table',1,2,4000,'bed','#d3e7ee'],
+ surglight:['Surgical light',1,1,1500,'lamp','#ffe79a'],
+ anesth:['Anesthesia machine',1,1,3000,'machine','#3b6ea8'],
+ scrubsink:['Scrub sink',2,1,600,'sink','#e8eff2'],
+ instcart:['Instrument cart',1,1,400,'cart','#9fb0b6'],
+ icubed:['ICU bed',1,2,3000,'bed','#eef6ff'],
+ vent:['Ventilator',1,1,2500,'machine','#4b7f8c'],
+ labbench:['Lab bench',2,1,600,'desk','#e6dde1'],
+ analyzer:['Blood analyzer',1,1,3000,'machine','#7b4a63'],
+ microscope:['Microscope',1,1,800,'scope','#8f9ca0'],
+ centrifuge:['Centrifuge',1,1,700,'round','#a9b8bd'],
+ xray:['X-ray machine',2,2,6000,'xray','#b7c9b2'],
+ ctrl:['Control desk',2,1,800,'desk','#8fa1a7'],
+ usm:['Ultrasound machine',1,1,4000,'machine','#5f7f88'],
+ ct:['CT scanner',2,3,15000,'ring','#dfe6e9'],
+ mri:['MRI scanner',3,3,25000,'ring','#d6deef'],
+ counter:['Pharmacy counter',2,1,800,'desk','#c8c0e0'],
+ medshelf:['Medicine shelf',2,1,500,'shelf','#d9d3ee'],
+ autopsy:['Autopsy table',1,2,2500,'bed','#cfd6d8'],
+ cooler:['Body cooler',2,1,2000,'shelf','#aeb9bc'],
+ plant:['Plant',1,1,60,'plant','#4f9a5c'],
+};
+Object.keys(IT).forEach(k=>{const a=IT[k];IT[k]={id:k,n:a[0],w:a[1],h:a[2],p:a[3],s:a[4],c:a[5]}});
+/* room types: minimum size, required items, items needed per bed, optional extras, and what a working room gives its department */
+const RT={
+ triage:{n:'Triage room',s:'Triage',min:[3,3],for:'flow',req:{examtable:1,sink:1,cabinet:1},opt:['pchair','desk','chair'],cap:'tri',max:{examtable:1}},
+ office:{n:"Doctor's office",s:'Office',min:[3,4],for:'flow',req:{desk:1,chair:1,pchair:1,examtable:1,sink:1},opt:['cabinet'],cap:'dx',max:{examtable:1}},
+ obs:{n:'Observation room',s:'Obs.',min:[3,3],for:'obs',req:{bed:1,monitor:1,sink:1},opt:['pchair','nightstand'],cap:'beds',max:{bed:1}},
+ ward:{n:'Ward',s:'Ward',min:[4,4],for:'ward',req:{bed:1,sink:1},per:{nightstand:'bed'},opt:['monitor','pchair'],cap:'beds',count:'bed',max:{bed:8}},
+ trauma:{n:'Trauma room',s:'Trauma',min:[3,4],for:'er',req:{traumabed:1,defib:1,sink:1},per:{monitor:'traumabed'},opt:['instcart'],cap:'trauma',count:'traumabed',max:{traumabed:6}},
+ or:{n:'Operating room',s:'OR',min:[4,5],for:'or',req:{optable:1,surglight:1,anesth:1,scrubsink:1,instcart:1},opt:['monitor'],cap:'or',max:{optable:1}},
+ icu:{n:'ICU ward',s:'ICU',min:[4,4],for:'icu',req:{icubed:1,vent:1,sink:1},per:{monitor:'icubed'},cap:'icu',count:'icubed',max:{icubed:10}},
+ lab:{n:'Laboratory',s:'Lab',min:[4,4],for:'lab',req:{labbench:1,analyzer:1,microscope:1,centrifuge:1,sink:1},opt:['cabinet','chair'],cap:'lab'},
+ xray:{n:'X-ray room',s:'X-ray',min:[4,4],for:'rad',req:{xray:1,ctrl:1},opt:['cabinet'],cap:'xray',max:{xray:1}},
+ us:{n:'Ultrasound room',s:'Ultrasound',min:[3,3],for:'rad',req:{usm:1,examtable:1},opt:['chair'],cap:'us',max:{usm:1}},
+ ct:{n:'CT room',s:'CT',min:[4,5],for:'rad',req:{ct:1,ctrl:1},cap:'ct',max:{ct:1}},
+ mri:{n:'MRI room',s:'MRI',min:[5,5],for:'rad',req:{mri:1,ctrl:1},cap:'mri',max:{mri:1}},
+ pharmacy:{n:'Pharmacy',s:'Pharmacy',min:[3,4],for:'pharm',req:{counter:1,medshelf:2},opt:['desk','chair'],cap:'pharm'},
+ morgue:{n:'Autopsy room',s:'Autopsy',min:[4,4],for:'path',req:{autopsy:1,cooler:1,sink:1},opt:['cabinet'],cap:'path'},
+};
+const GIVES={tri:'1 triage room',dx:'1 diagnostic room',beds:'beds',trauma:'trauma bays',or:'1 operating room',icu:'ICU beds',lab:'lab tests',xray:'X-rays, dental X-rays and mammograms',us:'ultrasounds',ct:'CT scans',mri:'MRI scans',pharm:'dispensing',path:'autopsies'};
+const CAPK=['tri','dx','beds','trauma','or','icu','lab','xray','us','ct','mri','pharm','path'];
+function rtDepts(t){const f=RT[t].for;return DEPTS.filter(d=>{const v=d.id;return f==='flow'?isFlow(v):f==='obs'?isObs(v):f==='er'?v==='er':f==='ward'?isFlow(v)&&!isObs(v)&&v!=='clinic':f==='or'?hasOR(v):v===f}).map(d=>d.id)}
+const itemsFor=t=>{const T=RT[t];return [...new Set([...Object.keys(T.req),...Object.keys(T.per||{}),...(T.opt||[]),'plant'])]};
+const ifp=i=>{const t=IT[i.t];return i.r?[t.h,t.w]:[t.w,t.h]};
+const roomById=id=>S.build.rooms.find(r=>r.id===id);
+function roomAt(x,y,rooms){return (rooms||S.build.rooms).find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)}
+function itemAt(r,x,y){return r.items.find(i=>{const [w,h]=ifp(i);return x>=i.x&&x<i.x+w&&y>=i.y&&y<i.y+h})}
+function doorOut(d){return d.s==='n'?[d.x,d.y-1]:d.s==='s'?[d.x,d.y+1]:d.s==='w'?[d.x-1,d.y]:[d.x+1,d.y]}
+function capWord(r,n){const k=RT[r.t].cap;if(k==='beds')return isObs(r.d)?`${n} observation room${n===1?'':'s'}`:`${n} bed${n===1?'':'s'}`;if(k==='trauma')return `${n} trauma bay${n===1?'':'s'}`;if(k==='icu')return `${n} ICU bed${n===1?'':'s'}`;return GIVES[k]}
+
+function roomEval(r){const T=RT[r.t],cnt={};r.items.forEach(i=>cnt[i.t]=(cnt[i.t]||0)+1);
+  const rows=[],[a,b]=T.min;
+  rows.push({k:'size',l:`At least ${a}×${b} tiles`,ok:(r.w>=a&&r.h>=b)||(r.w>=b&&r.h>=a),hard:1});
+  rows.push({k:'door',l:'A door to a corridor',ok:r.doors.length>0,hard:1});
+  for(const k in T.req)rows.push({k,it:k,l:IT[k].n,have:cnt[k]||0,need:T.req[k],ok:(cnt[k]||0)>=T.req[k],hard:1});
+  let cap=1;
+  if(T.count){cap=cnt[T.count]||0;for(const k in (T.per||{})){const base=Math.max(1,cnt[T.per[k]]||0),h=cnt[k]||0;rows.push({k,it:k,l:`${IT[k].n}, one per ${IT[T.per[k]].n.toLowerCase()}`,have:h,need:base,ok:h>=base,hard:h<1?1:0});cap=Math.min(cap,h)}}
+  const D=S.depts[r.d],deptOK=!!(D&&D.on&&rtDepts(r.t).includes(r.d));
+  const ok=deptOK&&cap>0&&rows.every(x=>x.ok||!x.hard);
+  return {ok,rows,cap:ok?cap:0,deptOK}}
+function computeCaps(rooms){const z={};DEPTS.forEach(d=>{z[d.id]={};CAPK.forEach(k=>z[d.id][k]=0)});
+  rooms.forEach(r=>{const e=roomEval(r);if(e.ok&&z[r.d])z[r.d][RT[r.t].cap]+=e.cap});return z}
+function recalcCaps(){if(!S||!S.build)return;S.caps=computeCaps(S.build.rooms);
+  DEPTS.forEach(d=>{const v=d.id,D=S.depts[v],c=S.caps[v];if(!D)return;
+    if(isFlow(v)){D.triRooms=c.tri;D.dxRooms=c.dx;D.beds=c.beds;D.orRooms=c.or;if(v==='er')D.traumaBeds=c.trauma}
+    else if(isICU(v))D.beds=c.icu})}
+
+/* scans need a room of their kind; lab tests need a working laboratory */
+const MOD=x=>/^us|^doppler|^vascus/.test(x)?'us':/^ct/.test(x)?'ct':/^mri/.test(x)?'mri':'xray';
+const MODN={xray:'X-ray room',us:'Ultrasound room',ct:'CT room',mri:'MRI room'};
+function lrHas(l,x){if(!S||!S.build||!S.caps)return true;const c=S.caps[l];if(!c)return false;return l==='lab'?c.lab>0:l==='rad'?c[MOD(x)]>0:true}
+const hasRoom=(d,k)=>!S||!S.build||!S.caps||!!(S.caps[d]&&S.caps[d][k]>0);
+function radBusy(m,skip){let n=0;for(const k in S.P){const q=S.P[k];if(q!==skip&&q.busy&&q.busy.k==='exam'&&q.busy.d==='rad'&&MOD(q.busy.x)===m)n++}return n}
+function roomFree(p,x){if(!S.build||!S.caps)return true;
+  if(p.loc==='lab')return S.caps.lab.lab>0;
+  if(p.loc==='rad'){const m=MOD(x);return radBusy(m,p)<S.caps.rad[m]}
+  return true}
+/* would this change leave current patients without a room? */
+function usageMsg(z){
+  for(const d of DEPTS){const v=d.id,D=S.depts[v],c=z[v];if(!D||!D.on)continue;
+    if(isFlow(v)){
+      if((D.tri||[]).length>c.tri)return `patients are using ${d.name}'s triage rooms`;
+      if((D.dxr||[]).length>c.dx)return `patients are using ${d.name}'s diagnostic rooms`;
+      if(v!=='clinic'&&bedsUsed(v)>c.beds)return `patients are using ${d.name}'s ${isObs(v)?'observation rooms':'beds'}`;
+      if(v==='er'&&(D.trauma||[]).length>c.trauma)return 'patients are in those trauma bays';
+      if(orIds(v).length>c.or)return 'surgery is in progress there';
+    } else if(isICU(v)){if((D.dxr||[]).length+(D.adm||[]).length>c.icu)return 'ICU patients are in those beds'}
+    else if(v==='rad'){for(const m in MODN)if(radBusy(m)>c[m])return `a scan is running in that ${MODN[m].toLowerCase()}`}
+    else if(v==='lab'){if(busyCount('lab')&&!c.lab)return 'a test is running in the lab'}
+    else if(v==='path'){if(busyCount('path')&&!c.path)return 'an autopsy is in progress'}
+  }return null}
+function tryChange(mut){const copy=JSON.parse(JSON.stringify(S.build.rooms));mut(copy);const msg=usageMsg(computeCaps(copy));
+  if(msg){toast(`Not right now: ${msg}. Wait until they're done.`,'warn');return false}S.build.rooms=copy;return true}
+function pay(n){if(S.test)return true;if(S.money<n){toast(`Not enough money. That costs ${fmt$(n)}.`,'warn');return false}S.money-=n;return true}
+const paid=n=>S.test?0:n;
+const priceTxt=n=>S.test?'Free':fmt$(n);
+
+/* ready-made room layouts (door on the bottom wall) for new hospitals and older saves */
+function tpl(t,n){const I=[];let w,h,door;n=n||1;
+  switch(t){
+   case 'triage':w=3;h=3;I.push(['examtable',0,0],['sink',2,0],['cabinet',2,1]);door=1;break;
+   case 'office':w=4;h=3;I.push(['desk',0,0],['chair',0,1],['pchair',1,1],['sink',2,0],['examtable',3,0]);door=2;break;
+   case 'obs':w=3;h=3;I.push(['bed',0,0],['monitor',1,0],['sink',2,0]);door=1;break;
+   case 'ward':w=Math.max(4,2*n+1);h=4;for(let i=0;i<n;i++)I.push(['bed',2*i,0],['nightstand',2*i+1,0]);I.push(['sink',w-1,0]);door=w-1;break;
+   case 'trauma':w=Math.max(3,2*n+1);h=4;for(let i=0;i<n;i++)I.push(['traumabed',2*i,0],['monitor',2*i+1,0]);I.push(['defib',w-1,0],['sink',w-1,1]);door=w-1;break;
+   case 'icu':w=Math.max(4,2*n+1);h=4;for(let i=0;i<n;i++)I.push(['icubed',2*i,0],['monitor',2*i+1,0]);I.push(['vent',w-1,0],['sink',w-1,1]);door=w-1;break;
+   case 'or':w=5;h=5;I.push(['scrubsink',0,0],['surglight',1,1],['optable',2,1],['anesth',3,1],['instcart',3,2]);door=2;break;
+   case 'lab':w=4;h=4;I.push(['labbench',0,0],['analyzer',2,0],['centrifuge',3,0],['microscope',0,1],['sink',3,1]);door=1;break;
+   case 'xray':w=4;h=4;I.push(['xray',1,0],['ctrl',2,3]);door=1;break;
+   case 'us':w=3;h=3;I.push(['examtable',0,0],['usm',1,0]);door=1;break;
+   case 'ct':w=4;h=5;I.push(['ct',1,0],['ctrl',2,4]);door=0;break;
+   case 'mri':w=5;h=5;I.push(['mri',1,0],['ctrl',3,4]);door=0;break;
+   case 'pharmacy':w=4;h=3;I.push(['medshelf',0,0],['medshelf',2,0],['counter',1,2]);door=0;break;
+   case 'morgue':w=4;h=4;I.push(['sink',0,0],['autopsy',1,0],['cooler',2,0]);door=1;break;
+  }
+  return {w,h,I,door}}
+function tplCost(t){const T=tpl(t,1);return T.w*T.h*TILE_COST+DOOR_COST+T.I.reduce((s,[k])=>s+IT[k].p,0)}
+function makeRoom(t,d,x,y,n,flip){const T=tpl(t,n);const r={id:S.build.nid++,t,d,x,y,w:T.w,h:T.h,doors:[],items:[],paid:T.w*T.h*TILE_COST+DOOR_COST};
+  T.I.forEach(([k,ix,iy])=>{const ih=IT[k].h;r.items.push({t:k,x:x+ix,y:y+(flip?T.h-iy-ih:iy),r:0,paid:IT[k].p})});
+  r.doors.push({x:x+T.door,y:y+(flip?0:T.h-1),s:flip?'n':'s'});return r}
+/* rooms line both sides of corridors, one department after another */
+function autoLayout(specs,y0){const W=S.build.W;let band=0,side=0,cx=1,last=null,maxY=0;const out=[];
+  const ry=(b,s,h)=>{const top=y0+b*12;return s===0?top+5-h:top+7};
+  for(const sp of specs){const T=tpl(sp.t,sp.n);
+    if(last!==null&&sp.d!==last&&cx>1)cx+=1;last=sp.d;
+    if(cx+T.w>W-1){side++;if(side>1){side=0;band++}cx=1}
+    const r=makeRoom(sp.t,sp.d,cx,ry(band,side,T.h),sp.n,side===1);out.push(r);maxY=Math.max(maxY,r.y+r.h);cx+=T.w}
+  S.build.rooms.push(...out);S.build.H=Math.max(S.build.H,maxY+3);return out}
+function deptSpec(v,full,useCounts){const D=S.depts[v],sp=[],add=(t,n)=>sp.push({t,d:v,n}),chunks=(t,b,k)=>{while(b>0){const n=Math.min(k,b);add(t,n);b-=n}};
+  const num=(x,def)=>useCounts?(x||0):def;
+  if(isFlow(v)){for(let i=0;i<num(D.triRooms,2);i++)add('triage');for(let i=0;i<num(D.dxRooms,2);i++)add('office');
+    if(isObs(v)){for(let i=0;i<num(D.beds,START_BEDS);i++)add('obs')}else if(v!=='clinic')chunks('ward',num(D.beds,START_BEDS),4);
+    if(v==='er')chunks('trauma',num(D.traumaBeds,TRAUMA_START),3);
+    if(hasOR(v))for(let i=0;i<num(D.orRooms,1);i++)add('or')}
+  else if(isICU(v))chunks('icu',num(D.beds,ICU_START),5);
+  else if(v==='lab')add('lab');
+  else if(v==='rad'){add('xray');add('us');if(full){add('ct');add('mri')}}
+  else if(v==='pharm')add('pharmacy');
+  else if(v==='path')add('morgue');
+  return sp}
+const BUILD_ORDER=()=>['er','pharm','lab','rad','path','icu',...DEPTS.map(d=>d.id).filter(v=>!['er','pharm','lab','rad','path','icu'].includes(v))];
+function initBuild(full){S.build={W:LOT_W,H:LOT_H,rooms:[],nid:1};
+  const sp=[];BUILD_ORDER().forEach(v=>{if(S.depts[v]&&S.depts[v].on)sp.push(...deptSpec(v,full,true))});
+  autoLayout(sp,1);recalcCaps()}
+/* sandbox helper: furnish every open department that has no rooms yet */
+function autoFillBuild(){const sp=[];BUILD_ORDER().forEach(v=>{if(S.depts[v]&&S.depts[v].on&&!S.build.rooms.some(r=>r.d===v))sp.push(...deptSpec(v,true,false))});
+  if(!sp.length)return 0;const y0=S.build.rooms.reduce((m,r)=>Math.max(m,r.y+r.h),0)+2;autoLayout(sp,y0);recalcCaps();return sp.length}
+
+/* ---------- actions ---------- */
+let B={tool:'select',rt:null,rd:null,it:null,rot:0,sel:null,zoom:1,drag:null,hover:null};
+let buildV=0,bKeyS=null,bKeyP=null;
+const RO=()=>matchMedia('(max-width:600px)').matches;
+function bChanged(){buildV++;dirty=true;render()}
+function afterBuild(){recalcCaps();bChanged();save()}
+function canPlaceRoom(x,y,w,h){if(x<0||y<0||x+w>S.build.W||y+h>S.build.H)return 'It has to fit on the lot';
+  for(const r of S.build.rooms){if(x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y)return 'It overlaps another room';
+    for(const d of r.doors){const [ox,oy]=doorOut(d);if(ox>=x&&ox<x+w&&oy>=y&&oy<y+h)return "It would block another room's door"}}
+  return null}
+function finishRoom(g){const T=RT[B.rt];if(!T)return;const x=Math.min(g.x0,g.x1),y=Math.min(g.y0,g.y1),w=Math.abs(g.x1-g.x0)+1,h=Math.abs(g.y1-g.y0)+1;const [a,b]=T.min;
+  if(!((w>=a&&h>=b)||(w>=b&&h>=a))){toast(`A ${T.n.toLowerCase()} needs at least ${a}×${b} tiles. Drag out a bigger area.`,'warn');bChanged();return}
+  if(w*h>ROOM_MAX_AREA){toast('That room is too big. Keep it under 240 tiles.','warn');bChanged();return}
+  const bad=canPlaceRoom(x,y,w,h);if(bad){toast(bad+'.','warn');bChanged();return}
+  const cost=w*h*TILE_COST;if(!pay(cost)){bChanged();return}
+  const r={id:S.build.nid++,t:B.rt,d:B.rd,x,y,w,h,doors:[],items:[],paid:paid(cost)};S.build.rooms.push(r);
+  B.sel=r.id;B.tool='select';B.rt=null;toast(`${T.n} built. Now add a door and the items on its checklist.`,'good');afterBuild()}
+function itemSpot(r,t,tx,ty,rot){const it=IT[t],[w,h]=rot?[it.h,it.w]:[it.w,it.h];
+  return [Math.max(r.x,Math.min(r.x+r.w-w,tx-Math.floor((w-1)/2))),Math.max(r.y,Math.min(r.y+r.h-h,ty-Math.floor((h-1)/2))),w,h]}
+function canPlaceItem(r,t,x,y,w,h){const it=IT[t],T=RT[r.t];
+  if(!itemsFor(r.t).includes(t))return `A ${it.n.toLowerCase()} doesn't belong in a ${T.n.toLowerCase()}`;
+  if(w>r.w||h>r.h)return 'It doesn\'t fit in this room';
+  for(const i of r.items){const [iw,ih]=ifp(i);if(x<i.x+iw&&x+w>i.x&&y<i.y+ih&&y+h>i.y)return 'Something is already there'}
+  for(const d of r.doors)if(d.x>=x&&d.x<x+w&&d.y>=y&&d.y<y+h)return 'Keep the doorway clear';
+  const mx=(T.max||{})[t];if(mx!=null&&r.items.filter(i=>i.t===t).length>=mx)return `Only ${mx} per room`;
+  return null}
+function placeItem(r,t,tx,ty,rot){const [x,y,w,h]=itemSpot(r,t,tx,ty,rot);
+  if(tx<r.x||tx>=r.x+r.w||ty<r.y||ty>=r.y+r.h){toast('Tap inside the selected room to place it.','warn');return}
+  const bad=canPlaceItem(r,t,x,y,w,h);if(bad){toast(bad+'.','warn');return}
+  if(!pay(IT[t].p))return;r.items.push({t,x,y,r:rot?1:0,paid:paid(IT[t].p)});
+  const mx=(RT[r.t].max||{})[t];const e=roomEval(r);
+  if(mx!=null&&r.items.filter(i=>i.t===t).length>=mx){B.tool='select';B.it=null}
+  if(e.ok&&!roomWasOk.has(r.id))toast(`${RT[r.t].n} is working.`,'good');afterBuild()}
+const roomWasOk=new Set();
+function toggleDoor(r,t){const sides=[];if(t.y===r.y)sides.push(['n',t.fy]);if(t.y===r.y+r.h-1)sides.push(['s',1-t.fy]);if(t.x===r.x)sides.push(['w',t.fx]);if(t.x===r.x+r.w-1)sides.push(['e',1-t.fx]);
+  if(!sides.length){toast('Tap a tile along the edge of a room.','warn');return}
+  const s=sides.sort((a,b)=>a[1]-b[1])[0][0];const ex=r.doors.findIndex(d=>d.x===t.x&&d.y===t.y&&d.s===s);
+  if(ex>=0){if(tryChange(rooms=>{rooms.find(x=>x.id===r.id).doors.splice(ex,1)})){toast('Door removed.');afterBuild()}return}
+  const d={x:t.x,y:t.y,s},[ox,oy]=doorOut(d);
+  if(ox<0||oy<0||ox>=S.build.W||oy>=S.build.H){toast('A door has to open onto the lot, not off the edge.','warn');return}
+  if(roomAt(ox,oy)){toast('Doors need to open onto a corridor, not into another room.','warn');return}
+  if(itemAt(r,t.x,t.y)){toast('Move the item off that tile first. Doorways must stay clear.','warn');return}
+  if(r.doors.length>=3){toast('A room can have up to 3 doors.','warn');return}
+  if(!pay(DOOR_COST))return;r.doors.push(d);toast('Door added.','good');afterBuild()}
+function sellItem(r,it){const i=r.items.indexOf(it),back=Math.round((it.paid||0)*REFUND);
+  if(tryChange(rooms=>{rooms.find(x=>x.id===r.id).items.splice(i,1)})){S.money+=back;toast(`${IT[it.t].n} sold${back?` for ${fmt$(back)}`:''}.`);afterBuild()}}
+function roomRefund(r){return Math.round(((r.paid||0)+r.items.reduce((s,i)=>s+(i.paid||0),0))*REFUND)}
+function deleteRoom(r){const back=roomRefund(r);
+  if(tryChange(rooms=>{const i=rooms.findIndex(x=>x.id===r.id);rooms.splice(i,1)})){S.money+=back;B.sel=null;toast(`${RT[r.t].n} removed${back?`. Refunded ${fmt$(back)}`:''}.`);afterBuild()}}
+function bClick(t){const r=roomAt(t.x,t.y);
+  if(RO()||B.tool==='select'){B.sel=r?r.id:null;bChanged();return}
+  if(B.tool==='item'){const R=roomById(B.sel);if(R&&B.it)placeItem(R,B.it,t.x,t.y,B.rot);return}
+  if(B.tool==='door'){if(!r){toast('Tap the edge of a room to add a door.');return}toggleDoor(r,t);return}
+  if(B.tool==='sell'){if(!r)return;const it=itemAt(r,t.x,t.y);if(!it){toast('Tap an item to sell it. To remove a room, select it and choose Delete room.');return}sellItem(r,it);return}
+  if(B.tool==='room'&&!B.rt)toast('Pick a room type in the panel first.')}
+
+/* ---------- drawing ---------- */
+function itemSVG(t,x,y,rot,cls){const it=IT[t],[w,h]=rot?[it.h,it.w]:[it.w,it.h],P=2;
+  const X=x*TILE+P,Y=y*TILE+P,Wd=w*TILE-2*P,Hd=h*TILE-2*P,cx=X+Wd/2,cy=Y+Hd/2,m=Math.min(Wd,Hd),vert=Hd>Wd;let g='';
+  switch(it.s){
+    case 'bed':g=`<rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" rx="4" fill="${it.c}" stroke="#8fa3aa"/>`+(vert?`<rect x="${X+3}" y="${Y+3}" width="${Wd-6}" height="${Math.min(10,Hd/4)}" rx="3" fill="#cfdde6"/><rect x="${X+2}" y="${Y+Hd*.45}" width="${Wd-4}" height="${Hd*.5}" rx="3" fill="#bcd3e0" opacity=".6"/>`:`<rect x="${X+3}" y="${Y+3}" width="${Math.min(10,Wd/4)}" height="${Hd-6}" rx="3" fill="#cfdde6"/><rect x="${X+Wd*.45}" y="${Y+2}" width="${Wd*.5}" height="${Hd-4}" rx="3" fill="#bcd3e0" opacity=".6"/>`);break;
+    case 'desk':g=`<rect x="${X}" y="${Y+1}" width="${Wd}" height="${Hd-2}" rx="2" fill="${it.c}" stroke="rgba(0,0,0,.25)"/><rect x="${cx-7}" y="${cy-4}" width="14" height="8" rx="1" fill="#2c3a40"/>`;break;
+    case 'chair':g=`<rect x="${cx-m*.42}" y="${cy-m*.42}" width="${m*.84}" height="${m*.22}" rx="2" fill="${it.c}"/><circle cx="${cx}" cy="${cy+2}" r="${m*.32}" fill="${it.c}" opacity=".85"/>`;break;
+    case 'sink':g=`<rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" rx="3" fill="${it.c}" stroke="#9fb0b6"/><ellipse cx="${cx}" cy="${cy+1}" rx="${Wd*.32}" ry="${Hd*.28}" fill="#a9cbd8"/><circle cx="${cx}" cy="${Y+3}" r="1.6" fill="#7d8f94"/>`;break;
+    case 'shelf':{g=`<rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" rx="2" fill="${it.c}" stroke="rgba(0,0,0,.25)"/>`;const n=Math.max(2,Math.round(Math.max(Wd,Hd)/10));for(let i=1;i<n;i++)g+=Wd>=Hd?`<line x1="${X+Wd*i/n}" y1="${Y+2}" x2="${X+Wd*i/n}" y2="${Y+Hd-2}" stroke="rgba(0,0,0,.2)"/>`:`<line x1="${X+2}" y1="${Y+Hd*i/n}" x2="${X+Wd-2}" y2="${Y+Hd*i/n}" stroke="rgba(0,0,0,.2)"/>`;break}
+    case 'box':g=`<rect x="${X+1}" y="${Y+1}" width="${Wd-2}" height="${Hd-2}" rx="3" fill="${it.c}" stroke="rgba(0,0,0,.25)"/><rect x="${X+5}" y="${cy-1}" width="${Wd-10}" height="2" fill="rgba(0,0,0,.25)"/>`;break;
+    case 'machine':g=`<rect x="${X+1}" y="${Y+1}" width="${Wd-2}" height="${Hd-2}" rx="3" fill="${it.c}"/><rect x="${X+4}" y="${Y+4}" width="${Wd-8}" height="${Hd*.4}" rx="1" fill="#8de0c0"/>`;break;
+    case 'lamp':g=`<circle cx="${cx}" cy="${cy}" r="${m*.48}" fill="${it.c}" opacity=".9" stroke="#d6b54a"/><circle cx="${cx}" cy="${cy}" r="${m*.2}" fill="#fffdf2"/>`;break;
+    case 'cart':g=`<rect x="${X+1}" y="${Y+3}" width="${Wd-2}" height="${Hd-6}" rx="2" fill="${it.c}"/><rect x="${X+4}" y="${cy-2}" width="${Wd-8}" height="1.5" fill="#fff"/><rect x="${X+4}" y="${cy+2}" width="${Wd-8}" height="1.5" fill="#fff"/>`;break;
+    case 'round':g=`<circle cx="${cx}" cy="${cy}" r="${m*.44}" fill="${it.c}" stroke="rgba(0,0,0,.3)"/><circle cx="${cx}" cy="${cy}" r="${m*.15}" fill="#6d7c80"/>`;break;
+    case 'scope':g=`<rect x="${cx-m*.35}" y="${cy+m*.1}" width="${m*.7}" height="${m*.3}" rx="2" fill="${it.c}"/><rect x="${cx-2}" y="${cy-m*.4}" width="4" height="${m*.6}" rx="2" fill="#5d6a6e"/>`;break;
+    case 'xray':g=`<rect x="${X+Wd*.3}" y="${Y}" width="${Wd*.4}" height="${Hd}" rx="4" fill="#fff" stroke="#8fa889"/><circle cx="${cx}" cy="${cy}" r="${m*.33}" fill="none" stroke="#7f9a78" stroke-width="5"/>`;break;
+    case 'ring':g=`<rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" rx="6" fill="${it.c}" stroke="#90a3a9"/><rect x="${cx-Wd*.14}" y="${Y+4}" width="${Wd*.28}" height="${Hd-8}" rx="4" fill="#fff" stroke="#b5c3c8"/><circle cx="${cx}" cy="${Y+Hd*.35}" r="${m*.34}" fill="none" stroke="#7d8f99" stroke-width="${m*.14}"/>`;break;
+    case 'plant':g=`<circle cx="${cx}" cy="${cy}" r="${m*.32}" fill="#8b6a4a"/><circle cx="${cx-4}" cy="${cy-3}" r="${m*.25}" fill="${it.c}"/><circle cx="${cx+4}" cy="${cy-2}" r="${m*.25}" fill="#5fae6b"/><circle cx="${cx}" cy="${cy+4}" r="${m*.25}" fill="#3f8a4c"/>`;break;
+  }
+  return `<g class="${cls||'bitem'}"><title>${esc(it.n)}</title>${g}</g>`}
+function roomSVG(r){const d=DEPT[r.d],e=roomEval(r),T=TILE,x=r.x*T,y=r.y*T,w=r.w*T,h=r.h*T;
+  let s=`<g class="broom${B.sel===r.id?' sel':''}${e.ok?'':' bad'}" style="--h:${d?d.hue:200}"><rect class="b-floor" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  if(!e.ok)s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#bhatch)"/>`;
+  r.items.forEach(i=>{s+=itemSVG(i.t,i.x,i.y,i.r)});
+  s+=`<rect class="b-wall" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  r.doors.forEach(dr=>{const dx=dr.x*T,dy=dr.y*T;
+    if(dr.s==='n'||dr.s==='s'){const yy=dr.s==='n'?y:y+h;s+=`<rect class="b-gap" x="${dx+3}" y="${yy-3}" width="${T-6}" height="6"/><path class="b-swing" d="M${dx+3} ${yy} A${T-6} ${T-6} 0 0 ${dr.s==='n'?1:0} ${dx+T-3} ${dr.s==='n'?yy+T-6:yy-T+6}"/>`}
+    else{const xx=dr.s==='w'?x:x+w;s+=`<rect class="b-gap" x="${xx-3}" y="${dy+3}" width="6" height="${T-6}"/><path class="b-swing" d="M${xx} ${dy+3} A${T-6} ${T-6} 0 0 ${dr.s==='w'?0:1} ${dr.s==='w'?xx+T-6:xx-T+6} ${dy+T-3}"/>`}});
+  s+=`<text class="b-lbl" x="${x+5}" y="${y+12}"><tspan class="b-code">${d?d.code:''}</tspan> ${esc(RT[r.t].s)}</text>`;
+  s+=e.ok?`<circle cx="${x+w-8}" cy="${y+8}" r="5" class="b-ok"/><path d="M${x+w-10.4} ${y+8} l1.8 2 l3.2-3.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`
+         :`<circle cx="${x+w-8}" cy="${y+8}" r="5" class="b-warn"/><text x="${x+w-8}" y="${y+11}" text-anchor="middle" class="b-bang">!</text>`;
+  return s+'</g>'}
+function svgBuild(){const W=S.build.W,H=S.build.H,T=TILE;
+  let s=`<svg id="bsvg" class="tool-${RO()?'select':B.tool}" width="${Math.round(W*T*B.zoom)}" height="${Math.round(H*T*B.zoom)}" viewBox="0 0 ${W*T} ${H*T}" role="img" aria-label="Hospital floor plan">
+   <defs><pattern id="bgrid" width="${T}" height="${T}" patternUnits="userSpaceOnUse"><rect width="${T}" height="${T}" class="b-lot"/><path d="M${T} 0H0V${T}" class="b-line"/></pattern>
+   <pattern id="bhatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(178,106,0,.18)" stroke-width="3"/></pattern></defs>
+   <rect width="${W*T}" height="${H*T}" fill="url(#bgrid)"/>`;
+  S.build.rooms.forEach(r=>{s+=roomSVG(r)});
+  return s+`<g id="bghost"></g></svg>`}
+function ghost(){const g=document.getElementById('bghost');if(!g||!S.build)return;let s='';const T=TILE;
+  if(B.drag&&B.rt){const x=Math.min(B.drag.x0,B.drag.x1),y=Math.min(B.drag.y0,B.drag.y1),w=Math.abs(B.drag.x1-B.drag.x0)+1,h=Math.abs(B.drag.y1-B.drag.y0)+1,[a,b]=RT[B.rt].min;
+    const ok=!canPlaceRoom(x,y,w,h)&&((w>=a&&h>=b)||(w>=b&&h>=a))&&w*h<=ROOM_MAX_AREA;
+    s=`<rect class="${ok?'bg-ok':'bg-bad'}" x="${x*T}" y="${y*T}" width="${w*T}" height="${h*T}"/><text class="b-glbl" x="${x*T+6}" y="${y*T+h*T-8}">${w}×${h} · ${priceTxt(w*h*TILE_COST)}</text>`}
+  else if(B.tool==='item'&&B.it&&B.hover){const r=roomById(B.sel);if(r){const t=B.hover,inside=t.x>=r.x&&t.x<r.x+r.w&&t.y>=r.y&&t.y<r.y+r.h;
+    if(inside){const [x,y,w,h]=itemSpot(r,B.it,t.x,t.y,B.rot),ok=!canPlaceItem(r,B.it,x,y,w,h);s=`<g opacity=".75">${itemSVG(B.it,x,y,B.rot,'bitem')}</g><rect class="${ok?'bg-ok':'bg-bad'}" x="${x*T}" y="${y*T}" width="${w*T}" height="${h*T}"/>`}}}
+  else if((B.tool==='door'||B.tool==='sell')&&B.hover){const t=B.hover;s=`<rect class="bg-tile" x="${t.x*T}" y="${t.y*T}" width="${T}" height="${T}"/>`}
+  if(B.sel){const r=roomById(B.sel);if(r)s+=`<rect class="bg-sel" x="${r.x*T-3}" y="${r.y*T-3}" width="${r.w*T+6}" height="${r.h*T+6}" rx="4"/>`}
+  g.innerHTML=s}
+function tileOf(e){const svg=document.getElementById('bsvg'),b=svg.getBoundingClientRect(),k=TILE*B.zoom,X=(e.clientX-b.left)/k,Y=(e.clientY-b.top)/k;return {x:Math.floor(X),y:Math.floor(Y),fx:X%1,fy:Y%1}}
+
+/* ---------- screen ---------- */
+function buildShell(){return `<div class="dhead"><div class="dtitle"><span class="badge" style="--h:30">BLD</span><div><h1>Build</h1>
+   <p>Draw rooms on the lot, then furnish them. A room starts working once everything on its checklist is in place, and working rooms give their department its triage rooms, beds, scanners and more.</p></div></div></div>
+   <div class="bbar" id="bbar"></div><div class="bbody"><div class="bmap" id="bmap"></div><aside class="bpanel" id="bpanel"></aside></div>`}
+function buildBar(){const ro=RO(),tb=(v,l)=>`<button class="btn sm${B.tool===v?' on':''}" data-act="btool" data-v="${v}" aria-pressed="${B.tool===v}">${l}</button>`;
+  const all=S.build.rooms.length,ok=S.build.rooms.filter(r=>roomEval(r).ok).length;
+  return `${ro?'<span class="bro">Building works on a computer or iPad. You can look around here.</span>':`${tb('select','Select')}${tb('room','New room')}${tb('door','Doors')}${tb('sell','Sell items')}`}
+   ${ro?'':'<span class="bsep"></span>'}<button class="btn sm" data-act="bzoom" data-v="-1" aria-label="Zoom out">−</button><span class="mono bz">${Math.round(B.zoom*100)}%</span><button class="btn sm" data-act="bzoom" data-v="1" aria-label="Zoom in">+</button>
+   <span class="bsum mono">${ok}/${all} rooms working</span>`}
+function checklist(r,e,ro){return `<ul class="bchk">${e.rows.map(x=>{const st=x.ok?'ok':x.hard?'bad':'warn';
+    const btn=ro||x.ok?'':x.k==='door'?`<button class="btn xs" data-act="btool" data-v="door">Add door · ${priceTxt(DOOR_COST)}</button>`:x.it&&!x.ok?`<button class="btn xs" data-act="bplace" data-i="${x.it}" ${!S.test&&S.money<IT[x.it].p?'disabled':''}>Place · ${priceTxt(IT[x.it].p)}</button>`:'';
+    return `<li class="${st}"><span class="bic" aria-hidden="true">${x.ok?'✓':x.hard?'✗':'!'}</span><span class="bl">${esc(x.l)}${x.need!=null?` <span class="mono">${x.have}/${x.need}</span>`:''}</span>${btn}</li>`}).join('')}</ul>`}
+function buildPanel(){const ro=RO();
+  if(!ro&&B.tool==='room'&&!B.rt){
+    return `<h3 class="bh">New room</h3><p class="bp">Pick a room type and which department it's for, then drag on the lot to draw it. Floor costs ${priceTxt(TILE_COST)} per tile.</p>
+     <div class="btypes">${Object.keys(RT).map(t=>{const T=RT[t],ds=rtDepts(t),on=ds.filter(v=>S.depts[v].on);
+       return `<div class="btype"><div class="bth"><b>${esc(T.n)}</b><span class="mono">${T.min[0]}×${T.min[1]}+ · about ${priceTxt(tplCost(t))}</span></div>
+        <div class="bneeds">Needs ${Object.entries(T.req).map(([k,n])=>`${n>1?n+' ':''}${IT[k].n.toLowerCase()}${n>1?'s':''}`).join(', ')}${T.per?`, ${Object.keys(T.per).map(k=>`a ${IT[k].n.toLowerCase()} per ${IT[T.per[k]].n.toLowerCase()}`).join(', ')}`:''}. Gives ${T.count?GIVES[T.cap]:GIVES[T.cap]}.</div>
+        <div class="bdepts">${on.length?on.map(v=>`<button class="btn xs" data-act="brt" data-t="${t}" data-d="${v}">${esc(DEPT[v].name)}</button>`).join(''):`<span class="empty-note">Unlock ${esc(ds.map(v=>DEPT[v].name).slice(0,2).join(' or '))}${ds.length>2?' or another department':''} first.</span>`}</div></div>`}).join('')}</div>`}
+  if(!ro&&B.tool==='room'&&B.rt)return `<h3 class="bh">Drawing: ${esc(RT[B.rt].n)}</h3><p class="bp">For ${esc(DEPT[B.rd].name)}. Drag on an empty part of the lot. It needs at least ${RT[B.rt].min[0]}×${RT[B.rt].min[1]} tiles and costs ${priceTxt(TILE_COST)} per tile.</p><div class="line wrap"><button class="btn sm" data-act="btool" data-v="room">Pick another type</button><button class="btn sm" data-act="btool" data-v="select">Cancel</button></div>`;
+  if(!ro&&B.tool==='item'&&B.it){const it=IT[B.it];return `<h3 class="bh">Placing: ${esc(it.n)}</h3><p class="bp">${priceTxt(it.p)} each. Tap a spot inside the highlighted room. Green means it fits.</p><div class="line wrap">${it.w!==it.h?`<button class="btn sm" data-act="brot">Rotate (R)</button>`:''}<button class="btn sm primary" data-act="btool" data-v="select">Done</button></div>`+(B.sel?selPanel(roomById(B.sel),ro,true):'')}
+  if(!ro&&B.tool==='door')return `<h3 class="bh">Doors</h3><p class="bp">Tap a tile along the inside edge of a room to add a door there (${priceTxt(DOOR_COST)}). Tap an existing door to remove it. Doors must open onto the corridor.</p><div class="line wrap"><button class="btn sm primary" data-act="btool" data-v="select">Done</button></div>`+(B.sel?selPanel(roomById(B.sel),ro,true):'');
+  if(!ro&&B.tool==='sell')return `<h3 class="bh">Sell items</h3><p class="bp">Tap an item to sell it back for half what you paid. Items in use can't be sold.</p><div class="line wrap"><button class="btn sm primary" data-act="btool" data-v="select">Done</button></div>`;
+  const r=B.sel&&roomById(B.sel);if(r)return selPanel(r,ro);
+  /* overview: every department's rooms */
+  const by={};S.build.rooms.forEach(x=>{(by[x.d]=by[x.d]||[]).push(x)});
+  return `<h3 class="bh">Your hospital</h3><p class="bp">${ro?'Tap a room to see what it has.':'Tap a room to see its checklist, or choose New room to build more.'}</p>
+   ${BUILD_ORDER().filter(v=>S.depts[v].on||by[v]).map(v=>{const list=by[v]||[];
+     return `<div class="bdept"><div class="bdh"><span class="badge" style="--h:${DEPT[v].hue}">${DEPT[v].code}</span><b>${esc(DEPT[v].name)}</b></div>
+      ${list.length?`<div class="brooms">${list.map(x=>{const ok=roomEval(x).ok;return `<button class="bchip ${ok?'ok':'bad'}" data-act="bsel" data-id="${x.id}">${ok?'✓':'!'} ${esc(RT[x.t].n)}</button>`}).join('')}</div>`:`<span class="empty-note">No rooms yet.${ro?'':' Choose New room to build one.'}</span>`}</div>`}).join('')}`}
+function selPanel(r,ro,mini){if(!r)return '';const e=roomEval(r),T=RT[r.t],d=DEPT[r.d];
+  const opt=itemsFor(r.t).filter(k=>!(k in T.req)&&!((T.per||{})[k]));
+  const cnt=k=>r.items.filter(i=>i.t===k).length,mx=k=>(T.max||{})[k];
+  const more=T.count?[T.count,...Object.keys(T.per||{})]:[];
+  return `<div class="bsel"><h3 class="bh">${esc(T.n)} <span class="mono">${esc(d?d.code:'')} · ${r.w}×${r.h}</span></h3>
+   <div class="bstat ${e.ok?'ok':'bad'}">${e.ok?`Working. Gives ${esc(d.name)} ${esc(capWord(r,e.cap))}.`:!e.deptOK?`${esc(d?d.name:'This department')} is locked.`:'Not working yet. Finish the checklist.'}</div>
+   ${checklist(r,e,ro)}
+   ${!ro&&!mini&&T.count&&e.ok?`<h4 class="bh4">Add more beds</h4><div class="bitems">${more.map(k=>`<button class="btn xs" data-act="bplace" data-i="${k}" ${mx(k)!=null&&cnt(k)>=mx(k)||!S.test&&S.money<IT[k].p?'disabled':''}>${esc(IT[k].n)} · ${priceTxt(IT[k].p)}</button>`).join('')}</div>`:''}
+   ${!ro&&!mini&&opt.length?`<h4 class="bh4">Extras</h4><div class="bitems">${opt.map(k=>`<button class="btn xs" data-act="bplace" data-i="${k}" ${mx(k)!=null&&cnt(k)>=mx(k)||!S.test&&S.money<IT[k].p?'disabled':''}>${esc(IT[k].n)} · ${priceTxt(IT[k].p)}</button>`).join('')}</div>`:''}
+   ${!ro&&!mini?`<div class="line wrap bfoot"><button class="btn sm" data-act="btool" data-v="door">Doors</button><button class="btn sm danger" data-act="bdelroom">Delete room${roomRefund(r)?` · refund ${fmt$(roomRefund(r))}`:''}</button></div>`:''}</div>`}
+function renderBuild(m){
+  if(mainMode!=='build'){m.innerHTML=buildShell();mainMode='build';bKeyS=bKeyP=null}
+  if(B.sel&&!roomById(B.sel))B.sel=null;
+  const ks=[buildV,B.sel,RO()?'ro':B.tool,B.zoom,S.build.H].join('|');
+  if(ks!==bKeyS){bKeyS=ks;document.getElementById('bmap').innerHTML=svgBuild();ghost()}
+  const kp=[ks,B.rt,B.rd,B.it,B.rot,Math.floor(S.money),S.test?1:0,DEPTS.filter(d=>S.depts[d.id].on).length].join('|');
+  if(kp!==bKeyP){bKeyP=kp;document.getElementById('bpanel').innerHTML=buildPanel();document.getElementById('bbar').innerHTML=buildBar()}
+  S.build.rooms.forEach(r=>{if(roomEval(r).ok)roomWasOk.add(r.id);else roomWasOk.delete(r.id)})}
+function buildBtn(v,t,label){return `<button class="btn sm" data-act="buildgo" data-d="${v}" data-rt="${t}">${label||'Build '+RT[t].n.toLowerCase()}</button>`}
+/* status line for the Lab, Radiology, Pharmacy and Pathology pages */
+function svcBuildNote(v){if(!S.build)return '';const c=S.caps[v];
+  if(v==='rad')return `<div class="bnote"><b>Scan rooms</b>${Object.keys(MODN).map(m=>`<span class="${c[m]?'':'warnnote'}">${MODN[m]}s ${c[m]}</span>`).join('<span class="sep">·</span>')}${Object.keys(MODN).filter(m=>!c[m]).map(m=>buildBtn('rad',m)).join('')}<span class="bnote-s">Each scan needs a free room of its kind. Doctors can only order scans you have a room for.</span></div>`;
+  const map={lab:['lab','lab','laboratory','Lab tests'],pharm:['pharm','pharmacy','pharmacy','Dispensing'],path:['path','morgue','autopsy room','Autopsies']}[v];if(!map)return '';
+  return c[map[0]]?`<div class="bnote ok"><b>Rooms</b><span>${c[map[0]]} working ${map[2]}${c[map[0]]===1?'':'s'}</span></div>`
+    :`<div class="bnote"><b>Rooms</b><span class="warnnote">No working ${map[2]}. ${map[3]} can't happen until you build one.</span>${buildBtn(v,map[1])}</div>`}
+
+/* pointer input on the floor plan: drag to draw a room, tap to place items, doors or select */
+(function(){let down=null;
+  document.addEventListener('pointerdown',e=>{const s=e.target.closest&&e.target.closest('#bsvg');if(!s||!S||!S.build)return;const t=tileOf(e);
+    down={x:t.x,y:t.y,sx:e.clientX,sy:e.clientY,moved:false};
+    if(!RO()&&B.tool==='room'&&B.rt){B.drag={x0:t.x,y0:t.y,x1:t.x,y1:t.y};try{s.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault();ghost()}
+    else if(!RO()&&B.tool!=='select'){B.hover=t;ghost()}});
+  document.addEventListener('pointermove',e=>{if(!S||S.view!=='build'||!document.getElementById('bsvg'))return;
+    if(down&&Math.hypot(e.clientX-down.sx,e.clientY-down.sy)>8)down.moved=true;
+    if(B.drag){const t=tileOf(e);B.drag.x1=Math.max(0,Math.min(S.build.W-1,t.x));B.drag.y1=Math.max(0,Math.min(S.build.H-1,t.y));ghost();return}
+    if(!RO()&&B.tool!=='select'&&e.target.closest&&e.target.closest('#bsvg')){B.hover=tileOf(e);ghost()}});
+  document.addEventListener('pointerup',e=>{if(!S||!S.build)return;const d0=down;down=null;
+    if(B.drag){const g=B.drag;B.drag=null;finishRoom(g);return}
+    if(!d0||!e.target.closest||!e.target.closest('#bsvg'))return;
+    if(d0.moved&&(B.tool==='select'||RO()))return;
+    bClick(tileOf(e))});
+  document.addEventListener('pointercancel',()=>{down=null;if(B.drag){B.drag=null;ghost()}});
+  document.addEventListener('keydown',e=>{if(!S||S.view!=='build'||(e.target.closest&&e.target.closest('input,textarea,select')))return;
+    if((e.key==='r'||e.key==='R')&&B.tool==='item'){B.rot^=1;ghost();bKeyP=null;renderBuild(document.getElementById('main'))}
+    if(e.key==='Escape'){B.tool='select';B.it=null;B.drag=null;B.rt=null;bChanged()}});
+})();
+
 function render(){
   if(!S){document.getElementById('app').hidden=true;document.getElementById('setup').hidden=false;cloudUI();return}
   document.getElementById('setup').hidden=true;document.getElementById('app').hidden=false;
-  renderTop();renderAlerts();renderSide();renderMain();renderChart();tickUI();dirty=false;
+  recalcCaps();renderTop();renderAlerts();renderSide();renderMain();renderChart();tickUI();dirty=false;
 }
 
 /* ================= EVENTS ================= */
@@ -2520,6 +2925,14 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||!S||b.disabled)return;const a=b.dataset.act;const p=S.pid&&S.P[S.pid];
   switch(a){
     case 'view':if(S.view!==b.dataset.v&&matchMedia('(max-width:600px)').matches){const m=document.getElementById('main');requestAnimationFrame(()=>{const y=m.getBoundingClientRect().top+scrollY-document.querySelector('.dirwrap').offsetHeight;if(scrollY>y)scrollTo(0,Math.max(0,y))})}S.view=b.dataset.v;break;
+    case 'btool':{const v=b.dataset.v;B.tool=v;B.drag=null;B.hover=null;if(v==='room'){B.rt=null;B.rd=null}if(v!=='item')B.it=null;bChanged();return}
+    case 'brt':B.rt=b.dataset.t;B.rd=b.dataset.d;B.tool='room';B.sel=null;bChanged();return;
+    case 'bplace':if(!B.sel)return;B.it=b.dataset.i;B.rot=0;B.tool='item';B.hover=null;bChanged();return;
+    case 'brot':B.rot^=1;bKeyP=null;bChanged();return;
+    case 'bzoom':{const Z=[.4,.5,.6,.75,.9,1,1.25,1.5];let i=Z.indexOf(B.zoom);if(i<0)i=3;i=Math.max(0,Math.min(Z.length-1,i+(+b.dataset.v)));B.zoom=Z[i];bChanged();return}
+    case 'bdelroom':{const r=roomById(B.sel);if(r)deleteRoom(r);return}
+    case 'bsel':{const r=roomById(+b.dataset.id);if(!r)return;B.sel=r.id;B.tool='select';bChanged();const bm=document.getElementById('bmap');if(bm)bm.scrollTo({left:Math.max(0,r.x*TILE*B.zoom-40),top:Math.max(0,r.y*TILE*B.zoom-40),behavior:'smooth'});return}
+    case 'buildgo':S.view='build';B.sel=null;if(RO()){B.tool='select'}else{B.tool='room';B.rt=b.dataset.rt;B.rd=b.dataset.d;toast(`Drag on an empty part of the lot to draw a ${RT[b.dataset.rt].n.toLowerCase()}.`)}break;
     case 'pt':S.pid=b.dataset.pid;break;
     case 'close':S.pid=null;break;
     case 'addbed':{const d=b.dataset.d,D=S.depts[d];if(S.money<BED_COST||D.beds>=BEDMAX)return;S.money-=BED_COST;D.beds++;toast(`${isObs(d)?'Observation room':'Hospital bed'} added to ${DEPT[d].name}.`);break}
@@ -2533,7 +2946,7 @@ document.addEventListener('click',e=>{
     case 'setclose':document.getElementById('settingsDlg').close();return;
     case 'band':bandColor=b.dataset.c||null;try{if(bandColor)localStorage.setItem('hospital-band',bandColor);else localStorage.removeItem('hospital-band')}catch(e){}applyBand();settingsUI();return;
     case 'tmoney':S.money+=+b.dataset.n;toast(`Added ${fmt$(+b.dataset.n)}.`);break;
-    case 'tunlock':DEPTS.forEach(d=>{S.depts[d.id].on=true});log('Test mode: every department unlocked.','warn');toast('Every department unlocked.');break;
+    case 'tunlock':{DEPTS.forEach(d=>{S.depts[d.id].on=true});const n=autoFillBuild();log('Sandbox: every department unlocked.','warn');toast(`Every department unlocked${n?` and ${n} ready-made rooms added`:''}.`);break}
     case 'tstaff':DEPTS.forEach(d=>{const D=S.depts[d.id];if(!D.on)return;if(hasNamedClin(d.id)){while(D.staff.filter(x=>x.role==='nurse').length<2)hireNamed('nurse',d.id);while(D.staff.filter(x=>x.role==='doctor').length<2)hireNamed('doctor',d.id);if(hasOR(d.id)){while(D.staff.filter(x=>x.role==='surgeon').length<1)hireNamed('surgeon',d.id);while(D.staff.filter(x=>x.role==='anes').length<1)hireNamed('anes',d.id);if(!D.orRooms)D.orRooms=1}return}if(NAMED_ROLE[d.id]){while((D.staff||[]).length<2)hireNamed(NAMED_ROLE[d.id],d.id);return}if(D.lead<2)D.lead=2;if(DEPT[d.id].kind==='clinic'&&D.nurse<2)D.nurse=2});toast('Open departments now have at least 2 staff.');break;
     case 'tskip':step(+b.dataset.n);toast(`Skipped ${b.dataset.n} minutes.`);break;
     case 'tfinish':Object.values(S.P).forEach(q=>{if(q.busy)q.busy.end=S.t;if(q.adm&&!q.adm.ready&&q.adm.until)q.adm.until=S.t});step(0.01);toast('All running tests, treatments and stays finished.');break;
@@ -2571,7 +2984,7 @@ document.addEventListener('click',e=>{
     case 'dx':{const v=document.getElementById('dxPick').value;if(v===''){toast('Choose a diagnosis first.');return}diagnose(p,+v);break}
     case 'dispense':{const ids=[...document.querySelectorAll('#chart .med input:checked')].map(i=>i.value);if(!ids.length){toast('Tick at least one medication.');return}dispense(p,ids);break}
     case 'paper':log(`${pname(p)} discharged with a paper prescription.`);gone(p);break;
-    case 'unlock':{const d=DEPT[b.dataset.d];if(S.money<d.cost)return;S.money-=d.cost;S.depts[d.id].on=true;S.view=d.id;log(`${d.name} unlocked for ${fmt$(d.cost)}. Hire staff to open it.`,'good');toast(`${d.name} unlocked. Hire ${leadRole(d.id)[0].toLowerCase()} to start.`,'good');break}
+    case 'unlock':{const d=DEPT[b.dataset.d];if(S.money<d.cost)return;S.money-=d.cost;S.depts[d.id].on=true;S.view=d.id;log(`${d.name} unlocked for ${fmt$(d.cost)}. Build its rooms and hire staff to open it.`,'good');toast(`${d.name} unlocked. Build its rooms in Build, then hire ${leadRole(d.id)[0].toLowerCase()}.`,'good');break}
     case 'hire':{const d=b.dataset.d,r=b.dataset.r;const cost=r==='surgeon'?SURGEON_PAY:r==='anes'?ANES_PAY:r==='lead'?leadRole(d)[1]:NURSE_PAY;if(S.money<cost)return;S.money-=cost;if(hasNamedClin(d)){hireNamed(r==='surgeon'||r==='anes'?r:r==='lead'?'doctor':'nurse',d);const nx=S.depts[d].staff[S.depts[d].staff.length-1];toast(`${staffName(nx)} joined ${DEPT[d].name}.`)}else if(NAMED_ROLE[d]){hireNamed(NAMED_ROLE[d],d);const nx=S.depts[d].staff[S.depts[d].staff.length-1];toast(`${staffName(nx)} joined ${DEPT[d].name}.`)}else S.depts[d][r]++;break}
     case 'erfire':{const x=staffById(b.dataset.s);if(!x)return;if(staffBusyWith(x.id)){toast(`${staffName(x)} is with a patient.`);return}const dd=x.d||'er',D=S.depts[dd];D.staff=D.staff.filter(y=>y.id!==x.id);syncStaff(dd);toast(`${staffName(x)} let go.`);break}
     case 'ermove':p&&erMove(p,b.dataset.to);break;
@@ -2607,6 +3020,7 @@ function start(data){
     const I=S.depts.icu;if(!I.icuV){I.icuV=1;I.beds=Math.max(I.beds||0,ICU_START);I.dxr=I.dxr||[];const mv=[...(I.q||[]),...(I.w||[]),...(I.tri||[])];I.q=[];I.w=[];I.tri=[];
       mv.forEach(id=>{const p=S.P[id];if(!p)return;I.dxr.push(id);p.stage='icu';p.nurse=null;p.doc=p.doc||null;p.inW=false});(I.dxr||[]).forEach(id=>{if(S.P[id])S.P[id].stage='icu'})}}
   if(S)DEPTS.forEach(d=>{if(!S.depts[d.id])S.depts[d.id]={on:false,lead:0,nurse:0,q:[],w:[]};const D=S.depts[d.id];if(!D.adm)D.adm=[];if(D.beds==null)D.beds=d.kind==='clinic'?START_BEDS:0});
+  if(S&&!S.build)initBuild(true);if(S)recalcCaps();
   if(S){if(S.view==='rec')S.view='er';(S.rec||[]).slice().forEach(id=>{const p=S.P[id];S.rec=S.rec.filter(x=>x!==id);if(!p)return;const d=routeDept(cond(p),p);if(d){p.loc='x';addTo(p,d)}else delete S.P[id]})}
   render();soundUI();cloudUI();setInterval(loop,200);
 }
