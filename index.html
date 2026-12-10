@@ -544,6 +544,9 @@ body.onmap{overflow:hidden}
 .mnote{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(380px,calc(100% - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);z-index:4;display:none}
 .mnote.show{display:block}.mnote p{margin:4px 0 10px}
 .mnote input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+body.onmap .chart{position:fixed!important;top:0;right:0;bottom:0;width:min(440px,100%);z-index:55;box-shadow:var(--shadow);display:block}
+body.onmap .chart[hidden]{display:none}
+.mneed{font:inherit;font-weight:700;cursor:pointer;background:var(--idle,#6a46c4)!important;color:#fff!important;border-color:transparent!important}
 </style>
 
 </head>
@@ -593,7 +596,7 @@ body.onmap{overflow:hidden}
     <nav class="side" id="side"></nav>
     <section class="stage" id="stage" aria-label="Hospital map">
       <canvas id="mcv" aria-label="Top-down map of your hospital"></canvas>
-      <div class="mtop"><button class="mpill mback" data-act="mapclose">← Back to hospital</button><div class="mpill"><b id="mMoney"></b><span id="mClock"></span></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
+      <div class="mtop"><button class="mpill mback" data-act="mapclose">← Back to hospital</button><button class="mpill mneed" id="mNeed" data-mneed="1" hidden></button><div class="mpill"><b id="mMoney"></b><span id="mClock"></span></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
       <canvas id="mmini" width="200" height="150" aria-label="Map overview. Tap to jump there"></canvas>
       <div class="minfo" id="minfo"><button class="mx" id="minfoClose" aria-label="Close">×</button><div id="minfoBody"></div><div id="minfoAct"></div></div>
       <div class="mdock" id="mdock"><div class="mdepts" id="mdepts"></div><div class="msub" id="msub"></div><div class="mhintrow"><div class="mhint" id="mhint"></div><button class="mtog" id="mtog" aria-expanded="true"><span class="o">Hide tools ▾</span><span class="c">Build tools ▴</span></button></div><div class="mbar" id="mbar"></div></div>
@@ -1659,7 +1662,7 @@ async function fbInit(){if(fb)return fb;
 function signInMsg(e){return e.code==='auth/unauthorized-domain'?'Sign-in only works on the GitHub site (annabxclu.github.io).':e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'?'':e.code==='auth/web-storage-unsupported'||e.code==='auth/operation-not-supported-in-this-environment'?'This browser is blocking sign-in. Open the link in Safari or Chrome (not inside another app), and allow cookies.':e.code?'Sign-in failed ('+e.code+'). Try again in Safari or Chrome.':'Sign-in isn\'t available here. Open the game on the GitHub site (annabxclu.github.io/Triage-Ward) to sign in.'}
 function localSavedAt(){try{const s=localStorage.getItem(KEY);if(!s)return 0;return JSON.parse(s).savedAt||1}catch(e){return 0}}
 async function cloudPush(force){if(!fbUser||!fb||cloudBusy||applyingCloud)return;const st=localStorage.getItem(KEY);if(!st)return;const at=localSavedAt();if(!force&&at<=lastPushedAt)return;
-  cloudBusy=true;try{await fb.F.setDoc(fb.F.doc(fb.db,'users',fbUser.uid),{state:st,book:localStorage.getItem(BOOKKEY)||'{}',updated:at,device:DEVICE,name:S?S.name:''});lastPushedAt=at;lastPush=Date.now();cloudMsg='';}
+  cloudBusy=true;try{await fb.F.setDoc(fb.F.doc(fb.db,'users',fbUser.uid),{state:st,book:localStorage.getItem(BOOKKEY)||'{}',updated:at,device:DEVICE,name:S?S.name:''},{merge:true});lastPushedAt=at;lastPush=Date.now();cloudMsg='';}
   catch(e){cloudMsg='Could not save to your account: '+(e.code||e.message)}cloudBusy=false;cloudUI()}
 async function cloudOnSignIn(){if(!fbUser)return;cloudBusy=true;cloudUI();let snap;
   try{snap=await fb.F.getDoc(fb.F.doc(fb.db,'users',fbUser.uid))}catch(e){cloudBusy=false;cloudMsg='Could not reach your account: '+(e.code||e.message);cloudUI();return}
@@ -2870,9 +2873,12 @@ function clampCam(){const v=vsize();cam.s=Math.max(fitS*.9,Math.min(2.4,cam.s));
 function lookAt(wx,wy){const v=vsize();cam.x=v.w/2-wx*cam.s;cam.y=v.h/2-wy*cam.s;clampCam()}
 function zoomAt(f,sx,sy){const ns=Math.max(fitS*.9,Math.min(2.4,cam.s*f)),wx=(sx-cam.x)/cam.s,wy=(sy-cam.y)/cam.s;cam.s=ns;cam.x=sx-wx*ns;cam.y=sy-wy*ns;clampCam()}
 let topKey='';
-function topInfo(){let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}const k=S.money+'|'+Math.floor(S.t)+'|'+ok+'/'+all+'|'+S.test;if(k===topKey)return;topKey=k;
+function topInfo(){let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}const k=S.money+'|'+Math.floor(S.t)+'|'+ok+'/'+all+'|'+S.test+'|'+(HASGAME()?needList().length:0);if(k===topKey)return;topKey=k;
+  {const nb=$m('#mNeed');if(nb&&HASGAME()){const n=needList().length;nb.hidden=!n;nb.textContent=`${n} need${n===1?'s':''} you →`}}
   const m=$m('#mMoney');if(m)m.textContent=S.test?'Sandbox':fmt$(S.money);const c=$m('#mClock');if(c)c.textContent=typeof mapClockText==='function'?mapClockText():`Day ${gameDay(S.t)} · ${gameClock(S.t)}`;const r=$m('#mRooms');if(r)r.textContent=`${ok}/${all} rooms working`}
-function frame(){requestAnimationFrame(frame);if(!shown||!A||!cv)return;topInfo();if(need){need=false;draw();if(miniOn())drawMini()}}
+function frame(ts){requestAnimationFrame(frame);if(!shown||!A||!cv)return;topInfo();const dt=Math.min(.1,((ts||0)-(lastFrame||ts||0))/1000);lastFrame=ts;
+  if(HASGAME()){if(!syncAt||ts-syncAt>400){syncAt=ts;syncPeople();need=true}if(movePeople(dt))need=true}
+  if(need){need=false;draw();if(miniOn())drawMini()}}
 function miniOn(){return mini&&mini.offsetParent!==null}
 function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)||cv.height!==Math.round(v.h*dpr))resize();
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#2b3f22';ctx.fillRect(0,0,v.w,v.h);
@@ -2883,6 +2889,7 @@ function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)
   for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++)ctx.drawImage(chunk(cx,cy).cv,cx*CH*T,cy*CH*T);
   const c=ctx;for(const i of doorTiles){const x=i%COLS,y=(i-x)/COLS;drawDoor(c,i,x*T,y*T)}
   drawPlanTiles(c,Math.floor(wx0/T)-1,Math.floor(wy0/T)-1,Math.ceil(wx1/T)+1,Math.ceil(wy1/T)+1);
+  if(HASGAME())drawPeople(c,wx0,wy0,wx1,wy1);
   if(selected&&selected.tiles){c.strokeStyle='#ff9b3d';c.lineWidth=3;c.setLineDash([6,4]);const set=new Set(selected.tiles);for(const t of selected.tiles){const x=t%COLS,y=(t-x)/COLS,e=(dx,dy)=>!set.has(I(x+dx,y+dy));c.beginPath();if(e(0,-1)){c.moveTo(x*T,y*T);c.lineTo(x*T+T,y*T)}if(e(0,1)){c.moveTo(x*T,y*T+T);c.lineTo(x*T+T,y*T+T)}if(e(-1,0)){c.moveTo(x*T,y*T);c.lineTo(x*T,y*T+T)}if(e(1,0)){c.moveTo(x*T+T,y*T);c.lineTo(x*T+T,y*T+T)}c.stroke()}c.setLineDash([])}
   if(selected&&selected.objAt!=null){const x=selected.objAt%COLS,y=Math.floor(selected.objAt/COLS);c.strokeStyle='#ff9b3d';c.lineWidth=2.5;c.strokeRect(x*T+1,y*T+1,T-2,T-2)}
   if(ghost){c.fillStyle=ghost.bad?'rgba(239,91,91,.35)':'rgba(120,200,255,.35)';for(const t of ghost.tiles)c.fillRect((t%COLS)*T+1,Math.floor(t/COLS)*T+1,T-2,T-2);
@@ -2950,6 +2957,113 @@ function drawPlanNotes(ctx,v){const notes=S.planNotes||[];if((planHidden&&tool!=
     const tw=ctx.measureText(n.t).width;ctx.fillStyle='rgba(255,214,102,.96)';rr(ctx,sx-4,sy-11,tw+22,22,6);ctx.fill();
     ctx.fillStyle='#7a5a10';ctx.beginPath();ctx.arc(sx+5,sy,3.5,0,7);ctx.fill();ctx.fillStyle='#2a2008';ctx.fillText(n.t,sx+13,sy+.5)}
   ctx.textAlign='start';ctx.textBaseline='alphabetic'}
+
+/* ================= people: patients and staff walk to wherever the game has them ================= */
+const HASGAME=()=>typeof S!=='undefined'&&S&&S.P&&typeof cond==='function';
+let sprites=new Map(),syncAt=0,lastFrame=0,cat=null,catKey='';
+const walkable=i=>{if(i<0||i>=N)return false;if(A.wallT[i])return false;const o=A.objT[i];return !o||!!OBJ[o].walk};
+const DIRS8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
+let G=null,CAME=null,CLOSED=null,STAMP=null,stampN=0;
+function astar(start,goal){if(start===goal)return [];if(!G||G.length!==N){G=new Float32Array(N);CAME=new Int32Array(N);CLOSED=new Uint32Array(N);STAMP=new Uint32Array(N)}
+  stampN++;const hp=[],gx=goal%COLS,gy=(goal-gx)/COLS,h=i=>{const x=i%COLS,y=(i-x)/COLS,dx=Math.abs(x-gx),dy=Math.abs(y-gy);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
+  const push=(f,i)=>{hp.push([f,i]);let k=hp.length-1;while(k){const p=(k-1)>>1;if(hp[p][0]<=hp[k][0])break;[hp[p],hp[k]]=[hp[k],hp[p]];k=p}};
+  const pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){hp[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<hp.length&&hp[l][0]<hp[m][0])m=l;if(r<hp.length&&hp[r][0]<hp[m][0])m=r;if(m===k)break;[hp[m],hp[k]]=[hp[k],hp[m]];k=m}}return top[1]};
+  const g=i=>STAMP[i]===stampN?G[i]:1e9;STAMP[start]=stampN;G[start]=0;CAME[start]=-1;push(h(start),start);let found=false,it=0;
+  while(hp.length&&it++<30000){const cur=pop();if(cur===goal){found=true;break}if(CLOSED[cur]===stampN)continue;CLOSED[cur]=stampN;const cx=cur%COLS,cy=(cur-cx)/COLS;
+    for(const [dx,dy,cost] of DIRS8){const nx=cx+dx,ny=cy+dy;if(!inb(nx,ny))continue;const ni=I(nx,ny);if(ni!==goal&&!walkable(ni))continue;
+      if(dx&&dy&&(!walkable(I(cx+dx,cy))||!walkable(I(cx,cy+dy))||A.doorT[ni]||A.doorT[cur]))continue;
+      const ng=g(cur)+cost;if(ng<g(ni)){STAMP[ni]=stampN;G[ni]=ng;CAME[ni]=cur;push(ng+h(ni),ni)}}}
+  if(!found)return null;const path=[];for(let c=goal;c!==start&&c>=0;c=CAME[c])path.push(c);return path.reverse()}
+const ctr=i=>({x:(i%COLS+.5)*T,y:(Math.floor(i/COLS)+.5)*T});
+const tileOfXY=(x,y)=>{const tx=Math.max(0,Math.min(COLS-1,Math.floor(x/T))),ty=Math.max(0,Math.min(ROWS-1,Math.floor(y/T)));return I(tx,ty)};
+const LIE=new Set(['bed','icubed','traumabed','examtable','optable','autopsy']);
+/* where each kind of slot is inside a working room */
+function objTiles(r,k){return r.tiles.filter(t=>A.objT[t]&&OBJ[A.objT[t]].k===k)}
+function besideObj(r,k){const set=new Set(objTiles(r,k));for(const t of r.tiles){if(!walkable(t)||set.has(t))continue;const x=t%COLS,y=(t-x)/COLS;if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>set.has(I(x+dx,y+dy))))return t}return r.tiles.find(walkable)}
+function spotFor(r,k){if(k==='tri'||k==='dx'||k==='us')return objTiles(r,'examtable')[0]??besideObj(r,'desk');if(k==='or')return objTiles(r,'optable')[0];if(k==='path')return objTiles(r,'autopsy')[0];
+  if(k==='lab')return besideObj(r,'labbench');if(k==='pharm')return besideObj(r,'counter');if(k==='xray'||k==='ct'||k==='mri')return besideObj(r,k);return r.tiles.find(walkable)}
+function catalog(){const key=rooms.length+'|'+rooms.map(r=>r.tiles[0]+':'+r.zone+':'+r.dept+':'+(roomOK(r)?1:0)).join(',');if(cat&&key===catKey)return cat;catKey=key;
+  const C={_seats:[],_floor:[],_rooms:{}};const get=d=>C[d]||(C[d]={tri:[],dx:[],beds:[],trauma:[],or:[],icu:[],lab:[],xray:[],us:[],ct:[],mri:[],pharm:[],path:[]});
+  for(const r of [...rooms].sort((a,b)=>a.tiles[0]-b.tiles[0])){if(r.dept)(C._rooms[r.dept]=C._rooms[r.dept]||[]).push(r);if(!roomOK(r))continue;const D=RT[r.zone],k=D.cap,L=get(r.dept)[k];
+    if(D.per)objTiles(r,D.per).forEach(i=>L.push({r,i}));else if(k==='beds')objTiles(r,'bed').slice(0,1).forEach(i=>L.push({r,i}));else{const i=spotFor(r,k);if(i!=null)L.push({r,i})}}
+  for(let i=0;i<N;i++){if(A.objT[i]&&OBJ[A.objT[i]].k==='wchair')C._seats.push(i);else if(A.floorT[i]&&FLOORS[A.floorT[i]].indoor&&!A.zone[i]&&walkable(i)&&!A.doorT[i])C._floor.push(i)}
+  cat=C;return C}
+const slot=(C,d,k,idx)=>{const L=C[d]&&C[d][k];if(!L||!L.length||idx<0)return null;return L[idx%L.length]};
+function exitTile(){const x=4;return I(Math.min(COLS-1,x),Math.min(ROWS-1,BR+1))}
+function patientTarget(p,C){const L=p.loc,D=S.depts[L];
+  if(L==='morgue'){const s=slot(C,'path','path',0);return s?{i:s.i,lie:true}:'wait'}
+  if(!D)return 'wait';
+  if(isICU(L)){const ids=[...(D.dxr||[]),...(D.adm||[])],s=slot(C,'icu','icu',ids.indexOf(p.id));return s?{i:s.i,lie:true}:'wait'}
+  if(p.adm&&p.adm.surg==='or'){const s=slot(C,L,'or',orIds(L).indexOf(p.id));return s?{i:s.i,lie:true}:'wait'}
+  if(p.adm){const s=slot(C,L,'beds',(D.adm||[]).indexOf(p.id));return s?{i:s.i,lie:true}:'wait'}
+  if(isFlow(L)){if((D.trauma||[]).includes(p.id)){const s=slot(C,L,'trauma',D.trauma.indexOf(p.id));return s?{i:s.i,lie:true}:'wait'}
+    if(p.stage==='tri'){const s=slot(C,L,'tri',(D.tri||[]).indexOf(p.id));return s?{i:s.i,lie:!!p.busy}:'wait'}
+    if(p.stage==='dx'){const s=slot(C,L,'dx',(D.dxr||[]).indexOf(p.id));return s?{i:s.i,lie:!!p.busy}:'wait'}
+    return 'wait'}
+  if((L==='lab'||L==='rad')&&p.busy&&p.busy.k==='exam'){
+    if(L==='lab'){const s=slot(C,'lab','lab',0);return s?{i:s.i}:'wait'}
+    const m=typeof MOD==='function'?MOD(p.busy.x):'xray',same=Object.values(S.P).filter(q=>q.busy&&q.busy.k==='exam'&&q.busy.d==='rad'&&MOD(q.busy.x)===m).sort((a,b)=>a.id<b.id?-1:1),s=slot(C,'rad',m,same.indexOf(p));return s?{i:s.i,lie:m!=='xray'}:'wait'}
+  if(L==='pharm'&&(D.q||[])[0]===p.id){const s=slot(C,'pharm','pharm',0);return s?{i:s.i}:'wait'}
+  return 'wait'}
+const hsh=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+const SKINS=['#f1c9a5','#d9a47c','#b97f57','#8d5a3b','#f5d6bd','#6b4430'],HAIRS=['#2a1d14','#5a3a1e','#a46a2c','#d8b26a','#1a1a1a','#7b7b7b'];
+function sprite(id,kind,at){let a=sprites.get(id);if(a)return a;const c=ctr(at),h=hsh(id);a={id,kind,x:c.x+(h%9-4),y:c.y+((h>>3)%9-4),path:[],dir:Math.PI/2,phase:0,skin:SKINS[h%6],hair:HAIRS[(h>>4)%6],bald:(h>>7)%6===0,goal:null,seen:0};sprites.set(id,a);return a}
+function sendTo(a,goal){if(goal==null||a.goal===goal)return;a.goal=goal;const st=tileOfXY(a.x,a.y),p=astar(st,goal);
+  if(p){a.path=p.map(ctr);const h=hsh(a.id),l=a.path[a.path.length-1];if(l&&!a.lieTarget){l.x+=(h%11-5);l.y+=((h>>4)%11-5)}}else{const c=ctr(goal);a.x=c.x;a.y=c.y;a.path=[]}}
+function besideTile(t){const x=t%COLS,y=(t-x)/COLS;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const n=I(x+dx,y+dy);if(inb(x+dx,y+dy)&&walkable(n)&&!(A.objT[n]&&LIE.has(OBJ[A.objT[n]].k))&&!A.doorT[n])return n}return t}
+function syncPeople(){if(!HASGAME()||!A)return;const C=catalog(),now=performance.now(),seen=new Set(),ex=exitTile();
+  const waiting=[];const ptile={};
+  for(const k in S.P){const p=S.P[k];const tg=patientTarget(p,C);
+    let a=sprites.get(p.id);if(!a){const fresh=S.t-(p.arr||0)<3&&p.loc!=='morgue';a=sprite(p.id,'patient',fresh||tg==='wait'||!tg?ex:tg.i)}
+    a.p=p;a.seenAt=now;seen.add(p.id);a.leaving=false;
+    if(tg==='wait'||!tg){waiting.push(a)}else{a.lieTarget=!!tg.lie;sendTo(a,tg.i);ptile[p.id]=tg.i}}
+  waiting.sort((a,b)=>(a.p.arr||0)-(b.p.arr||0));
+  waiting.forEach((a,k)=>{a.lieTarget=false;const t=k<C._seats.length?C._seats[k]:C._floor.length?C._floor[(k*7)%C._floor.length]:ex;sendTo(a,t);ptile[a.id]=t});
+  /* staff: beside the patient they're with, otherwise somewhere in their department */
+  const staffList=typeof allStaff==='function'?allStaff():[];
+  const withP={};for(const k in S.P){const p=S.P[k];['nurse','doc','tech','surgeon','anes','stabBy'].forEach(f=>{if(p[f])withP[p[f]]=p})}
+  for(const x of staffList){const a=sprite(x.id,x.role,ex);a.staff=x;a.seenAt=now;seen.add(x.id);const w=withP[x.id];
+    if(w&&ptile[w.id]!=null){sendTo(a,besideTile(ptile[w.id]));a.status='with '+pname(w)}
+    else{a.status=typeof isSick==='function'&&isSick(x)?'Out sick':'Free';if(!a.home||now>a.homeUntil){const rs=(C._rooms[x.d]||[]).filter(r=>roomOK(r));const pool=rs.length?rs.flatMap(r=>r.tiles).filter(t=>walkable(t)&&!(A.objT[t]&&LIE.has(OBJ[A.objT[t]].k))):C._floor;
+      a.home=pool.length?pool[hsh(x.id+Math.floor(now/30000))%pool.length]:ex;a.homeUntil=now+20000+hsh(x.id)%20000}sendTo(a,a.home)}}
+  for(const d of ['pharm','path']){const D=S.depts[d];if(!D||!D.on)continue;const role=d==='pharm'?'pharmacist':'pathologist';for(let k=0;k<(D.lead||0);k++){const id=d+'#'+k,a=sprite(id,role,ex);a.seenAt=now;seen.add(id);a.status=role==='pharmacist'?'At the pharmacy':'In pathology';
+    const s=slot(C,d,d,0);if(s){const t=role==='pharmacist'?(()=>{const cs=objTiles(s.r,'counter');const opp=s.r.tiles.filter(t=>walkable(t)&&t!==s.i);return opp[k%Math.max(1,opp.length)]})():besideTile(s.i);sendTo(a,t)}}}
+  for(const [id,a] of sprites){if(seen.has(id))continue;if(a.kind!=='patient'||a.p&&a.p.loc==='morgue'){sprites.delete(id);continue}
+    if(!a.leaving){a.leaving=true;a.lieTarget=false;sendTo(a,ex)}else if(!a.path.length)sprites.delete(id)}}
+function movePeople(dt){const sp=(S.speed?Math.min(S.speed,4):0)*4;let moving=false;if(!sp)return false;
+  for(const a of sprites.values()){let left=sp*T*dt;const m=a.path.length>0;
+    while(left>0&&a.path.length){const t=a.path[0],dx=t.x-a.x,dy=t.y-a.y,d=Math.hypot(dx,dy);if(d>.01)a.dir=Math.atan2(dy,dx);if(d<=left){a.x=t.x;a.y=t.y;a.path.shift();left-=d}else{a.x+=dx/d*left;a.y+=dy/d*left;left=0}}
+    a.moving=m;if(m){a.phase+=dt*sp*4.2;moving=true}}return moving}
+const ROLECOL={patient:null,doctor:['#f4f6f8','#9aa6ae'],nurse:['#3dbbb0','#2a8f86'],surgeon:['#5aa06e','#3d7a50'],anes:['#5b7fc0','#3f5f96'],labtech:['#a46ac0','#7d4c96'],radtech:['#6aa07a','#4d7a5a'],pharmacist:['#9b8fd0','#776bb0'],pathologist:['#8a949c','#6a737a']};
+const ROLENAME={doctor:'Doctor',nurse:'Nurse',surgeon:'Surgeon',anes:'Anesthesiologist',labtech:'Lab technician',radtech:'Radiographer',pharmacist:'Pharmacist',pathologist:'Pathologist'};
+function gown(a){const pr=a.p&&cond(a.p).p;return pr==='r'?['#f3b7b5','#c0262d']:pr==='y'?['#f6dca4','#b26a00']:['#cfe8d2','#2b7838']}
+function drawPeople(c,wx0,wy0,wx1,wy1,now){const vis=[...sprites.values()].filter(a=>a.x>wx0-40&&a.x<wx1+40&&a.y>wy0-40&&a.y<wy1+40).sort((a,b)=>a.y-b.y);
+  for(const a of vis){const lying=a.lieTarget&&!a.path.length;
+    if(lying){const t=tileOfXY(a.x,a.y),r=A.objR[t]||0,cc=ctr(t);c.save();c.translate(cc.x,cc.y);c.rotate(r*Math.PI/2);
+      if(a.p&&a.p.loc==='morgue'){c.fillStyle='#eef2f4';rr(c,-8,-11,16,24,5);c.fill();c.strokeStyle='#b5c0c6';c.lineWidth=1;c.stroke()}
+      else{c.fillStyle=a.skin;c.beginPath();c.arc(0,-8,5,0,7);c.fill();if(!a.bald){c.fillStyle=a.hair;c.beginPath();c.arc(0,-9.5,5,Math.PI,0);c.fill()}const g=gown(a);c.fillStyle=g[0];rr(c,-7,-3,14,14,3);c.fill();c.strokeStyle=g[1];c.lineWidth=1.2;c.stroke()}
+      c.restore()}
+    else{const col=a.kind==='patient'?gown(a):ROLECOL[a.kind]||['#888','#555'];c.save();c.translate(a.x,a.y);
+      c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(0,5,9,5,0,0,7);c.fill();c.rotate(a.dir);const s=a.moving?Math.sin(a.phase):0;
+      c.fillStyle='#2a2a2a';c.beginPath();c.ellipse(3*s,-4,3.2,2.2,0,0,7);c.ellipse(-3*s,4,3.2,2.2,0,0,7);c.fill();
+      c.fillStyle=col[1];c.beginPath();c.ellipse(-4*s,-8,3.6,2.8,0,0,7);c.ellipse(4*s,8,3.6,2.8,0,0,7);c.fill();
+      c.fillStyle=col[0];c.beginPath();c.ellipse(0,0,6,9,0,0,7);c.fill();c.strokeStyle=col[1];c.lineWidth=1.2;c.stroke();
+      if(a.kind==='doctor'){c.fillStyle='#3a8fd0';c.fillRect(-2,-5,5,2)}
+      c.fillStyle=a.skin;c.beginPath();c.arc(1,0,4.8,0,7);c.fill();
+      if(a.kind==='surgeon'||a.kind==='anes'){c.fillStyle=col[0];c.beginPath();c.arc(1,0,5,0,7);c.fill()}else if(!a.bald){c.fillStyle=a.hair;c.beginPath();c.arc(1,0,5,Math.PI*.55,Math.PI*1.45);c.fill()}
+      c.restore()}
+    if(selected&&selected.sprite===a){c.strokeStyle='#ff9b3d';c.lineWidth=2.5;c.beginPath();c.arc(a.x,a.y,14,0,7);c.stroke()}
+    /* bubbles: violet = needs you, red = collapsed, bar = busy */
+    const p=a.p;if(!p||a.leaving)continue;const bx=a.x+9,by=a.y-18;
+    if(p.collapsed){c.fillStyle='#e5484d';c.beginPath();c.arc(bx,by,7,0,7);c.fill();c.fillStyle='#fff';c.font="800 11px system-ui";c.textAlign='center';c.textBaseline='middle';c.fillText('!',bx,by+.5)}
+    else if(p.busy&&p.busy.end>p.busy.start){const f=Math.max(0,Math.min(1,(S.t-p.busy.start)/(p.busy.end-p.busy.start)));c.fillStyle='rgba(0,0,0,.55)';c.fillRect(a.x-12,a.y-22,24,4);c.fillStyle='#3dc0b3';c.fillRect(a.x-12,a.y-22,24*f,4)}
+    else if(typeof needsAction==='function'&&p.loc!=='morgue'&&needsAction(p)){c.fillStyle='#6a46c4';c.beginPath();c.arc(bx,by,7,0,7);c.fill();c.fillStyle='#fff';c.font="800 11px system-ui";c.textAlign='center';c.textBaseline='middle';c.fillText('!',bx,by+.5)}}
+  c.textAlign='start';c.textBaseline='alphabetic'}
+function personAt(w){let best=null,bd=16;for(const a of sprites.values()){if(a.leaving)continue;const d=Math.hypot(a.x-w.x,a.y-w.y);if(d<bd){bd=d;best=a}}return best}
+function needList(){if(!HASGAME())return [];return Object.values(S.P).filter(p=>p.loc!=='morgue'&&(p.collapsed||needsAction(p))).sort((a,b)=>(b.collapsed?1:0)-(a.collapsed?1:0)||'ryg'.indexOf(cond(a).p)-'ryg'.indexOf(cond(b).p))}
+let needIdx=0;
+function nextNeed(){const L=needList();if(!L.length){toast('Nobody needs you right now.');return}const p=L[needIdx++%L.length],a=sprites.get(p.id);if(a){lookAt(a.x,a.y);if(innerWidth>760){cam.x-=Math.min(220,innerWidth*.16);clampCam()}}openPatient(p.id)}
+function openPatient(id){S.pid=id;dirty=true;if(typeof render==='function')render()}
 
 /* ================= tools, toolbar and input ================= */
 const $m=s=>document.querySelector(s);
@@ -3077,10 +3191,13 @@ function act(a,b){const r=rectOf(a,b);
 
 /* ---------- details panel ---------- */
 function selectAt(p){if(pickObj!=null){const t=tileAt(p);return placeMoved(inb(t.x,t.y)?I(t.x,t.y):null)}
+  {const a=HASGAME()?personAt(toWorld(p)):null;if(a){selected={sprite:a};need=true;if(a.kind==='patient'&&a.p){showInfo();openPatient(a.p.id)}else showInfo();return}}
   const t=tileAt(p);let best=null;if(inb(t.x,t.y)){const i=I(t.x,t.y);best=A.objT[i]&&A.objT[i]!==OK.tree?{objAt:i}:roomAtTile(i)}
   selected=best;need=true;showInfo()}
 function showInfo(){const el=$m('#minfo');if(!el)return;if(!selected){el.classList.remove('show');return}const a=selected;let h,act='';
-  if(a.objAt!=null){const i=a.objAt;if(!A.objT[i]){selected=null;return showInfo()}const O=OBJ[A.objT[i]],r=roomAtTile(i);
+  if(a.sprite){const s=a.sprite;if(s.kind==='patient'&&s.p){const p=s.p;h=`<h3>${esc(pname(p))}</h3><div class="mmut">${p.age} ${p.sex==='f'?'F':'M'} · ${esc(p.loc==='morgue'?'Pathology':DEPT[p.loc]?DEPT[p.loc].name:'')}</div>`;act=`<div class="mrow"><button class="btn sm primary" data-mopen="${p.id}">Open chart</button></div>`}
+    else{h=`<h3>${esc(s.staff&&typeof staffName==='function'?staffName(s.staff):ROLENAME[s.kind]||'Staff')}</h3><div class="mmut">${esc(ROLENAME[s.kind]||s.kind)}${s.staff&&DEPT[s.staff.d]?' · '+esc(DEPT[s.staff.d].name):''}</div><div style="margin-top:6px">${esc(s.status||'')}</div>`}}
+  else if(a.objAt!=null){const i=a.objAt;if(!A.objT[i]){selected=null;return showInfo()}const O=OBJ[A.objT[i]],r=roomAtTile(i);
     h=`<h3>${esc(O.n)}</h3><div class="mmut">Facing ${FACE[A.objR[i]||0]}${r&&r.zone?' · in the '+esc(RT[r.zone].n.toLowerCase()):''}</div>`;
     act=phone()?'':`<div class="mrow"><button class="btn sm" data-oturn="1">Turn</button><button class="btn sm" data-omove="1">Move</button><button class="btn sm danger" data-odel="1">Remove${S.test?'':' · '+fmt$(OBJ[A.objT[i]].c/2)+' back'}</button></div>`}
   else{const Z=a.zone?RT[a.zone]:null,ok=Z&&roomOK(a);
@@ -3097,7 +3214,7 @@ function placeMoved(to){const from=pickObj;pickObj=null;renderBar();if(from==nul
   if(!O.out&&!(A.floorT[to]&&FLOORS[A.floorT[to]].indoor)){toast(`${O.n} goes on an indoor floor.`,'warn');pickObj=from;return}
   if(!O.walk&&blocksDoor(to)){toast('That would block a doorway.','warn');pickObj=from;return}
   if(change(()=>{A.objT[to]=o;A.objR[to]=rot<0?autoRot(to):r0;A.objT[from]=A.objR[from]=0;return 1})){selected={objAt:to};showInfo();toast(`Moved the ${O.n.toLowerCase()}.`)}}
-function bindInfo(){document.addEventListener('click',e=>{const b=e.target.closest('[data-oturn],[data-omove],[data-odel],[data-rdept],#minfoClose');if(!b||!A)return;
+function bindInfo(){document.addEventListener('click',e=>{{const nb=e.target.closest('[data-mneed],[data-mopen]');if(nb&&A){if(nb.dataset.mopen)openPatient(nb.dataset.mopen);else nextNeed();return}}const b=e.target.closest('[data-oturn],[data-omove],[data-odel],[data-rdept],#minfoClose');if(!b||!A)return;
   if(b.id==='minfoClose'){selected=null;showInfo();need=true;return}
   if(b.dataset.rdept&&selected&&selected.tiles){const dk=deptIdx(b.dataset.rdept),tiles=selected.tiles;if(change(()=>{tiles.forEach(t=>{if(A.zone[t])A.zd[t]=dk});return 1})){selected=roomAtTile(tiles[0]);showInfo()}return}
   if(!selected||selected.objAt==null)return;const i=selected.objAt;
