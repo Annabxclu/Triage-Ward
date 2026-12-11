@@ -2633,7 +2633,7 @@ function renderTop(){
 let lastEarned=null,earnFlashUntil=0;
 function tickUI(){
   document.getElementById('clock').innerHTML=`<span>Day ${gameDay(S.t)}</span> <span>${gameClock(S.t)}</span>${S.speed?'':' <span>· Paused</span>'}`;
-  const mo=document.getElementById('money');mo.textContent=fmt$(S.money);mo.classList.toggle('neg',S.money<0);
+  const mo=document.getElementById('money');mo.textContent=S.test?'Unlimited':fmt$(S.money);mo.classList.toggle('neg',S.money<0);
   {const day=dayEarned(),el=document.getElementById('earned');if(el){const v=S.st.revenue||0;if(lastEarned!=null&&v>lastEarned)earnFlashUntil=Date.now()+1200;lastEarned=v;el.classList.toggle('up',Date.now()<earnFlashUntil);el.textContent=fmt$(day);const ea=document.getElementById('earnedAll');if(ea)ea.textContent=fmt$(v)}}
   {const gd=gameDay(S.t);if(S.todayDay!==gd){S.todayDay=gd;S.todayTreated=0}const tc=document.getElementById('todayCt');if(tc)tc.textContent=`${S.todayTreated||0}/${perDay()}`}
   document.getElementById('ptCount').textContent=Object.values(S.P).filter(p=>p.loc!=='morgue').length;
@@ -3514,6 +3514,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 (function(){const go=()=>{const d=document.getElementById('mdock'),st=document.querySelector('.stage');if(!d||!st||!window.ResizeObserver)return setTimeout(go,300);
   const set=()=>{const r=d.querySelector('.mhintrow');let h=d.offsetHeight;if(r)h-=r.offsetHeight+6;st.style.setProperty('--dockh',Math.max(0,h)+'px')};new ResizeObserver(set).observe(d);set()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+/* Sandbox: money never runs out (hiring, buying departments, anything else that costs) */
+const SANDBOX_CASH=10000000;
+function sandboxTopUp(){try{if(typeof S!=='undefined'&&S&&S.test&&S.money<SANDBOX_CASH)S.money=SANDBOX_CASH}catch(e){}}
+document.addEventListener('click',sandboxTopUp,true);setInterval(sandboxTopUp,250);
 
 function render(){
   if(!S){document.getElementById('app').hidden=true;document.getElementById('setup').hidden=false;cloudUI();return}
