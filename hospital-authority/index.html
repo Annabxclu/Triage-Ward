@@ -3199,7 +3199,7 @@ function hintText(){const two=' Right-drag or two fingers move the map.';
   if(phone())return 'Drag to look around, pinch to zoom, tap a room to see what it needs. Building works on a computer or iPad.';
   switch(tool){
     case 'plan':return (sub.plan===0?'Erase: drag over plan marks and notes to remove them.':sub.plan===2?'Door: tap a planned wall where a door should go.':sub.plan===20?'Note: tap to pin a reminder on the map.':sub.plan===1||sub.plan===3?`${sub.plan===1?'Wall':'Fence'} line: drag a rectangle (or a straight line) to sketch it.`:'Area: drag to colour a space, for example where each department will go.')+' Planning is free. Nothing is built until you tap Build plan.'+two;
-    case 'look':return 'Look: tap a room or object for details. Orange labels show rooms that still need something. Drag to move around, scroll or pinch to zoom.';
+    case 'look':return '';
     case 'tpl':{const t=TEMPLATES[sub.tpl],d=tplDept(t,sub.dept);return `${t.n}${d?' for '+DEPT[d].name:''}: tap where it should go. It builds the walls, floor, door, equipment and room type in one go. Use the Door button to choose which side the door faces.`+two}
     case 'found':return `Building: drag a rectangle to lay hospital tiles with walls around it (${money$(FLOORS[1].c)} a tile + ${money$(WALLS[1].c)} a wall).`+two;
     case 'wall':return `${WALLS[sub.wall].n}: drag a rectangle for its outline, or a straight line. ${money$(WALLS[sub.wall].c)} a tile.`+two;
