@@ -613,6 +613,7 @@ body.onmap .chart[hidden]{display:none}
 #mmini{top:auto;bottom:calc(var(--dockh,120px) + 14px + env(safe-area-inset-bottom,0px))}
 .stage:has(.mstaff:not([hidden])) #mmini{display:none}
 @media (max-width:1400px){.mtop .mpill.hide-s{display:none}}
+#mmini{display:none!important}
 </style>
 
 </head>
@@ -3018,7 +3019,7 @@ function draw(){const v=vsize();if(!v.w)return;if(cv.width!==Math.round(v.w*dpr)
   drawPlanNotes(ctx,v);
   if(ghost&&ghost.text){const t=ghost.tiles[0]??0,gx=ghost.cx??((t%COLS)+.5)*T,gy=ghost.cy??Math.floor(t/COLS)*T;const sx=cam.x+gx*cam.s,sy=cam.y+gy*cam.s-16;const tw=ctx.measureText(ghost.text).width;ctx.fillStyle=ghost.bad?'#b8322f':'#1f5f8f';rr(ctx,sx-tw/2-7,sy-10,tw+14,20,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(ghost.text,sx,sy)}
   ctx.textAlign='start';ctx.textBaseline='alphabetic'}
-function drawMini(){if(!mini)return;const w=mini.width,h=mini.height,sx=w/COLS,sy=h/ROWS;
+function drawMini(){return;const w=mini.width,h=mini.height,sx=w/COLS,sy=h/ROWS;
   if(miniDirty){miniDirty=false;mctx.fillStyle='#5b8a44';mctx.fillRect(0,0,w,h);
     for(let i=0;i<N;i++){const x=i%COLS,y=(i-x)/COLS;let col=null;
       if(y>=BR)col=y===BR?'#b3b9be':'#3a3d42';else if(A.wallT[i]||A.doorT[i])col=A.wallT[i]===2?'#c9d0d6':'#55626a';else if(A.zone[i])col=RT[A.zone[i]].col;else if(A.floorT[i])col=FLOORS[A.floorT[i]].col;else if(A.objT[i]===OK.tree)col='#2f6b2a';
