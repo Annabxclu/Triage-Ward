@@ -2,7 +2,14 @@
 
 A browser hospital-management game. Name your hospital, open with a free Emergency Room, Pharmacy, Laboratory and Radiology, and grow into 24 departments.
 
-**Play:** https://annabxclu.github.io/Triage-Ward/ (once GitHub Pages is enabled)
+## Play
+
+| Game | On Claude | On GitHub Pages |
+|---|---|---|
+| **Triage Ward** (the original) | [Play Triage Ward](https://claude.ai/artifact/LhG1WfC9J9ozYTyVUERCsa) | https://annabxclu.github.io/Triage-Ward/ |
+| **Hospital Authority** (build the hospital on a map) | [Play Hospital Authority](https://claude.ai/artifact/HtMo85FTrXVkkmzSeGTLxp) | https://annabxclu.github.io/Triage-Ward/hospital-authority/ |
+
+The GitHub Pages links work once Pages is turned on for this repo (Settings → Pages → Deploy from branch `main`, folder `/`). Each game has its own save. Play in a normal browser tab, not a private one, or sign in with Google so your hospital is kept.
 
 ## How a case flows
 1. Walk-ins arrive at random, about 100 per game day to start (more as you accept insurance plans), straight into the open ward for their condition (or another ward that treats it, or the ER). Name color is triage: red (1 real hour), yellow (2 hours), green (3 hours).
