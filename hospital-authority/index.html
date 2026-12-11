@@ -595,6 +595,24 @@ body.onmap .chart[hidden]{display:none}
 .mrl{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}
 .mrsec{margin-top:12px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .msub button:disabled{opacity:.5;cursor:not-allowed}
+.mdr{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:7px 0;flex-wrap:wrap}
+.mdn{flex:1;min-width:120px;display:flex;flex-direction:column;font-size:14px;line-height:1.25}
+.mdn .mrs{font-size:12px;color:var(--muted)}
+.mds{font-size:12px;color:var(--muted)}
+.mdr.ok .mds{color:var(--good,#2e9e5b)}.mdr.warn .mds{color:var(--warn,#d48a1c)}
+.mdr.locked{opacity:.92}.mdr.locked .badge{filter:grayscale(.6)}
+.btn.ghost{background:transparent}
+.mic{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.mic.on{border-color:color-mix(in srgb,var(--good,#2e9e5b) 60%,var(--line))}
+.mic.paused,.mic.locked{opacity:.85}
+.mich{display:flex;align-items:center;gap:8px;font-size:14px}.mich b{flex:1}
+.mis{font-size:12px;color:var(--muted)}.mic.on .mis{color:var(--good,#2e9e5b)}
+.mim{font-size:12px;color:var(--muted);margin-top:3px}
+.mig{font-size:12px;margin-top:4px}
+.mic .insbar{margin-top:5px}
+#mmini{top:auto;bottom:calc(var(--dockh,120px) + 14px + env(safe-area-inset-bottom,0px))}
+.stage:has(.mstaff:not([hidden])) #mmini{display:none}
+@media (max-width:1400px){.mtop .mpill.hide-s{display:none}}
 </style>
 
 </head>
@@ -660,10 +678,12 @@ body.onmap .chart[hidden]{display:none}
     <nav class="side" id="side"></nav>
     <section class="stage" id="stage" aria-label="Hospital map">
       <canvas id="mcv" aria-label="Top-down map of your hospital"></canvas>
-      <div class="mtop"><button class="mpill mback" data-act="mapclose">☰ Departments</button><button class="mpill mneed" id="mNeed" data-mneed="1" hidden></button><div class="mpill mcount" title="Patients in the hospital">🧑 <b id="mPts">0</b><span>patients</span></div><div class="mpill" title="Money">💵 <b id="mMoney"></b></div><div class="mpill"><span id="mClock"></span></div><button class="mpill mstaffbtn" data-mstaff="1" aria-controls="mstaffPanel">Staff</button><button class="mpill mstaffbtn" data-mrooms="1" aria-controls="mroomsPanel">Rooms</button><div class="mpill mspd" role="group" aria-label="Game speed"><button data-act="mspd" data-v="0" aria-label="Pause">❚❚</button><button data-act="mspd" data-v="1">1×</button><button data-act="mspd" data-v="2">2×</button><button data-act="mspd" data-v="4">4×</button></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
+      <div class="mtop"><button class="mpill mback" data-act="mapclose">☰ Menu</button><button class="mpill mneed" id="mNeed" data-mneed="1" hidden></button><div class="mpill mcount" title="Patients in the hospital">🧑 <b id="mPts">0</b><span>patients</span></div><div class="mpill" title="Money">💵 <b id="mMoney"></b></div><div class="mpill"><span id="mClock"></span></div><button class="mpill mstaffbtn" data-mdep="1" aria-controls="mdepPanel">Departments</button><button class="mpill mstaffbtn" data-mins="1" aria-controls="minsPanel">Insurance</button><button class="mpill mstaffbtn" data-mstaff="1" aria-controls="mstaffPanel">Staff</button><button class="mpill mstaffbtn" data-mrooms="1" aria-controls="mroomsPanel">Rooms</button><div class="mpill mspd" role="group" aria-label="Game speed"><button data-act="mspd" data-v="0" aria-label="Pause">❚❚</button><button data-act="mspd" data-v="1">1×</button><button data-act="mspd" data-v="2">2×</button><button data-act="mspd" data-v="4">4×</button></div><div class="mpill hide-s"><span id="mRooms"></span></div></div>
       <canvas id="mmini" width="200" height="150" aria-label="Map overview. Tap to jump there"></canvas>
       <aside class="mstaff" id="mstaffPanel" aria-label="Staff" hidden></aside>
       <aside class="mstaff" id="mroomsPanel" aria-label="Rooms each department needs" hidden></aside>
+      <aside class="mstaff" id="minsPanel" aria-label="Insurance" hidden></aside>
+      <aside class="mstaff" id="mdepPanel" aria-label="Departments" hidden></aside>
       <aside class="mstaff mneedp" id="mneedPanel" aria-label="Patients who need you" hidden></aside>
       <div class="minfo" id="minfo"><button class="mx" id="minfoClose" aria-label="Close">×</button><div id="minfoBody"></div><div id="minfoAct"></div></div>
       <div class="mdock" id="mdock"><div class="mdepts" id="mdepts"></div><div class="msub" id="msub"></div><div class="mhintrow"><div class="mhint" id="mhint"></div><button class="mtog" id="mtog" aria-expanded="true"><span class="o">Hide tools ▾</span><span class="c">Build tools ▴</span></button></div><div class="mbar" id="mbar"></div></div>
@@ -2406,7 +2426,7 @@ function staffHTML(){
 }
 function renderMain(){
   const m=document.getElementById('main');let h='';const v=S.view;
-  {const onMap=v==='map';document.body.classList.toggle('onmap',onMap);MAP.show(onMap);if(onMap){MAP.refresh();renderMapStaff();renderMapNeed();renderMapRooms();return}S.lastView=v}
+  {const onMap=v==='map';document.body.classList.toggle('onmap',onMap);MAP.show(onMap);if(onMap){MAP.refresh();renderMapStaff();renderMapNeed();renderMapRooms();renderMapIns();renderMapDep();return}S.lastView=v}
   if(v==='pts'){mainMode='pts';m.innerHTML=patientsHTML()+logHTML();return}
   if(v==='staff'){mainMode='staff';m.innerHTML=staffHTML();return}
   if(v==='ins'){mainMode='ins';m.innerHTML=insHTML();return}
@@ -3338,7 +3358,7 @@ function load(){if(S.world&&S.world.cols){unpack(S.world)}else return false;chun
 function show(on){shown=on;if(on){init();resize();need=true;renderBar()}}
 function startTpl(type,dept){init();const k=TEMPLATES.findIndex(t=>t.z===type);if(k<0)return;tool=phone()?'look':'tpl';sub.tpl=k;if(dept)sub.dept=dept;
   const d=$m('#mdock');if(d)d.classList.remove('min');renderBar();if(!phone())toast(`Tap an empty spot on the map to build a ${TEMPLATES[k].n.toLowerCase()}.`)}
-return {roomList:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r)})),focus:(id,chart)=>{const a=sprites.get(id);if(!a){toast('They are not on the map yet.');return}lookAt(a.x,a.y);if(chart&&innerWidth>760){cam.x-=Math.min(220,innerWidth*.16);clampCam()}selected={sprite:a};showInfo();need=true},_spr:()=>[...sprites.values()].map(a=>({id:a.id,k:a.kind,tx:Math.floor(a.x/T),ty:Math.floor(a.y/T),path:a.path.length,goal:a.goal,home:a.home,st:a.status})),_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(y+.5)*T*cam.s}),dbg:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r),why:roomWhy(r),need:r.need,n:r.tiles.length,x:r.tiles[0]%COLS,y:Math.floor(r.tiles[0]/COLS)})),init,load,show,fromSpecs,appendSpecs,computeCaps,startTpl,
+return {roomList:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r)})),focus:(id,chart,noPan)=>{const a=sprites.get(id);if(!a){if(!noPan)toast('They are not on the map yet.');return}if(!noPan){lookAt(a.x,a.y);if(chart&&innerWidth>760){cam.x-=Math.min(220,innerWidth*.16);clampCam()}}selected={sprite:a};showInfo();need=true},_spr:()=>[...sprites.values()].map(a=>({id:a.id,k:a.kind,tx:Math.floor(a.x/T),ty:Math.floor(a.y/T),path:a.path.length,goal:a.goal,home:a.home,st:a.status})),_A:()=>({A,COLS,ROWS,OBJ}),scr:(x,y)=>({x:cam.x+(x+.5)*T*cam.s,y:cam.y+(y+.5)*T*cam.s}),dbg:()=>rooms.filter(r=>r.zone).map(r=>({z:RT[r.zone].id,d:r.dept,ok:roomOK(r),why:roomWhy(r),need:r.need,n:r.tiles.length,x:r.tiles[0]%COLS,y:Math.floor(r.tiles[0]/COLS)})),init,load,show,fromSpecs,appendSpecs,computeCaps,startTpl,
   stats:()=>{let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}return {ok,all}},
   refresh:()=>{need=true;const k=DEPTS.filter(d=>S.depts[d.id].on).length+'|'+(S.test?1:0);if(k!==lastKey){lastKey=k;if(selected)showInfo();if(shown&&ready)renderBar()}},
   get hasWorld(){return !!A}};
@@ -3422,7 +3442,7 @@ function renderMapNeed(){const el=document.getElementById('mneedPanel');if(!el||
 function mapNeedToggle(){const el=document.getElementById('mneedPanel');if(!el)return;el.hidden=!el.hidden;el._h='';if(!el.hidden){const sp=document.getElementById('mstaffPanel');if(sp&&matchMedia('(max-width:600px)').matches)sp.hidden=true}renderMapNeed()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mpt],[data-mneedclose]');if(!b||!S)return;const el=document.getElementById('mneedPanel');
   if(b.dataset.mneedclose){el.hidden=true;return}
-  const id=b.dataset.mpt;if(matchMedia('(max-width:600px)').matches)el.hidden=true;MAP.focus(id,true);S.pid=id;dirty=true;render()});
+  const id=b.dataset.mpt;if(matchMedia('(max-width:600px)').matches)el.hidden=true;MAP.focus(id,true,true);S.pid=id;dirty=true;render()});
 /* ---------- Rooms guide on the map: what each department needs, what's built, and a Build button ---------- */
 const mapRoomsOpen=new Set(['er']);
 function deptNeeds(v){const L=[],R=(t,need,what)=>L.push({t,need,what});
@@ -3454,6 +3474,46 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   el.hidden=b.dataset.mrooms==='0'?true:!el.hidden;if(!el.hidden&&sp)sp.hidden=true;el._h='';renderMapRooms()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mstaff="1"]');if(!b)return;const el=document.getElementById('mroomsPanel');if(el)el.hidden=true},true);
 document.addEventListener('toggle',e=>{const v=e.target&&e.target.dataset&&e.target.dataset.mrd;if(!v)return;if(e.target.open)mapRoomsOpen.add(v);else mapRoomsOpen.delete(v)},true);
+
+/* ---- Map: Insurance and Departments panels ---- */
+const MPANELS=['mstaffPanel','mroomsPanel','minsPanel','mdepPanel'];
+function mapOnly(id){MPANELS.forEach(p=>{if(p!==id){const e=document.getElementById(p);if(e)e.hidden=true}})}
+function mapInsHTML(){const on=insOn(),pd=perDay();
+  const cards=INS.map(i=>{const ok=S.ins[i.id],off=ok&&S.insOff&&S.insOff[i.id];const [v,n]=insProgress(i);const pct=Math.round(v/n*100);
+    return `<div class="mic ${ok?(off?'paused':'on'):'locked'}"><div class="mich"><b>${esc(i.n)}</b>${ok?`<span class="mis">${off?'Paused':'Accepting'}</span><button class="tgl" data-act="instoggle" data-i="${i.id}" role="switch" aria-checked="${off?'false':'true'}" aria-label="${off?'Start':'Stop'} accepting ${esc(i.n)} patients"><span></span></button>`:'<span class="mis">Locked</span>'}</div>
+      <div class="mim mono">+${i.day}/day · pays ${Math.round(i.c*100)}%${i.senior?' · 65+ only':''}</div>
+      ${ok?'':`<div class="mig">${esc(i.txt)}</div><div class="insbar"><i style="width:${pct}%"></i></div><div class="mim mono">${i.goal.k==='earn'?fmt$(v)+' / '+fmt$(n):v+' / '+n}</div>`}</div>`}).join('');
+  return `<div class="msh"><h3>Insurance</h3><button class="mx" data-mins="0" aria-label="Close insurance">×</button></div>
+   <p class="mmut"><b class="mono">${S.intakeOff?0:pd}</b> walk-ins a day from <b>${insActive().length}</b> of ${on.length} unlocked plans. Locked plans unlock free when you finish their goal.</p>
+   <div class="mrl"><button class="btn xs" data-act="intake">${S.intakeOff?'Turn walk-ins back on':'Stop walk-ins (Intake off)'}</button></div>${cards}`}
+function mapDepHTML(){const built=MAP.roomList();
+  const order=BUILD_ORDER().filter(v=>S.depts[v]),on=order.filter(v=>S.depts[v].on),off=order.filter(v=>!S.depts[v].on).sort((a,b)=>DEPT[a].cost-DEPT[b].cost);
+  const row=v=>{const d=DEPT[v],D=S.depts[v],locked=!D.on;
+    const staff=staffGroups(v).reduce((t,[role])=>t+(role?(D.staff||[]).filter(x=>x.role===role).length:(D.lead||0)),0);
+    let missing=0;deptNeeds(v).forEach(n=>{if(n.need&&!built.some(r=>r.z===n.t&&r.d===v&&r.ok))missing++});
+    const status=locked?fmt$(d.cost):!staff?'No staff':missing?`${missing} room${missing===1?'':'s'} missing`:'Open';
+    const cls=locked?'locked':(!staff||missing)?'warn':'ok';
+    const btns=locked?`<button class="btn xs" data-act="munlock" data-d="${v}" ${S.money<d.cost?'disabled':''}>Buy · ${fmt$(d.cost)}</button>`
+      :`<button class="btn xs" data-mdstaff="${v}">Staff</button>`;
+    return `<div class="mdr ${cls}"><span class="badge" style="--h:${d.hue}">${d.code}</span><span class="mdn"><b>${esc(d.name)}</b><span class="mrs">${locked?'Not bought yet':`${staff} staff`}</span></span>${locked?'':`<span class="mds mono">${status}</span>`}${btns}<button class="btn xs ghost" data-mdrooms="${v}">Rooms</button></div>`};
+  return `<div class="msh"><h3>Departments <span class="mono">${on.length}/${order.length}</span></h3><button class="mx" data-mdep="0" aria-label="Close departments">×</button></div>
+   <p class="mmut">Buy a department here, then build its rooms and hire its staff. You have <b class="mono">${S.test?'unlimited':fmt$(S.money)}</b>.</p>
+   ${on.map(row).join('')}${off.length?`<div class="mrsec">Not bought yet</div>${off.map(row).join('')}`:''}`}
+function renderMapPanel(id,fn){const el=document.getElementById(id);if(!el||el.hidden||!S)return;const h=fn();if(h!==el._h){const st=el.scrollTop;el.innerHTML=h;el._h=h;el.scrollTop=st}}
+function renderMapIns(){renderMapPanel('minsPanel',mapInsHTML)}
+function renderMapDep(){renderMapPanel('mdepPanel',mapDepHTML)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mstaff="1"],[data-mrooms="1"],[data-mins="1"],[data-mdep="1"]');if(!b)return;
+  mapOnly(b.dataset.mstaff?'mstaffPanel':b.dataset.mrooms?'mroomsPanel':b.dataset.mins?'minsPanel':'mdepPanel')},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mins],[data-mdep],[data-mdstaff],[data-mdrooms]');if(!b||!S)return;
+  if(b.dataset.mins!=null||b.dataset.mdep!=null){const id=b.dataset.mins!=null?'minsPanel':'mdepPanel',el=document.getElementById(id),v=b.dataset.mins!=null?b.dataset.mins:b.dataset.mdep;
+    el.hidden=v==='0'?true:!el.hidden;el._h='';renderMapIns();renderMapDep();return}
+  const v=b.dataset.mdstaff||b.dataset.mdrooms,id=b.dataset.mdstaff?'mstaffPanel':'mroomsPanel';
+  (b.dataset.mdstaff?mapStaffOpen:mapRoomsOpen).add(v);mapOnly(id);const el=document.getElementById(id);el.hidden=false;el._h='';
+  if(b.dataset.mdstaff)renderMapStaff();else renderMapRooms();
+  const t=el.querySelector(`[data-msd="${v}"],[data-mrd="${v}"]`);if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'})});
+(function(){const go=()=>{const d=document.getElementById('mdock'),st=document.querySelector('.stage');if(!d||!st||!window.ResizeObserver)return setTimeout(go,300);
+  const set=()=>{const r=d.querySelector('.mhintrow');let h=d.offsetHeight;if(r)h-=r.offsetHeight+6;st.style.setProperty('--dockh',Math.max(0,h)+'px')};new ResizeObserver(set).observe(d);set()};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 
 function render(){
   if(!S){document.getElementById('app').hidden=true;document.getElementById('setup').hidden=false;cloudUI();return}
