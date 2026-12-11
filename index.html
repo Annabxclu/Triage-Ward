@@ -125,7 +125,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .tgl[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}.tgl[aria-checked="true"] span{left:22px}
 .acct{display:flex;align-items:center;gap:10px;margin:6px 0}.acct img{width:36px;height:36px;border-radius:50%}.acct div{display:flex;flex-direction:column}.acct span{font-size:12px;color:var(--muted)}
 .acctst{margin:4px 0 8px;font-size:13px;color:var(--muted)}
-.setup-acct{border-top:1px solid var(--line);padding-top:14px;margin-top:4px;display:grid;gap:4px}
+.setup-prev{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:6px;display:grid;gap:6px;background:var(--panel,transparent)}.setup-prev .prevrow{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}\n.setup-acct{border-top:1px solid var(--line);padding-top:14px;margin-top:4px;display:grid;gap:4px}
 .swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sw{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px 4px 4px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
 .sw span{width:20px;height:20px;border-radius:50%;background:var(--c);border:1px solid rgba(0,0,0,.15)}
@@ -638,7 +638,7 @@ body.onmap .chart[hidden]{display:none}
         <li>Time runs as game time: 1 game minute is 15 real seconds, so a 10-minute CT head takes 2½ real minutes. The Speed button runs 2× or 4× faster. Closing the page pauses your hospital.</li>
       </ul>
       <button class="btn primary big" type="submit" id="startBtn">Open the doors</button>
-      <div class="setup-acct"><b>Already playing on another device?</b><div id="setupAcct"></div></div>
+      <div id="setupPrev"></div><div class="setup-acct"><b>Already playing on another device?</b><div id="setupAcct"></div></div>
     </form>
   </div>
 </div>
@@ -1666,6 +1666,7 @@ function ambCase(){const pool=CONDS.filter(c=>c.p==='r'&&!c.appt&&!c.cos&&c.t.so
 const HOUR_MULT=[.45,.4,.4,.45,.55,.7,.9,1.15,1.35,1.4,1.35,1.25,1.2,1.15,1.1,1.1,1.15,1.2,1.15,1.05,.95,.8,.65,.55];
 const HOUR_NORM=HOUR_MULT.reduce((a,b)=>a+b,0)/24;
 function hourOf(t){return (8+Math.floor(((t%1440)+1440)%1440/60))%24}
+function erClosed(){const D=S&&S.depts&&S.depts.er;return !D||!D.on||(D.triRooms||0)<1}
 function nextGap(){const e=evtNow();const rate=perDay()/1440*(1+(e&&e.rate?e.rate:0))*(HOUR_MULT[hourOf(S.t)]/HOUR_NORM)/1.08;return -Math.log(1-Math.random())/Math.max(rate,1e-6)}
 function pickIns(age){let pool=insActive().filter(i=>!i.senior||age>=65);if(!pool.length)pool=insOn().filter(i=>!i.senior||age>=65);return pool.length?wpick(pool,i=>i.day):INS[0]}
 /* money earned this game day (shift); resets at midnight game time */
@@ -1709,6 +1710,7 @@ function gameClock(t){const m=(480+Math.floor(t))%1440,h=Math.floor(m/60),mm=m%6
 function hhmm(t){const m=480+Math.floor(t);const h=Math.floor(m%1440/60),mm=m%60;return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`}
 
 function fresh(name){
+  savePrev();
   const depts={};DEPTS.forEach(d=>depts[d.id]={on:d.id==='er',lead:d.id==='er'?1:0,nurse:d.id==='er'?1:0,q:[],w:[],adm:[],beds:d.id==='icu'?ICU_START:d.kind==='clinic'?START_BEDS:0});
   S={v:1,name,t:0,day:0,money:25000,rep:50,speed:1,next:0,depts,rec:[],morgue:[],P:{},seq:1,log:[],
      st:{treated:0,xfer:0,left:0,died:0,misdx:0,away:0,revenue:0},view:'er',pid:null};
@@ -1716,7 +1718,7 @@ function fresh(name){
   /* Pharmacy, Laboratory and Radiology are open from the start with one staff member each */
   S.depts.pharm.on=true;S.depts.pharm.lead=1;S.depts.lab.on=true;S.depts.rad.on=true;hireNamed('labtech','lab');hireNamed('radtech','rad');
   initWorld(false);
-  arrive();
+  if(!erClosed())arrive();
   log(`${name} opened its doors. The ER, Pharmacy, Laboratory and Radiology are staffed and ready.`,'good');
 }
 function save(){if(applyingCloud)return;try{if(S){S.savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}}
@@ -1751,7 +1753,7 @@ function cloudSignIn(){cloudMsg='';
   const P=new fb.U.GoogleAuthProvider();P.setCustomParameters({prompt:'select_account'});
   fb.U.signInWithPopup(fb.auth,P).catch(e=>{if(e.code==='auth/popup-blocked'){try{localStorage.setItem('hospital-cloud','1')}catch(x){}fb.U.signInWithRedirect(fb.auth,P).catch(x=>{cloudMsg=signInMsg(x);cloudUI()})}else{cloudMsg=signInMsg(e);cloudUI()}})}
 async function cloudSignOut(){if(!fb)return;await cloudPush(true);await fb.U.signOut(fb.auth);try{localStorage.removeItem('hospital-cloud')}catch(e){}fbUser=null;cloudUI();toast('Signed out. This device keeps its own copy.')}
-function cloudUI(){const su=document.getElementById('setupAcct');
+function cloudUI(){try{prevUI()}catch(e){}const su=document.getElementById('setupAcct');
   if(su)su.innerHTML=fbUser?`<p class="acctst">Signed in as <b>${esc(fbUser.email||fbUser.displayName||'')}</b>. ${cloudBusy?'Looking for your hospital…':'No saved hospital on this account yet. Name one above to start; it will save to your account.'}</p>${cloudMsg?`<p class="acctst warnnote">${esc(cloudMsg)}</p>`:''}`
     :`<p class="acctst">Sign in to load your saved hospital.</p>${cloudMsg?`<p class="acctst warnnote">${esc(cloudMsg)}</p>`:''}<button class="btn" type="button" id="setupSignIn">Sign in with Google</button>`;
   const el=document.getElementById('acctBox');if(!el)return;
@@ -2135,6 +2137,7 @@ function step(dt){
   apptTick(); /* clinic appointments always keep coming */
   if(S.intakeOff)S.next+=dt; /* intake off: walk-in timer freezes */
   insTick();
+  if(erClosed()){S.next=Math.max(S.next,S.t+5);S.ambNext=Math.max(S.ambNext||0,S.t+ambGap())}
   while(!S.intakeOff&&S.t>=S.next){arrive();if(Math.random()<.08)arrive();S.next+=nextGap()}
   if(S.ambNext==null)S.ambNext=S.t+ambGap();
   if(S.intakeOff)S.ambNext+=dt;else while(S.t>=S.ambNext){arrive(ambCase(),true);S.ambNext+=ambGap()}
@@ -2620,7 +2623,7 @@ function tickUI(){
   document.getElementById('ptCount').textContent=Object.values(S.P).filter(p=>p.loc!=='morgue').length;
   document.querySelectorAll('[data-evt]').forEach(el=>{const e=S.evt;el.textContent=e?`${fmtDur(Math.ceil(e.end-S.t))} left`:''});
   document.querySelectorAll('[data-appt]').forEach(el=>{el.textContent=fmtCountdown(+el.dataset.appt-S.t)});
-  {const el=document.getElementById('nextArr');el.textContent=S.intakeOff?'Intake off':`~${perDay()}/day`;el.title=S.intakeOff?'Walk-ins are paused':'Patients arrive at random: busier in the morning, quieter overnight, sometimes two at once'}
+  {const el=document.getElementById('nextArr');el.textContent=S.intakeOff?'Intake off':erClosed()?'Closed · no triage':`~${perDay()}/day`;el.title=S.intakeOff?'Walk-ins are paused':'Patients arrive at random: busier in the morning, quieter overnight, sometimes two at once'}
   document.querySelectorAll('[data-bar]').forEach(el=>{const p=S.P[el.dataset.bar];if(!p)return;
     if(p.busy){el.style.width=Math.min(100,(S.t-p.busy.start)/(p.busy.end-p.busy.start)*100)+'%'}
     else if(p.adm){el.style.width=Math.min(100,(S.t-p.adm.start)/(p.adm.until-p.adm.start)*100)+'%'}
@@ -2964,7 +2967,7 @@ function clampCam(){const v=vsize();cam.s=Math.max(fitS*.9,Math.min(2.4,cam.s));
 function lookAt(wx,wy){const v=vsize();cam.x=v.w/2-wx*cam.s;cam.y=v.h/2-wy*cam.s;clampCam()}
 function zoomAt(f,sx,sy){const ns=Math.max(fitS*.9,Math.min(2.4,cam.s*f)),wx=(sx-cam.x)/cam.s,wy=(sy-cam.y)/cam.s;cam.s=ns;cam.x=sx-wx*ns;cam.y=sy-wy*ns;clampCam()}
 let topKey='';
-function topInfo(){let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}const k=(S.P?Object.keys(S.P).length:0)+'|'+S.money+'|'+Math.floor(S.t)+'|'+ok+'/'+all+'|'+S.test+'|'+S.speed+'|'+(HASGAME()?needList().length:0);if(k===topKey)return;topKey=k;
+function topInfo(){if(!S||!S.depts)return;let ok=0,all=0;for(const r of rooms)if(r.zone){all++;if(roomOK(r))ok++}const k=(S.P?Object.keys(S.P).length:0)+'|'+S.money+'|'+Math.floor(S.t)+'|'+ok+'/'+all+'|'+S.test+'|'+S.speed+'|'+(HASGAME()?needList().length:0);if(k===topKey)return;topKey=k;
   {const nb=$m('#mNeed');if(nb&&HASGAME()){const n=needList().length;nb.hidden=!n;nb.textContent=`${n} need${n===1?'s':''} you`}}
   const m=$m('#mMoney');if(m)m.textContent=S.test?'Sandbox · unlimited':fmt$(S.money);{const pe=$m('#mPts');if(pe&&S.P){const n=Object.values(S.P).filter(p=>p.loc!=='morgue').length;pe.textContent=n;pe.nextElementSibling.textContent=n===1?'patient':'patients'}}const c=$m('#mClock');if(c)c.textContent=typeof mapClockText==='function'?mapClockText():`Day ${gameDay(S.t)} · ${gameClock(S.t)}${S.speed?'':' · Paused'}`;document.querySelectorAll('.mspd button').forEach(b=>{const on=+b.dataset.v===(S.speed||0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const r=$m('#mRooms');if(r)r.textContent=`${ok}/${all} rooms working`}
 function frame(ts){requestAnimationFrame(frame);if(!shown||!A||!cv)return;topInfo();const dt=Math.min(.1,((ts||0)-(lastFrame||ts||0))/1000);lastFrame=ts;
@@ -3590,7 +3593,7 @@ document.addEventListener('click',e=>{
     case 'assign':p&&assignStaff(p,b.dataset.s);break;
     case 'addroom':{const D=S.depts[b.dataset.d||'er'],k=b.dataset.k==='tri'?'triRooms':'dxRooms';if(S.money<ROOM_COST||D[k]>=ROOMMAX)return;S.money-=ROOM_COST;D[k]++;toast(`${b.dataset.k==='tri'?'Triage':'Diagnostic'} room added.`);break}
     case 'fire':{const d=b.dataset.d,r=b.dataset.r;const D=S.depts[d];if(!D[r])return;if(r==='lead'&&busyCount(d)>=D.lead){toast('Everyone is mid-procedure. Wait until someone is free.');return}D[r]--;break}
-    case 'newgame':{const nb=document.getElementById('newBtn');if(Date.now()-confirmNew<3000){const dl=document.getElementById('settingsDlg');if(dl.open)dl.close();S=null;lastPushedAt=0;BOOK={};bookV++;bookKey=null;try{localStorage.removeItem(KEY);localStorage.removeItem(BOOKKEY)}catch(e){}nb.textContent='New game';render();return}
+    case 'newgame':{const nb=document.getElementById('newBtn');if(Date.now()-confirmNew<3000){const dl=document.getElementById('settingsDlg');if(dl.open)dl.close();S=null;lastPushedAt=0;BOOK={};bookV++;bookKey=null;try{savePrev();localStorage.removeItem(KEY);localStorage.removeItem(BOOKKEY)}catch(e){}nb.textContent='New game';render();return}
       confirmNew=Date.now();nb.textContent='Tap again to reset';setTimeout(()=>{nb.textContent='New game'},3000);return}
   }
   autoAssign();dirty=true;render();
@@ -3623,6 +3626,16 @@ function start(data){
   if(S){if(S.view==='rec')S.view='er';(S.rec||[]).slice().forEach(id=>{const p=S.P[id];S.rec=S.rec.filter(x=>x!==id);if(!p)return;const d=routeDept(cond(p),p);if(d){p.loc='x';addTo(p,d)}else delete S.P[id]})}
   render();soundUI();cloudUI();setInterval(loop,200);
 }
+const PREVKEY=KEY+'-previous';
+function prevList(){let a=[];try{a=JSON.parse(localStorage.getItem(PREVKEY+'s')||'[]')}catch(e){}try{const one=localStorage.getItem(PREVKEY);if(one){a.unshift(one);localStorage.removeItem(PREVKEY);localStorage.setItem(PREVKEY+'s',JSON.stringify(a.slice(0,3)))}}catch(e){}return a.filter(x=>typeof x==='string').slice(0,3)}
+function savePrev(){try{const cur=localStorage.getItem(KEY);if(!cur)return;const o=JSON.parse(cur);if(!o||o.v!==1||!(o.t>0))return;
+  const a=prevList().filter(x=>{try{const q=JSON.parse(x);return q.name!==o.name||q.created!==o.created}catch(e){return false}});a.unshift(cur);localStorage.setItem(PREVKEY+'s',JSON.stringify(a.slice(0,3)))}catch(e){}}
+function prevUI(){const el=document.getElementById('setupPrev');if(!el)return;const L=prevList().map((x,i)=>{try{return [i,JSON.parse(x)]}catch(e){return null}}).filter(x=>x&&x[1]&&x[1].name);
+  if(!L.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="setup-prev"><b>${L.length>1?'Your saved hospitals':'Your last hospital is saved'}</b>${L.map(([i,o])=>{const day=typeof gameDay==='function'?gameDay(o.t):'';return `<div class="prevrow"><p class="acctst"><b>${esc(o.name)}</b>${day?` · Day ${day}`:''}${o.savedAt?` · last played ${new Date(o.savedAt).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''}</p><button class="btn ${i?'':'primary'}" type="button" data-restoreprev="${i}">Continue</button></div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-restoreprev]');if(!b)return;try{const L=prevList(),i=+b.dataset.restoreprev||0,prev=L[i];if(!prev)return;L.splice(i,1);localStorage.setItem(PREVKEY+'s',JSON.stringify(L));savePrev();localStorage.setItem(KEY,prev);S=null;location.reload()}catch(err){toast('Could not restore that save.','warn')}});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+{const _start=start;start=function(d){try{_start(d)}catch(err){console.error(err);savePrev();S=null;try{render()}catch(e){}try{cloudUI()}catch(e){}setInterval(loop,200);setTimeout(()=>toast('Your saved hospital could not be opened. It is kept safe: use Continue on this screen to try again.','warn'),300)}prevUI()}}
 window.claude?.hot?.snapshot?.(()=>({state:S}));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
